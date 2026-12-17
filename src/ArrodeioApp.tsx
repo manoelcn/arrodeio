@@ -15,6 +15,7 @@ import {
   type RandomSource,
 } from './boundaries/randomSource';
 import { ConfirmModal } from './components/ConfirmModal';
+import { HowToPlayModal } from './components/HowToPlayModal';
 import { DEFAULT_WORD_PAIRS } from './game/defaultWordPairs';
 import {
   eliminatePlayer,
@@ -87,6 +88,7 @@ export function ArrodeioApp({
   const [showWordPairsScreen, setShowWordPairsScreen] = useState(false);
   const [match, setMatch] = useState<MatchState | null>(null);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -285,6 +287,7 @@ export function ArrodeioApp({
           customPairsCount={customPairs.length}
           onChangeDeckFilter={setDeckFilter}
           onOpenWordPairs={handleOpenWordPairs}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
           onStartMatch={handleStartMatch}
         />
       );
@@ -368,6 +371,16 @@ export function ArrodeioApp({
           <View style={styles.matchTopBar}>
             <Pressable
               style={({ pressed }) => [
+                styles.howToPlayTrigger,
+                pressed && styles.buttonPressed,
+              ]}
+              onPress={() => setShowHowToPlay(true)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.howToPlayTriggerText}>Como jogar</Text>
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
                 styles.abandonTrigger,
                 pressed && styles.buttonPressed,
               ]}
@@ -389,6 +402,11 @@ export function ArrodeioApp({
           onCancel={() => setShowAbandonModal(false)}
           onConfirm={handleConfirmAbandonMatch}
         />
+
+        <HowToPlayModal
+          visible={showHowToPlay}
+          onClose={() => setShowHowToPlay(false)}
+        />
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -401,9 +419,23 @@ const styles = StyleSheet.create({
   },
   matchTopBar: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xs,
+  },
+  howToPlayTrigger: {
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+  },
+  howToPlayTriggerText: {
+    fontSize: theme.fontSize.caption,
+    fontWeight: '700',
+    color: theme.colors.primary,
   },
   abandonTrigger: {
     paddingHorizontal: theme.spacing.md,

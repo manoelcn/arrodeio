@@ -38,6 +38,7 @@ interface SessionSetupScreenProps {
     draftNames: string[],
     draftRoleCounts: RoleCounts,
   ) => void;
+  readonly onOpenHowToPlay: () => void;
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
 }
 
@@ -116,6 +117,7 @@ export function SessionSetupScreen({
   customPairsCount,
   onChangeDeckFilter,
   onOpenWordPairs,
+  onOpenHowToPlay,
   onStartMatch,
 }: SessionSetupScreenProps) {
   const hasUserEditedRef = useRef(initialRoleCounts !== null);
@@ -217,7 +219,19 @@ export function SessionSetupScreen({
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Arrodeio</Text>
+        <View style={styles.headerTopRow}>
+          <Text style={styles.title}>Arrodeio</Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.howToPlayButton,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={onOpenHowToPlay}
+            accessibilityRole="button"
+          >
+            <Text style={styles.howToPlayButtonText}>Como jogar</Text>
+          </Pressable>
+        </View>
         <Text style={styles.subtitle}>
           Configure os jogadores da sessão ({MIN_PLAYERS} a {MAX_PLAYERS})
         </Text>
@@ -425,6 +439,25 @@ const styles = StyleSheet.create({
   header: {
     gap: theme.spacing.xs,
     marginTop: theme.spacing.sm,
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing.sm,
+  },
+  howToPlayButton: {
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+  },
+  howToPlayButtonText: {
+    fontSize: theme.fontSize.caption,
+    fontWeight: '700',
+    color: theme.colors.primary,
   },
   title: {
     fontSize: theme.fontSize.hero,
