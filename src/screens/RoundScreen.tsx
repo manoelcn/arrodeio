@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { ROLE_LABEL } from '../game/labels';
-import type { MatchPlayer } from '../game/types';
+import type { AluadoGuessRecord, MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
 interface RoundScreenProps {
@@ -16,6 +16,7 @@ interface RoundScreenProps {
   readonly startingPlayer: MatchPlayer;
   readonly alivePlayers: readonly MatchPlayer[];
   readonly lastEliminatedPlayer: MatchPlayer | null;
+  readonly lastAluadoGuess: AluadoGuessRecord | null;
   readonly onEliminatePlayer: (playerId: string) => void;
 }
 
@@ -24,6 +25,7 @@ export function RoundScreen({
   startingPlayer,
   alivePlayers,
   lastEliminatedPlayer,
+  lastAluadoGuess,
   onEliminatePlayer,
 }: RoundScreenProps) {
   const [pendingPlayer, setPendingPlayer] = useState<MatchPlayer | null>(null);
@@ -57,6 +59,12 @@ export function RoundScreen({
               {lastEliminatedPlayer.name} saiu da partida — Papel:{' '}
               {ROLE_LABEL[lastEliminatedPlayer.role]}
             </Text>
+            {lastAluadoGuess && !lastAluadoGuess.correct ? (
+              <Text style={styles.missedGuessText}>
+                Palpite de {lastAluadoGuess.playerName} (&ldquo;
+                {lastAluadoGuess.guess}&rdquo;) incorreto — a partida continua!
+              </Text>
+            ) : null}
           </View>
         ) : null}
 
@@ -184,6 +192,11 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.body,
     fontWeight: '700',
     color: theme.colors.text,
+  },
+  missedGuessText: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '600',
+    color: theme.colors.aluadoBadgeText,
   },
   section: {
     gap: theme.spacing.sm,

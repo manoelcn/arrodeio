@@ -3,9 +3,13 @@ import { DEFAULT_WORD_PAIRS } from './defaultWordPairs';
 import {
   eliminatePlayer,
   hideAndAdvanceReveal,
+  isAluadoGuessCorrect,
   revealCurrentPlayerWord,
   startMatch,
+  submitAluadoGuess,
+  suggestedRoleDistribution,
   validatePlayerNames,
+  validateRoleDistribution,
 } from './engine';
 import type { WordPair } from './types';
 
@@ -44,6 +48,65 @@ describe('validatePlayerNames', () => {
     expect(validatePlayerNames(['Ana', 'Beto', ' ana '])).toEqual({
       valid: false,
       error: 'duplicate_name',
+    });
+  });
+});
+
+describe('suggestedRoleDistribution and validateRoleDistribution', () => {
+  it('returns the balanced suggestion for every supported player count from 3 to 16', () => {
+    const expected: Record<number, { civils: number; gaiatos: number; aluados: number }> = {
+      3: { civils: 2, gaiatos: 1, aluados: 0 },
+      4: { civils: 3, gaiatos: 1, aluados: 0 },
+      5: { civils: 3, gaiatos: 1, aluados: 1 },
+      6: { civils: 4, gaiatos: 1, aluados: 1 },
+      7: { civils: 4, gaiatos: 2, aluados: 1 },
+      8: { civils: 5, gaiatos: 2, aluados: 1 },
+      9: { civils: 5, gaiatos: 2, aluados: 2 },
+      10: { civils: 6, gaiatos: 2, aluados: 2 },
+      11: { civils: 7, gaiatos: 2, aluados: 2 },
+      12: { civils: 7, gaiatos: 3, aluados: 2 },
+      13: { civils: 8, gaiatos: 3, aluados: 2 },
+      14: { civils: 9, gaiatos: 3, aluados: 2 },
+      15: { civils: 9, gaiatos: 3, aluados: 3 },
+      16: { civils: 10, gaiatos: 3, aluados: 3 },
+    };
+
+    for (let count = 3; count <= 16; count += 1) {
+      expect(suggestedRoleDistribution(count)).toEqual(expected[count]);
+    }
+  });
+
+  it('allows manual configurations with only Gaiatos or only Aluados when balanced', () => {
+    expect(validateRoleDistribution(3, { gaiatos: 0, aluados: 1 })).toEqual({
+      valid: true,
+      distribution: { civils: 2, gaiatos: 0, aluados: 1 },
+    });
+    expect(validateRoleDistribution(5, { gaiatos: 2, aluados: 0 })).toEqual({
+      valid: true,
+      distribution: { civils: 3, gaiatos: 2, aluados: 0 },
+    });
+    expect(validateRoleDistribution(5, { gaiatos: 0, aluados: 2 })).toEqual({
+      valid: true,
+      distribution: { civils: 3, gaiatos: 0, aluados: 2 },
+    });
+  });
+
+  it('rejects unbalanced or invalid manual configurations', () => {
+    expect(validateRoleDistribution(5, { gaiatos: 0, aluados: 0 })).toEqual({
+      valid: false,
+      error: 'no_opponents',
+    });
+    expect(validateRoleDistribution(4, { gaiatos: -1, aluados: 2 })).toEqual({
+      valid: false,
+      error: 'negative_count',
+    });
+    expect(validateRoleDistribution(4, { gaiatos: 1, aluados: 1 })).toEqual({
+      valid: false,
+      error: 'civils_must_outnumber_opponents',
+    });
+    expect(validateRoleDistribution(3, { gaiatos: 1, aluados: 1 })).toEqual({
+      valid: false,
+      error: 'too_few_civils',
     });
   });
 });
@@ -116,6 +179,89 @@ describe('startMatch and secret word reveal flow', () => {
       expect(pair.words[0].toLowerCase()).not.toBe(pair.words[1].toLowerCase());
     }
   });
+
+  it('assigns no word to Aluados and omits gaiatoWord when there are 0 Gaiatos', () => {
+    const matchWithAllThree = startMatch({
+      playerNames: ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'],
+      wordPairs: samplePairs,
+      random: createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.99]),
+    });
+
+    const aluados = matchWithAllThree.players.filter((p) => p.role === 'aluado');
+    const gaiatos = matchWithAllThree.players.filter((p) => p.role === 'gaiato');
+    const civils = matchWithAllThree.players.filter((p) => p.role === 'civil');
+    expect(civils).toHaveLength(3);
+    expect(gaiatos).toHaveLength(1);
+    expect(aluados).toHaveLength(1);
+    expect(aluados[0].word).toBeNull();
+    expect(matchWithAllThree.gaiatoWord).toBe('Chá');
+
+    const matchOnlyAluado = startMatch({
+      playerNames: ['Ana', 'Beto', 'Caio', 'Duda'],
+      roleCounts: { gaiatos: 0, aluados: 1 },
+      wordPairs: [{ id: 'pair-1', words: ['Café', 'Chá'] }],
+      random: createSequenceRandomSource([0.0, 0.8, 0.99, 0.99, 0.99]),
+    });
+
+    expect(matchOnlyAluado.civilWord).toBe('Chá');
+    expect(matchOnlyAluado.gaiatoWord).toBeNull();
+    expect(matchOnlyAluado.players.filter((p) => p.role === 'gaiato')).toHaveLength(0);
+    expect(matchOnlyAluado.players.filter((p) => p.role === 'aluado')).toHaveLength(1);
+    expect(matchOnlyAluado.players.find((p) => p.role === 'aluado')?.word).toBeNull();
+  });
+
+  it('never picks an Aluado to start Round 1, but allows an Aluado to start Round 2+', () => {
+    // 5 players: 3 Civis, 1 Gaiato, 1 Aluado. With 0.99 shuffle, Aluado stays at index 4 ('Eva').
+    const baseMatch = startMatch({
+      playerNames: ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'],
+      wordPairs: samplePairs,
+      random: createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.99]),
+    });
+
+    let beforeLastHide = baseMatch;
+    for (let i = 0; i < 4; i += 1) {
+      beforeLastHide = revealCurrentPlayerWord(beforeLastHide);
+      beforeLastHide = hideAndAdvanceReveal(beforeLastHide, createSequenceRandomSource([0.0]));
+    }
+    beforeLastHide = revealCurrentPlayerWord(beforeLastHide);
+
+    const aluadoId = baseMatch.players.find((p) => p.role === 'aluado')!.id;
+
+    // Test every possible random bucket for Round 1 starter -> must never be Aluado
+    for (const r of [0.0, 0.25, 0.5, 0.75, 0.99]) {
+      const round1 = hideAndAdvanceReveal(beforeLastHide, createSequenceRandomSource([r]));
+      expect(round1.phase).toBe('round');
+      expect(round1.roundNumber).toBe(1);
+      expect(round1.startingPlayerId).not.toBe(aluadoId);
+    }
+
+    // Eliminate a Civil so Round 2 begins -> Aluado is at the last alive slot, 0.99 must pick Aluado
+    const round1 = hideAndAdvanceReveal(beforeLastHide, createSequenceRandomSource([0.0]));
+    const firstCivil = round1.players.find((p) => p.role === 'civil')!;
+    const round2 = eliminatePlayer(round1, firstCivil.id, createSequenceRandomSource([0.99]));
+
+    expect(round2.phase).toBe('round');
+    expect(round2.roundNumber).toBe(2);
+    expect(round2.startingPlayerId).toBe(aluadoId);
+  });
+});
+
+describe('isAluadoGuessCorrect', () => {
+  it('matches ignoring case, accents, punctuation, and extra spaces', () => {
+    expect(isAluadoGuessCorrect('cafe', 'Café')).toBe(true);
+    expect(isAluadoGuessCorrect('  CAFÉ!!  ', 'Café')).toBe(true);
+    expect(isAluadoGuessCorrect('onibus', 'Ônibus')).toBe(true);
+    expect(isAluadoGuessCorrect('acai.', 'Açaí')).toBe(true);
+    expect(isAluadoGuessCorrect('  pao   de   queijo? ', 'Pão de Queijo')).toBe(true);
+  });
+
+  it('rejects letter differences, empty guesses, and similar short pairs like Pato vs Gato', () => {
+    expect(isAluadoGuessCorrect('Pato', 'Gato')).toBe(false);
+    expect(isAluadoGuessCorrect('Gato', 'Pato')).toBe(false);
+    expect(isAluadoGuessCorrect('Cafés', 'Café')).toBe(false);
+    expect(isAluadoGuessCorrect('   ', 'Café')).toBe(false);
+    expect(isAluadoGuessCorrect('!!!', 'Café')).toBe(false);
+  });
 });
 
 describe('eliminatePlayer and win conditions', () => {
@@ -184,5 +330,162 @@ describe('eliminatePlayer and win conditions', () => {
 
     expect(() => eliminatePlayer(afterElim, civil.id)).toThrow();
     expect(() => eliminatePlayer(afterElim, 'unknown-id')).toThrow();
+  });
+});
+
+describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
+  const samplePairs: readonly WordPair[] = [{ id: 'pair-1', words: ['Café', 'Chá'] }];
+
+  function startFivePlayerMatchInRound(roleCounts?: { gaiatos: number; aluados: number }) {
+    const names = ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'];
+    // 0.99 keeps roles in original order: [civil..., gaiato..., aluado...]
+    const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.99]);
+    let match = startMatch({
+      playerNames: names,
+      roleCounts,
+      wordPairs: samplePairs,
+      random,
+    });
+    for (let i = 0; i < names.length; i += 1) {
+      match = revealCurrentPlayerWord(match);
+      match = hideAndAdvanceReveal(match, createSequenceRandomSource([0.0]));
+    }
+    return match;
+  }
+
+  it('opens Palpite do Aluado when an Aluado is eliminated and wins immediately on correct guess', () => {
+    const match = startFivePlayerMatchInRound();
+    const aluado = match.players.find((p) => p.role === 'aluado')!;
+
+    const awaitingGuess = eliminatePlayer(match, aluado.id, createSequenceRandomSource([0.0]));
+    expect(awaitingGuess.phase).toBe('aluado_guess');
+    expect(awaitingGuess.pendingAluadoGuess).toEqual({
+      playerId: aluado.id,
+      reason: 'eliminated',
+    });
+    expect(awaitingGuess.winner).toBeNull();
+
+    const finished = submitAluadoGuess(awaitingGuess, '  cafe! ', createSequenceRandomSource([0.0]));
+    expect(finished.phase).toBe('finished');
+    expect(finished.winner).toBe('aluado');
+    expect(finished.winReason).toBe('aluado_guess_correct');
+    expect(finished.pendingAluadoGuess).toBeNull();
+    expect(finished.lastAluadoGuess).toEqual({
+      playerId: aluado.id,
+      playerName: aluado.name,
+      guess: 'cafe!',
+      correct: true,
+      reason: 'eliminated',
+    });
+  });
+
+  it('continues the match when an eliminated Aluado misses and a Gaiato is still alive', () => {
+    const match = startFivePlayerMatchInRound();
+    const aluado = match.players.find((p) => p.role === 'aluado')!;
+
+    const awaitingGuess = eliminatePlayer(match, aluado.id, createSequenceRandomSource([0.0]));
+    const nextRound = submitAluadoGuess(awaitingGuess, 'Chá', createSequenceRandomSource([0.0]));
+
+    expect(nextRound.phase).toBe('round');
+    expect(nextRound.roundNumber).toBe(2);
+    expect(nextRound.winner).toBeNull();
+    expect(nextRound.pendingAluadoGuess).toBeNull();
+    expect(nextRound.lastAluadoGuess?.correct).toBe(false);
+    expect(nextRound.players.find((p) => p.id === aluado.id)?.alive).toBe(false);
+  });
+
+  it('ends with Civis winning when the last Aluado is eliminated and misses the guess', () => {
+    const match = startFivePlayerMatchInRound();
+    const gaiato = match.players.find((p) => p.role === 'gaiato')!;
+    const aluado = match.players.find((p) => p.role === 'aluado')!;
+
+    const round2 = eliminatePlayer(match, gaiato.id, createSequenceRandomSource([0.0]));
+    expect(round2.phase).toBe('round');
+
+    const awaitingGuess = eliminatePlayer(round2, aluado.id, createSequenceRandomSource([0.0]));
+    expect(awaitingGuess.phase).toBe('aluado_guess');
+
+    const finished = submitAluadoGuess(awaitingGuess, 'Suco', createSequenceRandomSource([0.0]));
+    expect(finished.phase).toBe('finished');
+    expect(finished.winner).toBe('civil');
+    expect(finished.winReason).toBe('all_gaiatos_and_aluados_eliminated');
+  });
+
+  it('continues when 1 Civil + 1 Gaiato + 1 Aluado remain, and triggers final duel when the last Civil is eliminated', () => {
+    // 5 players: Ana(C), Beto(C), Caio(C), Duda(G), Eva(A)
+    const round1 = startFivePlayerMatchInRound();
+
+    // Eliminate Ana(C) -> 2C, 1G, 1A -> continues
+    const round2 = eliminatePlayer(round1, 'player-1', createSequenceRandomSource([0.0]));
+    expect(round2.phase).toBe('round');
+
+    // Eliminate Beto(C) -> 1C, 1G, 1A -> MUST CONTINUE (ADR 0002)
+    const round3 = eliminatePlayer(round2, 'player-2', createSequenceRandomSource([0.0]));
+    expect(round3.phase).toBe('round');
+    expect(round3.roundNumber).toBe(3);
+    expect(round3.winner).toBeNull();
+
+    // Eliminate Caio(C) -> 0C, 1G, 1A -> Final duel Palpite do Aluado!
+    const finalDuel = eliminatePlayer(round3, 'player-3', createSequenceRandomSource([0.0]));
+    expect(finalDuel.phase).toBe('aluado_guess');
+    expect(finalDuel.pendingAluadoGuess).toEqual({
+      playerId: 'player-5',
+      reason: 'final_duel',
+    });
+
+    // If Aluado guesses right -> Aluados win
+    const aluadoWins = submitAluadoGuess(finalDuel, 'Café', createSequenceRandomSource([0.0]));
+    expect(aluadoWins.phase).toBe('finished');
+    expect(aluadoWins.winner).toBe('aluado');
+    expect(aluadoWins.winReason).toBe('aluado_guess_correct');
+
+    // If Aluado guesses wrong -> Gaiatos win
+    const gaiatoWins = submitAluadoGuess(finalDuel, 'Chá', createSequenceRandomSource([0.0]));
+    expect(gaiatoWins.phase).toBe('finished');
+    expect(gaiatoWins.winner).toBe('gaiato');
+    expect(gaiatoWins.winReason).toBe('final_duel_guess_wrong');
+  });
+
+  it('ends with Aluados winning by survival when 0 Gaiatos and at most 1 Civil remain', () => {
+    // 5 players: Ana(C), Beto(C), Caio(C), Duda(G), Eva(A)
+    const round1 = startFivePlayerMatchInRound();
+
+    // Eliminate Duda(G) -> 3C, 0G, 1A
+    const round2 = eliminatePlayer(round1, 'player-4', createSequenceRandomSource([0.0]));
+    // Eliminate Ana(C) -> 2C, 0G, 1A
+    const round3 = eliminatePlayer(round2, 'player-1', createSequenceRandomSource([0.0]));
+    // Eliminate Beto(C) -> 1C, 0G, 1A -> Aluados win by survival!
+    const finished = eliminatePlayer(round3, 'player-2', createSequenceRandomSource([0.0]));
+
+    expect(finished.phase).toBe('finished');
+    expect(finished.winner).toBe('aluado');
+    expect(finished.winReason).toBe('civils_outnumbered');
+  });
+
+  it('continues when 0 Civis remain but 3+ players are alive (2 Gaiatos + 1 Aluado)', () => {
+    // 7 players: 4 Civis, 2 Gaiatos, 1 Aluado
+    const names = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
+    const random = createSequenceRandomSource([
+      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99,
+    ]);
+    let match = startMatch({
+      playerNames: names,
+      wordPairs: samplePairs,
+      random,
+    });
+    for (let i = 0; i < names.length; i += 1) {
+      match = revealCurrentPlayerWord(match);
+      match = hideAndAdvanceReveal(match, createSequenceRandomSource([0.0]));
+    }
+
+    // Eliminate all 4 Civis one by one
+    match = eliminatePlayer(match, 'player-1', createSequenceRandomSource([0.0]));
+    match = eliminatePlayer(match, 'player-2', createSequenceRandomSource([0.0]));
+    match = eliminatePlayer(match, 'player-3', createSequenceRandomSource([0.0]));
+    match = eliminatePlayer(match, 'player-4', createSequenceRandomSource([0.0]));
+
+    // 0 Civis, 2 Gaiatos, 1 Aluado -> still 3 people voting, match continues!
+    expect(match.phase).toBe('round');
+    expect(match.winner).toBeNull();
   });
 });
