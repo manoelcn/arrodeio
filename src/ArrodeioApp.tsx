@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -14,6 +14,7 @@ import {
   defaultRandomSource,
   type RandomSource,
 } from './boundaries/randomSource';
+import { ConfirmModal } from './components/ConfirmModal';
 import { DEFAULT_WORD_PAIRS } from './game/defaultWordPairs';
 import {
   eliminatePlayer,
@@ -65,13 +66,15 @@ export function ArrodeioApp({
 
   useEffect(() => {
     let active = true;
-    void loadLastSessionNames(activeStore).then((loadedNames) => {
-      if (active && loadedNames.length > 0) {
-        setSessionNames((current) =>
-          current.length === 0 ? loadedNames : current,
-        );
-      }
-    });
+    void loadLastSessionNames(activeStore)
+      .then((loadedNames) => {
+        if (active && loadedNames.length > 0) {
+          setSessionNames((current) =>
+            current.length === 0 ? loadedNames : current,
+          );
+        }
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -86,7 +89,7 @@ export function ArrodeioApp({
 
   const handleStartMatch = (playerNames: string[], roleCounts: RoleCounts) => {
     setSessionNames(playerNames);
-    void saveLastSessionNames(activeStore, playerNames);
+    void saveLastSessionNames(activeStore, playerNames).catch(() => {});
     setMatch(startMatch({ playerNames, roleCounts, wordPairs, random }));
   };
 
@@ -235,44 +238,15 @@ export function ArrodeioApp({
         ) : null}
         {renderScreen()}
 
-        <Modal
+        <ConfirmModal
           visible={showAbandonModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setShowAbandonModal(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalCard}>
-              <Text style={styles.modalTitle}>Encerrar partida?</Text>
-              <Text style={styles.modalBody}>
-                A partida em andamento será abandonada e o placar da sessão não
-                será alterado.
-              </Text>
-              <View style={styles.modalActions}>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.cancelButton,
-                    pressed && styles.buttonPressed,
-                  ]}
-                  onPress={() => setShowAbandonModal(false)}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.cancelButtonText}>Continuar partida</Text>
-                </Pressable>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.confirmButton,
-                    pressed && styles.buttonPressed,
-                  ]}
-                  onPress={handleConfirmAbandonMatch}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.confirmButtonText}>Abandonar partida</Text>
-                </Pressable>
-              </View>
-            </View>
-          </View>
-        </Modal>
+          title="Encerrar partida?"
+          body="A partida em andamento será abandonada e o placar da sessão não será alterado."
+          cancelLabel="Continuar partida"
+          confirmLabel="Abandonar partida"
+          onCancel={() => setShowAbandonModal(false)}
+          onConfirm={handleConfirmAbandonMatch}
+        />
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -301,57 +275,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.caption,
     fontWeight: '700',
     color: theme.colors.danger,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: theme.colors.overlay,
-    justifyContent: 'center',
-    padding: theme.spacing.lg,
-  },
-  modalCard: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.md,
-  },
-  modalTitle: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.text,
-  },
-  modalBody: {
-    fontSize: theme.fontSize.body,
-    color: theme.colors.text,
-    lineHeight: 24,
-  },
-  modalActions: {
-    gap: theme.spacing.sm,
-  },
-  cancelButton: {
-    minHeight: 52,
-    borderRadius: theme.radius.md,
-    borderWidth: 1.5,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceMuted,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cancelButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.text,
-  },
-  confirmButton: {
-    minHeight: 54,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.danger,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  confirmButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-    color: theme.colors.primaryText,
   },
   buttonPressed: {
     opacity: 0.85,

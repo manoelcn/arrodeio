@@ -15,6 +15,19 @@ const TEST_WORD_PAIRS: readonly WordPair[] = [
 ];
 
 describe('ArrodeioApp — fluxo completo de Partida', () => {
+  function completeWordReveal(playerCount: number) {
+    for (let i = 0; i < playerCount; i += 1) {
+      fireEvent.press(screen.getByText('Ver minha palavra'));
+      fireEvent.press(
+        screen.getByText(
+          i === playerCount - 1
+            ? 'Esconder e começar partida'
+            : 'Esconder e passar',
+        ),
+      );
+    }
+  }
+
   function startFivePlayerMatchInRound(randomValues: number[]) {
     const random = createSequenceRandomSource(randomValues);
     render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
@@ -31,17 +44,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     });
 
     fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < names.length; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(
-          i === names.length - 1
-            ? 'Esconder e começar partida'
-            : 'Esconder e passar',
-        ),
-      );
-    }
+    completeWordReveal(names.length);
   }
   it('blocks starting with empty or duplicate names', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
@@ -310,13 +313,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
     fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < 3; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(i === 2 ? 'Esconder e começar partida' : 'Esconder e passar'),
-      );
-    }
+    completeWordReveal(3);
 
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
     fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
@@ -343,12 +340,12 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('10 pts')).toBeTruthy();
   });
 
-  it('accumulates scoreboard across matches, preserves points when editing players, and resets on Encerrar sessão', () => {
+  it('accumulates scoreboard across matches, preserves points when adding or removing players, and resets on Encerrar sessão', () => {
     // Match 1 (3 players: Ana(C), Beto(C), Caio(G)) -> eliminate Caio -> Civis win (+2 Ana, +2 Beto, +0 Caio)
-    // Match 2 (4 players: Ana(C), Beto(C), Caio(C), Duda(G)) -> eliminate Duda -> Civis win (+2 Ana, +2 Beto, +2 Caio, +0 Duda)
+    // Match 2 (add Duda, remove Beto -> 3 players: Ana(C), Caio(C), Duda(G)) -> eliminate Duda -> Civis win (+2 Ana, +2 Caio, +0 Duda)
     const random = createSequenceRandomSource([
       0.0, 0.0, 0.99, 0.99, 0.0,
-      0.0, 0.0, 0.99, 0.99, 0.99, 0.0,
+      0.0, 0.0, 0.99, 0.99, 0.0,
     ]);
     render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
 
@@ -356,13 +353,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
     fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < 3; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(i === 2 ? 'Esconder e começar partida' : 'Esconder e passar'),
-      );
-    }
+    completeWordReveal(3);
 
     fireEvent.press(screen.getByLabelText('Eliminar Caio'));
     fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
@@ -372,32 +363,28 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getAllByText(/Vivo • \+2 pts/)).toHaveLength(2);
     expect(screen.getByText(/Eliminado • \+0 pts/)).toBeTruthy();
 
-    // Nova partida: add Duda while keeping Ana, Beto, Caio
+    // Nova partida: add Duda and remove Beto while keeping Ana and Caio
     fireEvent.press(screen.getByText('Nova partida'));
     fireEvent.press(screen.getByText('+ Adicionar jogador'));
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 4'), 'Duda');
+    fireEvent.press(screen.getByLabelText('Remover jogador 2'));
     fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < 4; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(i === 3 ? 'Esconder e começar partida' : 'Esconder e passar'),
-      );
-    }
+    completeWordReveal(3);
 
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
     fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
 
-    // Accumulated totals: Ana 4 pts, Beto 4 pts, Caio 2 pts, Duda 0 pts
-    expect(screen.getAllByText('4 pts')).toHaveLength(2);
+    // Accumulated totals: Ana 4 pts, Caio 2 pts, Duda 0 pts (Beto removed)
+    expect(screen.getByText('4 pts')).toBeTruthy();
     expect(screen.getByText('2 pts')).toBeTruthy();
     expect(screen.getByText('0 pts')).toBeTruthy();
+    expect(screen.queryByText('Beto')).toBeNull();
 
     // Encerrar sessão resets scoreboard
     fireEvent.press(screen.getByText('Encerrar sessão'));
     expect(screen.queryByText('Placar da sessão em andamento')).toBeNull();
     expect(screen.getByLabelText('Nome do jogador 1').props.value).toBe('Ana');
-    expect(screen.getByLabelText('Nome do jogador 4').props.value).toBe('Duda');
+    expect(screen.getByLabelText('Nome do jogador 3').props.value).toBe('Duda');
   });
 
   it('persists last session player names via KeyValueStore and loads them with a zeroed scoreboard on reopen', async () => {
@@ -414,13 +401,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 4'), 'Duda');
     fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < 4; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(i === 3 ? 'Esconder e começar partida' : 'Esconder e passar'),
-      );
-    }
+    completeWordReveal(4);
 
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
     fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));

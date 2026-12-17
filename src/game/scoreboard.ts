@@ -47,27 +47,6 @@ export function calculateMatchPoints(match: MatchState): MatchScoreEntry[] {
   });
 }
 
-export function syncScoreboardPlayers(
-  scoreboard: readonly ScoreboardEntry[],
-  playerNames: readonly string[],
-): ScoreboardEntry[] {
-  const previousPointsByKey = new Map<string, number>();
-  for (const entry of scoreboard) {
-    previousPointsByKey.set(normalizePlayerKey(entry.name), entry.points);
-  }
-
-  const synced: ScoreboardEntry[] = playerNames.map((rawName) => {
-    const trimmed = rawName.trim();
-    const existingPoints = previousPointsByKey.get(normalizePlayerKey(trimmed)) ?? 0;
-    return {
-      name: trimmed,
-      points: existingPoints,
-    };
-  });
-
-  return sortScoreboard(synced);
-}
-
 export function applyMatchToScoreboard(
   scoreboard: readonly ScoreboardEntry[],
   match: MatchState,

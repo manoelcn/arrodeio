@@ -9,7 +9,6 @@ import {
 import {
   applyMatchToScoreboard,
   calculateMatchPoints,
-  syncScoreboardPlayers,
 } from './scoreboard';
 import type { MatchState, RoleCounts, WordPair } from './types';
 
@@ -179,7 +178,7 @@ describe('calculateMatchPoints', () => {
   });
 });
 
-describe('applyMatchToScoreboard and syncScoreboardPlayers', () => {
+describe('applyMatchToScoreboard', () => {
   it('accumulates points across matches and sorts descending with alphabetical tie-breaker', () => {
     // Match 1: Ana(C), Beto(C), Caio(G) -> Caio wins (+10)
     const match1Round1 = startMatchInRound(
@@ -216,23 +215,30 @@ describe('applyMatchToScoreboard and syncScoreboardPlayers', () => {
     ]);
   });
 
-  it('preserves scores of remaining players and starts new players at 0 when editing roster between matches', () => {
+  it('preserves scores of remaining players, removes departed players, and starts new players at 0 between matches', () => {
     const currentScoreboard = [
       { name: 'Caio', points: 10 },
       { name: 'Ana', points: 4 },
       { name: 'Beto', points: 2 },
     ];
 
-    // Remove Beto, keep Ana (case-insensitively) and Caio, add Duda
-    const synced = syncScoreboardPlayers(currentScoreboard, [
-      'ana',
-      'Caio',
-      'Duda',
-    ]);
+    // Match 2: Beto removed, Ana kept (case-insensitively), Caio kept, Duda added
+    // Roles: ana(C), Caio(C), Duda(G) -> eliminate Duda -> Civis win (+2 ana, +2 Caio, +0 Duda)
+    const match2Round1 = startMatchInRound(
+      ['ana', 'Caio', 'Duda'],
+      [0.0, 0.0, 0.99, 0.99],
+    );
+    const match2Finished = eliminatePlayer(
+      match2Round1,
+      'player-3',
+      createSequenceRandomSource([0.0]),
+    );
 
-    expect(synced).toEqual([
-      { name: 'Caio', points: 10 },
-      { name: 'ana', points: 4 },
+    const updated = applyMatchToScoreboard(currentScoreboard, match2Finished);
+
+    expect(updated).toEqual([
+      { name: 'Caio', points: 12 },
+      { name: 'ana', points: 6 },
       { name: 'Duda', points: 0 },
     ]);
   });
