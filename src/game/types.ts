@@ -15,9 +15,30 @@ export interface MatchPlayer {
   readonly alive: boolean;
 }
 
-export type MatchPhase = 'reveal' | 'round' | 'finished';
+export type MatchPhase = 'reveal' | 'round' | 'aluado_guess' | 'finished';
 
-export type WinReason = 'all_gaiatos_eliminated' | 'civils_outnumbered';
+export type WinReason =
+  | 'all_gaiatos_eliminated'
+  | 'all_aluados_eliminated'
+  | 'all_gaiatos_and_aluados_eliminated'
+  | 'civils_outnumbered'
+  | 'aluado_guess_correct'
+  | 'final_duel_guess_wrong';
+
+export type AluadoGuessReason = 'eliminated' | 'final_duel';
+
+export interface PendingAluadoGuess {
+  readonly playerId: string;
+  readonly reason: AluadoGuessReason;
+}
+
+export interface AluadoGuessRecord {
+  readonly playerId: string;
+  readonly playerName: string;
+  readonly guess: string;
+  readonly correct: boolean;
+  readonly reason: AluadoGuessReason;
+}
 
 export type PlayerNamesValidationError =
   | 'too_few_players'
@@ -29,17 +50,38 @@ export type PlayerNamesValidationResult =
   | { readonly valid: true; readonly normalizedNames: string[] }
   | { readonly valid: false; readonly error: PlayerNamesValidationError };
 
+export interface RoleCounts {
+  readonly gaiatos: number;
+  readonly aluados: number;
+}
+
+export interface RoleDistribution extends RoleCounts {
+  readonly civils: number;
+}
+
+export type RoleDistributionValidationError =
+  | 'negative_count'
+  | 'no_opponents'
+  | 'too_few_civils'
+  | 'civils_must_outnumber_opponents';
+
+export type RoleDistributionValidationResult =
+  | { readonly valid: true; readonly distribution: RoleDistribution }
+  | { readonly valid: false; readonly error: RoleDistributionValidationError };
+
 export interface MatchState {
   readonly phase: MatchPhase;
   readonly players: readonly MatchPlayer[];
   readonly wordPairId: string;
   readonly civilWord: string;
-  readonly gaiatoWord: string;
+  readonly gaiatoWord: string | null;
   readonly revealIndex: number;
   readonly isWordVisible: boolean;
   readonly roundNumber: number;
   readonly startingPlayerId: string | null;
   readonly lastEliminatedPlayer: MatchPlayer | null;
+  readonly pendingAluadoGuess: PendingAluadoGuess | null;
+  readonly lastAluadoGuess: AluadoGuessRecord | null;
   readonly winner: Faction | null;
   readonly winReason: WinReason | null;
 }

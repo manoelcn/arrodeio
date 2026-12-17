@@ -8,7 +8,35 @@ const TEST_WORD_PAIRS: readonly WordPair[] = [
   { id: 'test-1', words: ['Café', 'Chá'] },
 ];
 
-describe('ArrodeioApp — fluxo completo de Partida (Civis vs. Gaiatos)', () => {
+describe('ArrodeioApp — fluxo completo de Partida', () => {
+  function startFivePlayerMatchInRound(randomValues: number[]) {
+    const random = createSequenceRandomSource(randomValues);
+    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+
+    const names = ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'];
+    names.forEach((name, index) => {
+      fireEvent.changeText(
+        screen.getByLabelText(`Nome do jogador ${index + 1}`),
+        name,
+      );
+    });
+
+    fireEvent.press(screen.getByText('Iniciar partida'));
+
+    for (let i = 0; i < names.length; i += 1) {
+      fireEvent.press(screen.getByText('Ver minha palavra'));
+      fireEvent.press(
+        screen.getByText(
+          i === names.length - 1
+            ? 'Esconder e começar partida'
+            : 'Esconder e passar',
+        ),
+      );
+    }
+  }
   it('blocks starting with empty or duplicate names', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
 
@@ -139,5 +167,108 @@ describe('ArrodeioApp — fluxo completo de Partida (Civis vs. Gaiatos)', () => 
     expect(screen.getByDisplayValue('Ana')).toBeTruthy();
     expect(screen.getByDisplayValue('Beto')).toBeTruthy();
     expect(screen.getByDisplayValue('Caio')).toBeTruthy();
+  });
+
+  it('adjusts roles manually, blocks unbalanced setups, and omits Palavra dos Gaiatos when playing with 0 Gaiatos', () => {
+    // 3 players with 0 Gaiatos and 1 Aluado -> [civil, civil, aluado]
+    const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
+
+    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
+
+    // Decrease Gaiatos from 1 to 0 -> 0 opponents -> blocked with clear alert
+    fireEvent.press(screen.getByLabelText('Diminuir Gaiatos'));
+    expect(
+      screen.getByText('Escolha pelo menos 1 Gaiato ou 1 Aluado para a partida.'),
+    ).toBeTruthy();
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    expect(screen.queryByText('Passe o celular para')).toBeNull();
+
+    // Increase Aluados from 0 to 1 -> 2 Civis, 0 Gaiatos, 1 Aluado -> valid!
+    fireEvent.press(screen.getByLabelText('Aumentar Aluados'));
+    expect(
+      screen.queryByText('Escolha pelo menos 1 Gaiato ou 1 Aluado para a partida.'),
+    ).toBeNull();
+
+    fireEvent.press(screen.getByText('Iniciar partida'));
+
+    // Ana (Civil) and Beto (Civil) see 'Café', Caio (Aluado) sees explicit Aluado notice
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Café')).toBeTruthy();
+    fireEvent.press(screen.getByText('Esconder e passar'));
+
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Café')).toBeTruthy();
+    fireEvent.press(screen.getByText('Esconder e passar'));
+
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Você é o Aluado!')).toBeTruthy();
+    expect(screen.getByText('Você não recebeu palavra.')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+    fireEvent.press(screen.getByText('Esconder e começar partida'));
+
+    // Eliminate Caio (Aluado) -> opens Palpite do Aluado
+    fireEvent.press(screen.getByLabelText('Eliminar Caio'));
+    fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
+
+    expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
+    fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Suco');
+    fireEvent.press(screen.getByText('Confirmar palpite'));
+
+    // Civis win and summary shows only Palavra dos Civis (no Palavra dos Gaiatos)
+    expect(screen.getByText('Vitória dos Civis!')).toBeTruthy();
+    expect(screen.getByText('Todos os Aluados foram eliminados.')).toBeTruthy();
+    expect(screen.getByText('Palavra dos Civis')).toBeTruthy();
+    expect(screen.queryByText('Palavra dos Gaiatos')).toBeNull();
+  });
+
+  it('handles Palpite do Aluado on elimination (wrong guess keeps word hidden, right guess wins)', () => {
+    // 5 players: suggested 3 Civis (Ana, Beto, Caio), 1 Gaiato (Duda), 1 Aluado (Eva)
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0]);
+
+    // Eliminate Eva (Aluado) -> Palpite do Aluado
+    fireEvent.press(screen.getByLabelText('Eliminar Eva'));
+    fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
+
+    expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
+
+    // Empty guess is rejected
+    fireEvent.press(screen.getByText('Confirmar palpite'));
+    expect(
+      screen.getByText('Digite uma palavra antes de confirmar o palpite.'),
+    ).toBeTruthy();
+
+    // Wrong guess does not leak civilWord ('Café') and continues to Round 2
+    fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Chá');
+    fireEvent.press(screen.getByText('Confirmar palpite'));
+
+    expect(screen.getByText('Rodada 2')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+    expect(
+      screen.getByText(/Palpite de Eva .* incorreto — a partida continua!/),
+    ).toBeTruthy();
+  });
+
+  it('triggers final duel Palpite do Aluado when 1 Gaiato and 1 Aluado remain with 0 Civis', () => {
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0, 0.0]);
+
+    // Eliminate Ana (Civil), Beto (Civil), Caio (Civil) -> 0C, 1G, 1A -> Final Duel!
+    for (const name of ['Ana', 'Beto', 'Caio']) {
+      fireEvent.press(screen.getByLabelText(`Eliminar ${name}`));
+      fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
+    }
+
+    expect(screen.getByText('Duelo final')).toBeTruthy();
+    expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
+
+    // Correct normalized guess -> Aluados win!
+    fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), '  cafe! ');
+    fireEvent.press(screen.getByText('Confirmar palpite'));
+
+    expect(screen.getByText('Vitória dos Aluados!')).toBeTruthy();
+    expect(screen.getByText('O Aluado acertou a palavra dos Civis!')).toBeTruthy();
   });
 });

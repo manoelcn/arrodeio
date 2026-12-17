@@ -16,8 +16,10 @@ import {
   hideAndAdvanceReveal,
   revealCurrentPlayerWord,
   startMatch,
+  submitAluadoGuess,
 } from './src/game/engine';
-import type { MatchState, WordPair } from './src/game/types';
+import type { MatchState, RoleCounts, WordPair } from './src/game/types';
+import { AluadoGuessScreen } from './src/screens/AluadoGuessScreen';
 import { MatchSummaryScreen } from './src/screens/MatchSummaryScreen';
 import { RoundScreen } from './src/screens/RoundScreen';
 import { SessionSetupScreen } from './src/screens/SessionSetupScreen';
@@ -36,9 +38,9 @@ export function ArrodeioApp({
   const [sessionNames, setSessionNames] = useState<string[]>([]);
   const [match, setMatch] = useState<MatchState | null>(null);
 
-  const handleStartMatch = (playerNames: string[]) => {
+  const handleStartMatch = (playerNames: string[], roleCounts: RoleCounts) => {
     setSessionNames(playerNames);
-    setMatch(startMatch({ playerNames, wordPairs, random }));
+    setMatch(startMatch({ playerNames, roleCounts, wordPairs, random }));
   };
 
   const handleRevealWord = () => {
@@ -54,6 +56,12 @@ export function ArrodeioApp({
   const handleEliminatePlayer = (playerId: string) => {
     setMatch((current) =>
       current ? eliminatePlayer(current, playerId, random) : null,
+    );
+  };
+
+  const handleSubmitAluadoGuess = (guess: string) => {
+    setMatch((current) =>
+      current ? submitAluadoGuess(current, guess, random) : null,
     );
   };
 
@@ -85,6 +93,22 @@ export function ArrodeioApp({
       );
     }
 
+    if (match.phase === 'aluado_guess' && match.pendingAluadoGuess) {
+      const guessingPlayer = match.players.find(
+        (player) => player.id === match.pendingAluadoGuess?.playerId,
+      );
+      if (guessingPlayer) {
+        return (
+          <AluadoGuessScreen
+            key={`${guessingPlayer.id}-${match.pendingAluadoGuess.reason}`}
+            player={guessingPlayer}
+            reason={match.pendingAluadoGuess.reason}
+            onSubmitGuess={handleSubmitAluadoGuess}
+          />
+        );
+      }
+    }
+
     if (match.phase === 'round') {
       const alivePlayers = match.players.filter((player) => player.alive);
       const startingPlayer =
@@ -97,6 +121,7 @@ export function ArrodeioApp({
           startingPlayer={startingPlayer}
           alivePlayers={alivePlayers}
           lastEliminatedPlayer={match.lastEliminatedPlayer}
+          lastAluadoGuess={match.lastAluadoGuess}
           onEliminatePlayer={handleEliminatePlayer}
         />
       );

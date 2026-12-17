@@ -53,10 +53,12 @@ export function MatchSummaryScreen({
           <Text style={styles.wordLabel}>Palavra dos Civis</Text>
           <Text style={styles.wordValue}>{match.civilWord}</Text>
         </View>
-        <View style={styles.row}>
-          <Text style={styles.wordLabel}>Palavra dos Gaiatos</Text>
-          <Text style={styles.wordValue}>{match.gaiatoWord}</Text>
-        </View>
+        {match.gaiatoWord !== null ? (
+          <View style={styles.row}>
+            <Text style={styles.wordLabel}>Palavra dos Gaiatos</Text>
+            <Text style={styles.wordValue}>{match.gaiatoWord}</Text>
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.card}>
