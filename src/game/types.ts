@@ -7,6 +7,17 @@ export interface WordPair {
   readonly words: readonly [string, string];
 }
 
+export type WordPairDeckFilter = 'all' | 'custom';
+
+export type WordPairValidationError =
+  | 'empty_word'
+  | 'identical_words'
+  | 'duplicate_pair';
+
+export type WordPairValidationResult =
+  | { readonly valid: true; readonly normalizedWords: readonly [string, string] }
+  | { readonly valid: false; readonly error: WordPairValidationError };
+
 export interface MatchPlayer {
   readonly id: string;
   readonly name: string;

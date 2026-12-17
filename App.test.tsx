@@ -422,4 +422,193 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // Scoreboard must start zeroed on app reopen
     expect(screen.queryByText('Placar da sessão em andamento')).toBeNull();
   });
+
+  it('creates, validates, edits, deletes, and persists Meus Pares separately from read-only Pares Padrão', async () => {
+    const store = createMemoryKeyValueStore();
+    const firstMount = render(
+      <ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />,
+    );
+
+    // Open word management screen
+    fireEvent.press(screen.getByText('Gerenciar palavras'));
+
+    expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
+    expect(screen.getByText('Pares Padrão (1)')).toBeTruthy();
+    expect(screen.getByText('Somente leitura')).toBeTruthy();
+    expect(screen.getByText('Café • Chá')).toBeTruthy();
+    expect(screen.queryByLabelText('Editar par Café e Chá')).toBeNull();
+    expect(screen.queryByLabelText('Excluir par Café e Chá')).toBeNull();
+
+    // Validation: empty words
+    fireEvent.press(screen.getByText('Adicionar par'));
+    await waitFor(() => {
+      expect(screen.getByText('Preencha as duas palavras do par.')).toBeTruthy();
+    });
+
+    // Validation: identical words after normalization
+    fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
+    fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'cuscuz');
+    fireEvent.press(screen.getByText('Adicionar par'));
+    await waitFor(() => {
+      expect(
+        screen.getByText('As duas palavras do par precisam ser diferentes.'),
+      ).toBeTruthy();
+    });
+
+    // Validation: duplicate of default pair (order-insensitive)
+    fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'cha');
+    fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'CAFE');
+    fireEvent.press(screen.getByText('Adicionar par'));
+    await waitFor(() => {
+      expect(screen.getByText('Este par de palavras já existe.')).toBeTruthy();
+    });
+
+    // Create a valid custom pair
+    fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
+    fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Tapioca');
+    fireEvent.press(screen.getByText('Adicionar par'));
+    await waitFor(() => {
+      expect(screen.getByText('Meus Pares (1)')).toBeTruthy();
+      expect(screen.getByText('Cuscuz • Tapioca')).toBeTruthy();
+    });
+
+    // Edit the custom pair
+    fireEvent.press(screen.getByLabelText('Editar par Cuscuz e Tapioca'));
+    fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Pamonha');
+    fireEvent.press(screen.getByText('Salvar alterações'));
+    await waitFor(() => {
+      expect(screen.getByText('Cuscuz • Pamonha')).toBeTruthy();
+      expect(screen.queryByText('Cuscuz • Tapioca')).toBeNull();
+    });
+
+    // Reopen app and confirm persistence
+    firstMount.unmount();
+    render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
+    await waitFor(() => {
+      expect(screen.getByText('1 disponíveis')).toBeTruthy();
+    });
+
+    fireEvent.press(screen.getByText('Gerenciar palavras'));
+    expect(screen.getByText('Cuscuz • Pamonha')).toBeTruthy();
+
+    // Delete the custom pair
+    fireEvent.press(screen.getByLabelText('Excluir par Cuscuz e Pamonha'));
+    await waitFor(() => {
+      expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
+      expect(screen.queryByText('Cuscuz • Pamonha')).toBeNull();
+    });
+  });
+
+  it('disables Só Meus Pares when empty and plays exclusively with custom pairs when enabled', async () => {
+    const store = createMemoryKeyValueStore();
+    const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
+
+    render(
+      <ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} store={store} />,
+    );
+
+    const customOnlyRadio = screen.getByRole('radio', { name: /Só Meus Pares/ });
+    expect(customOnlyRadio.props.accessibilityState.disabled).toBe(true);
+    expect(
+      screen.getByText(
+        'Cadastre pelo menos 1 par em Meus Pares para jogar só com seus pares.',
+      ),
+    ).toBeTruthy();
+
+    // Add a custom pair and return to setup
+    fireEvent.press(screen.getByText('Gerenciar palavras'));
+    fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
+    fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Tapioca');
+    fireEvent.press(screen.getByText('Adicionar par'));
+    await waitFor(() => {
+      expect(screen.getByText('Cuscuz • Tapioca')).toBeTruthy();
+    });
+    fireEvent.press(screen.getByText('← Voltar'));
+
+    // Select Só Meus Pares
+    const enabledCustomRadio = screen.getByRole('radio', {
+      name: /Só Meus Pares/,
+    });
+    expect(enabledCustomRadio.props.accessibilityState.disabled).toBe(false);
+    fireEvent.press(enabledCustomRadio);
+
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
+    fireEvent.press(screen.getByText('Iniciar partida'));
+
+    // First player must receive word from Meus Pares ('Cuscuz'), not 'Café'
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Cuscuz')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+  });
+
+  it('avoids repeating pairs across matches and sessions, auto-resets when exhausted, and supports manual history reset', async () => {
+    const twoPairs: readonly WordPair[] = [
+      { id: 'pair-1', words: ['Café', 'Chá'] },
+      { id: 'pair-2', words: ['Praia', 'Piscina'] },
+    ];
+    const store = createMemoryKeyValueStore();
+    // Each 3-player match abandoned during reveal consumes 4 random values:
+    // pairIndex=0, swapSides=false, and 2 shuffle swaps keeping Civil at index 0 ('Ana')
+    const random = createSequenceRandomSource([
+      0.0, 0.0, 0.99, 0.99,
+      0.0, 0.0, 0.99, 0.99,
+      0.0, 0.0, 0.99, 0.99,
+    ]);
+
+    const firstMount = render(
+      <ArrodeioApp random={random} wordPairs={twoPairs} store={store} />,
+    );
+
+    // Match 1 draws pair-1 ('Café')
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Café')).toBeTruthy();
+
+    // Abandon and reopen app (new session) -> persisted history excludes pair-1
+    fireEvent.press(screen.getByText('Encerrar partida'));
+    fireEvent.press(screen.getByText('Abandonar partida'));
+    firstMount.unmount();
+
+    const secondMount = render(
+      <ArrodeioApp random={random} wordPairs={twoPairs} store={store} />,
+    );
+    await waitFor(() => {
+      expect(screen.getByLabelText('Nome do jogador 1').props.value).toBe('Ana');
+    });
+
+    // Match 2 draws pair-2 ('Praia') without repeating pair-1
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Praia')).toBeTruthy();
+
+    // Abandon and start Match 3 -> both pairs used -> auto-resets and draws pair-1 ('Café') again
+    fireEvent.press(screen.getByText('Encerrar partida'));
+    fireEvent.press(screen.getByText('Abandonar partida'));
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Café')).toBeTruthy();
+
+    // Abandon, open word management screen, and manually reset history
+    fireEvent.press(screen.getByText('Encerrar partida'));
+    fireEvent.press(screen.getByText('Abandonar partida'));
+    fireEvent.press(screen.getByText('Gerenciar palavras'));
+
+    expect(
+      screen.getByText('1 de 2 pares já jogados sem repetição'),
+    ).toBeTruthy();
+    fireEvent.press(screen.getByText('Reiniciar histórico'));
+    await waitFor(() => {
+      expect(
+        screen.getByText('0 de 2 pares já jogados sem repetição'),
+      ).toBeTruthy();
+      expect(screen.getByText('Histórico reiniciado.')).toBeTruthy();
+    });
+
+    secondMount.unmount();
+  });
 });
