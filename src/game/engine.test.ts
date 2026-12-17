@@ -4,6 +4,7 @@ import {
   eliminatePlayer,
   hideAndAdvanceReveal,
   isAluadoGuessCorrect,
+  recordRoundTie,
   revealCurrentPlayerWord,
   startMatch,
   submitAluadoGuess,
@@ -471,5 +472,67 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
     // 0 Civis, 2 Gaiatos, 1 Aluado -> still 3 people voting, match continues!
     expect(match.phase).toBe('round');
     expect(match.winner).toBeNull();
+  });
+
+  it('handles successive round ties without eliminating anyone and draws a new starter each round', () => {
+    // 5 players: Ana(C), Beto(C), Caio(C), Duda(G), Eva(A)
+    const round1 = startFivePlayerMatchInRound();
+    expect(round1.roundNumber).toBe(1);
+    expect(round1.lastRoundWasTie).toBe(false);
+
+    // Tie in Round 1 -> Round 2, starter index 4 ('Eva', the Aluado, is eligible from round 2+)
+    const round2 = recordRoundTie(round1, createSequenceRandomSource([0.99]));
+    expect(round2.phase).toBe('round');
+    expect(round2.roundNumber).toBe(2);
+    expect(round2.players.every((player) => player.alive)).toBe(true);
+    expect(round2.startingPlayerId).toBe('player-5');
+    expect(round2.lastRoundWasTie).toBe(true);
+    expect(round2.lastEliminatedPlayer).toBeNull();
+    expect(round2.lastAluadoGuess).toBeNull();
+
+    // Consecutive tie in Round 2 -> Round 3, starter index 1 ('Beto')
+    const round3 = recordRoundTie(round2, createSequenceRandomSource([0.25]));
+    expect(round3.phase).toBe('round');
+    expect(round3.roundNumber).toBe(3);
+    expect(round3.players.every((player) => player.alive)).toBe(true);
+    expect(round3.startingPlayerId).toBe('player-2');
+    expect(round3.lastRoundWasTie).toBe(true);
+
+    // Next elimination clears lastRoundWasTie
+    const round4 = eliminatePlayer(
+      round3,
+      'player-1',
+      createSequenceRandomSource([0.0]),
+    );
+    expect(round4.roundNumber).toBe(4);
+    expect(round4.lastRoundWasTie).toBe(false);
+    expect(round4.lastEliminatedPlayer?.id).toBe('player-1');
+  });
+
+  it('clears previous elimination banner when a subsequent round ends in a tie', () => {
+    const round1 = startFivePlayerMatchInRound();
+    const round2 = eliminatePlayer(
+      round1,
+      'player-1',
+      createSequenceRandomSource([0.0]),
+    );
+    expect(round2.lastEliminatedPlayer?.id).toBe('player-1');
+
+    const round3 = recordRoundTie(round2, createSequenceRandomSource([0.0]));
+    expect(round3.lastRoundWasTie).toBe(true);
+    expect(round3.lastEliminatedPlayer).toBeNull();
+    expect(round3.players.filter((player) => player.alive)).toHaveLength(4);
+  });
+
+  it('rejects recording a round tie outside the round phase', () => {
+    const revealMatch = startMatch({
+      playerNames: ['Ana', 'Beto', 'Caio'],
+      wordPairs: [{ id: 'p1', words: ['Café', 'Chá'] }],
+      random: createSequenceRandomSource([0.0, 0.0, 0.99, 0.99]),
+    });
+
+    expect(() => recordRoundTie(revealMatch)).toThrow(
+      'Can only record a tie during an active round.',
+    );
   });
 });

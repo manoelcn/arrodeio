@@ -1,17 +1,25 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '../components/PrimaryButton';
 import {
   FACTION_WINNER_TITLE,
   ROLE_LABEL,
   WIN_REASON_TEXT,
 } from '../game/labels';
-import type { MatchState, Role } from '../game/types';
+import type {
+  MatchScoreEntry,
+  MatchState,
+  Role,
+  ScoreboardEntry,
+} from '../game/types';
 import { theme } from '../theme/theme';
 
 interface MatchSummaryScreenProps {
   readonly match: MatchState;
+  readonly matchPoints: readonly MatchScoreEntry[];
+  readonly scoreboard: readonly ScoreboardEntry[];
   readonly onNewMatch: () => void;
+  readonly onEndSession: () => void;
 }
 
 function getRoleBadgeColors(role: Role) {
@@ -35,10 +43,16 @@ function getRoleBadgeColors(role: Role) {
 
 export function MatchSummaryScreen({
   match,
+  matchPoints,
+  scoreboard,
   onNewMatch,
+  onEndSession,
 }: MatchSummaryScreenProps) {
   const winnerTitle = match.winner ? FACTION_WINNER_TITLE[match.winner] : 'Partida encerrada';
   const reasonText = match.winReason ? WIN_REASON_TEXT[match.winReason] : '';
+  const pointsByPlayerId = new Map(
+    matchPoints.map((entry) => [entry.playerId, entry.pointsEarned]),
+  );
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -65,12 +79,13 @@ export function MatchSummaryScreen({
         <Text style={styles.sectionTitle}>Papéis revelados</Text>
         {match.players.map((player) => {
           const badge = getRoleBadgeColors(player.role);
+          const earned = pointsByPlayerId.get(player.id) ?? 0;
           return (
             <View key={player.id} style={styles.row}>
               <View style={styles.playerInfo}>
                 <Text style={styles.playerName}>{player.name}</Text>
                 <Text style={styles.playerStatus}>
-                  {player.alive ? 'Vivo' : 'Eliminado'}
+                  {player.alive ? 'Vivo' : 'Eliminado'} • +{earned} pts
                 </Text>
               </View>
               <View
@@ -88,7 +103,32 @@ export function MatchSummaryScreen({
         })}
       </View>
 
-      <PrimaryButton label="Nova partida" onPress={onNewMatch} />
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Placar da sessão</Text>
+        {scoreboard.map((entry, index) => (
+          <View key={entry.name} style={styles.row}>
+            <View style={styles.scoreRankRow}>
+              <Text style={styles.rankText}>{index + 1}º</Text>
+              <Text style={styles.playerName}>{entry.name}</Text>
+            </View>
+            <Text style={styles.scorePoints}>{entry.points} pts</Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.actions}>
+        <PrimaryButton label="Nova partida" onPress={onNewMatch} />
+        <Pressable
+          style={({ pressed }) => [
+            styles.endSessionButton,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={onEndSession}
+          accessibilityRole="button"
+        >
+          <Text style={styles.endSessionButtonText}>Encerrar sessão</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -170,5 +210,42 @@ const styles = StyleSheet.create({
   roleBadgeText: {
     fontSize: theme.fontSize.body,
     fontWeight: '800',
+  },
+  scoreRankRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  rankText: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '800',
+    color: theme.colors.primary,
+    minWidth: 28,
+  },
+  scorePoints: {
+    fontSize: theme.fontSize.subtitle,
+    fontWeight: '800',
+    color: theme.colors.text,
+  },
+  actions: {
+    gap: theme.spacing.sm,
+  },
+  endSessionButton: {
+    minHeight: 54,
+    borderRadius: theme.radius.md,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.md,
+  },
+  endSessionButtonText: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '700',
+    color: theme.colors.danger,
+  },
+  buttonPressed: {
+    opacity: 0.85,
   },
 });

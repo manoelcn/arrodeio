@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { ROLE_LABEL } from '../game/labels';
 import type { AluadoGuessRecord, MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
@@ -16,8 +16,10 @@ interface RoundScreenProps {
   readonly startingPlayer: MatchPlayer;
   readonly alivePlayers: readonly MatchPlayer[];
   readonly lastEliminatedPlayer: MatchPlayer | null;
+  readonly lastRoundWasTie: boolean;
   readonly lastAluadoGuess: AluadoGuessRecord | null;
   readonly onEliminatePlayer: (playerId: string) => void;
+  readonly onRecordTie: () => void;
 }
 
 export function RoundScreen({
@@ -25,8 +27,10 @@ export function RoundScreen({
   startingPlayer,
   alivePlayers,
   lastEliminatedPlayer,
+  lastRoundWasTie,
   lastAluadoGuess,
   onEliminatePlayer,
+  onRecordTie,
 }: RoundScreenProps) {
   const [pendingPlayer, setPendingPlayer] = useState<MatchPlayer | null>(null);
 
@@ -66,6 +70,13 @@ export function RoundScreen({
               </Text>
             ) : null}
           </View>
+        ) : lastRoundWasTie ? (
+          <View style={styles.eliminatedBanner}>
+            <Text style={styles.eliminatedTitle}>Última rodada</Text>
+            <Text style={styles.eliminatedText}>
+              Empate na votação — ninguém saiu.
+            </Text>
+          </View>
         ) : null}
 
         <View style={styles.section}>
@@ -92,45 +103,34 @@ export function RoundScreen({
             ))}
           </View>
         </View>
+
+        <View style={styles.tieCard}>
+          <Text style={styles.tieHint}>
+            Em caso de empate, façam um segundo turno rápido apenas entre os
+            empatados. Se o empate continuar, ninguém sai.
+          </Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.tieButton,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={onRecordTie}
+            accessibilityRole="button"
+          >
+            <Text style={styles.tieButtonText}>Empate — ninguém saiu</Text>
+          </Pressable>
+        </View>
       </ScrollView>
 
-      <Modal
+      <ConfirmModal
         visible={pendingPlayer !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setPendingPlayer(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Confirmar eliminação</Text>
-            <Text style={styles.modalBody}>
-              Tem certeza que deseja eliminar {pendingPlayer?.name} e revelar seu papel?
-            </Text>
-            <View style={styles.modalActions}>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.cancelButton,
-                  pressed && styles.buttonPressed,
-                ]}
-                onPress={() => setPendingPlayer(null)}
-                accessibilityRole="button"
-              >
-                <Text style={styles.cancelButtonText}>Cancelar</Text>
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.confirmButton,
-                  pressed && styles.buttonPressed,
-                ]}
-                onPress={handleConfirmElimination}
-                accessibilityRole="button"
-              >
-                <Text style={styles.confirmButtonText}>Confirmar eliminação</Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        title="Confirmar eliminação"
+        body={`Tem certeza que deseja eliminar ${pendingPlayer?.name} e revelar seu papel?`}
+        cancelLabel="Cancelar"
+        confirmLabel="Confirmar eliminação"
+        onCancel={() => setPendingPlayer(null)}
+        onConfirm={handleConfirmElimination}
+      />
     </View>
   );
 }
@@ -237,56 +237,33 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: theme.colors.danger,
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: theme.colors.overlay,
-    justifyContent: 'center',
-    padding: theme.spacing.lg,
-  },
-  modalCard: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.md,
-  },
-  modalTitle: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.text,
-  },
-  modalBody: {
-    fontSize: theme.fontSize.body,
-    color: theme.colors.text,
-    lineHeight: 24,
-  },
-  modalActions: {
+  tieCard: {
+    backgroundColor: theme.colors.surfaceMuted,
+    borderColor: theme.colors.border,
+    borderWidth: 1,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
-  cancelButton: {
+  tieHint: {
+    fontSize: theme.fontSize.caption,
+    color: theme.colors.textSecondary,
+    lineHeight: 20,
+  },
+  tieButton: {
     minHeight: 52,
     borderRadius: theme.radius.md,
     borderWidth: 1.5,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceMuted,
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: theme.spacing.md,
   },
-  cancelButtonText: {
+  tieButtonText: {
     fontSize: theme.fontSize.body,
     fontWeight: '700',
-    color: theme.colors.text,
-  },
-  confirmButton: {
-    minHeight: 54,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.danger,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  confirmButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-    color: theme.colors.primaryText,
+    color: theme.colors.primary,
   },
   buttonPressed: {
     opacity: 0.85,

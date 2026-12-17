@@ -1,6 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react-native';
 import React from 'react';
-import { ArrodeioApp } from './App';
+import { ArrodeioApp } from './src/ArrodeioApp';
+import { createMemoryKeyValueStore } from './src/boundaries/keyValueStore';
 import { createSequenceRandomSource } from './src/boundaries/randomSource';
 import type { WordPair } from './src/game/types';
 
@@ -9,6 +15,19 @@ const TEST_WORD_PAIRS: readonly WordPair[] = [
 ];
 
 describe('ArrodeioApp — fluxo completo de Partida', () => {
+  function completeWordReveal(playerCount: number) {
+    for (let i = 0; i < playerCount; i += 1) {
+      fireEvent.press(screen.getByText('Ver minha palavra'));
+      fireEvent.press(
+        screen.getByText(
+          i === playerCount - 1
+            ? 'Esconder e começar partida'
+            : 'Esconder e passar',
+        ),
+      );
+    }
+  }
+
   function startFivePlayerMatchInRound(randomValues: number[]) {
     const random = createSequenceRandomSource(randomValues);
     render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
@@ -25,17 +44,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     });
 
     fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < names.length; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(
-          i === names.length - 1
-            ? 'Esconder e começar partida'
-            : 'Esconder e passar',
-        ),
-      );
-    }
+    completeWordReveal(names.length);
   }
   it('blocks starting with empty or duplicate names', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
@@ -270,5 +279,147 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     expect(screen.getByText('Vitória dos Aluados!')).toBeTruthy();
     expect(screen.getByText('O Aluado acertou a palavra dos Civis!')).toBeTruthy();
+  });
+
+  it('records round ties without eliminating anyone and shows the second-turn reminder', () => {
+    // 5 players: Ana(C), Beto(C), Caio(C), Duda(G), Eva(A)
+    // Round 1 starter: 0.0 -> Ana; after tie 1: 0.99 -> Eva; after tie 2: 0.25 -> Beto
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.99, 0.25]);
+
+    expect(screen.getByText('Rodada 1')).toBeTruthy();
+    expect(screen.getByText(/segundo turno rápido/i)).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Empate — ninguém saiu'));
+    expect(screen.getByText('Rodada 2')).toBeTruthy();
+    expect(screen.getByText('Empate na votação — ninguém saiu.')).toBeTruthy();
+    expect(screen.getByLabelText('Eliminar Ana')).toBeTruthy();
+    expect(screen.getByLabelText('Eliminar Eva')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Empate — ninguém saiu'));
+    expect(screen.getByText('Rodada 3')).toBeTruthy();
+    expect(screen.getByLabelText('Eliminar Duda')).toBeTruthy();
+  });
+
+  it('abandons an in-progress match after confirmation without altering the session scoreboard', () => {
+    // Match 1 (3 players: Ana(C), Beto(C), Caio(G)) -> eliminate Ana -> Gaiatos win (+10 Caio)
+    // Match 2 starts -> abandon during round -> scoreboard still has Caio 10 pts
+    const random = createSequenceRandomSource([
+      0.0, 0.0, 0.99, 0.99, 0.0,
+      0.0, 0.0, 0.99, 0.99, 0.0,
+    ]);
+    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    completeWordReveal(3);
+
+    fireEvent.press(screen.getByLabelText('Eliminar Ana'));
+    fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
+    expect(screen.getByText('Vitória dos Gaiatos!')).toBeTruthy();
+    expect(screen.getByText('10 pts')).toBeTruthy();
+
+    // Start Match 2
+    fireEvent.press(screen.getByText('Nova partida'));
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    expect(screen.getByText('Passe o celular para')).toBeTruthy();
+
+    // Trigger abandon modal, cancel first -> stays in match
+    fireEvent.press(screen.getByText('Encerrar partida'));
+    expect(screen.getByText('Encerrar partida?')).toBeTruthy();
+    fireEvent.press(screen.getByText('Continuar partida'));
+    expect(screen.getByText('Passe o celular para')).toBeTruthy();
+
+    // Confirm abandon -> back to setup with intact scoreboard
+    fireEvent.press(screen.getByText('Encerrar partida'));
+    fireEvent.press(screen.getByText('Abandonar partida'));
+
+    expect(screen.getByText('Placar da sessão em andamento')).toBeTruthy();
+    expect(screen.getByText('1º Caio')).toBeTruthy();
+    expect(screen.getByText('10 pts')).toBeTruthy();
+  });
+
+  it('accumulates scoreboard across matches, preserves points when adding or removing players, and resets on Encerrar sessão', () => {
+    // Match 1 (3 players: Ana(C), Beto(C), Caio(G)) -> eliminate Caio -> Civis win (+2 Ana, +2 Beto, +0 Caio)
+    // Match 2 (add Duda, remove Beto -> 3 players: Ana(C), Caio(C), Duda(G)) -> eliminate Duda -> Civis win (+2 Ana, +2 Caio, +0 Duda)
+    const random = createSequenceRandomSource([
+      0.0, 0.0, 0.99, 0.99, 0.0,
+      0.0, 0.0, 0.99, 0.99, 0.0,
+    ]);
+    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    completeWordReveal(3);
+
+    fireEvent.press(screen.getByLabelText('Eliminar Caio'));
+    fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
+
+    expect(screen.getByText('Vitória dos Civis!')).toBeTruthy();
+    expect(screen.getByText('Placar da sessão')).toBeTruthy();
+    expect(screen.getAllByText(/Vivo • \+2 pts/)).toHaveLength(2);
+    expect(screen.getByText(/Eliminado • \+0 pts/)).toBeTruthy();
+
+    // Nova partida: add Duda and remove Beto while keeping Ana and Caio
+    fireEvent.press(screen.getByText('Nova partida'));
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 4'), 'Duda');
+    fireEvent.press(screen.getByLabelText('Remover jogador 2'));
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    completeWordReveal(3);
+
+    fireEvent.press(screen.getByLabelText('Eliminar Duda'));
+    fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
+
+    // Accumulated totals: Ana 4 pts, Caio 2 pts, Duda 0 pts (Beto removed)
+    expect(screen.getByText('4 pts')).toBeTruthy();
+    expect(screen.getByText('2 pts')).toBeTruthy();
+    expect(screen.getByText('0 pts')).toBeTruthy();
+    expect(screen.queryByText('Beto')).toBeNull();
+
+    // Encerrar sessão resets scoreboard
+    fireEvent.press(screen.getByText('Encerrar sessão'));
+    expect(screen.queryByText('Placar da sessão em andamento')).toBeNull();
+    expect(screen.getByLabelText('Nome do jogador 1').props.value).toBe('Ana');
+    expect(screen.getByLabelText('Nome do jogador 3').props.value).toBe('Duda');
+  });
+
+  it('persists last session player names via KeyValueStore and loads them with a zeroed scoreboard on reopen', async () => {
+    const store = createMemoryKeyValueStore();
+    const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.0]);
+
+    const firstMount = render(
+      <ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} store={store} />,
+    );
+
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 4'), 'Duda');
+    fireEvent.press(screen.getByText('Iniciar partida'));
+    completeWordReveal(4);
+
+    fireEvent.press(screen.getByLabelText('Eliminar Duda'));
+    fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
+    expect(screen.getByText('Vitória dos Civis!')).toBeTruthy();
+
+    // Simulate reopening the app with the same persisted KeyValueStore
+    firstMount.unmount();
+
+    render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Nome do jogador 1').props.value).toBe('Ana');
+      expect(screen.getByLabelText('Nome do jogador 2').props.value).toBe('Beto');
+      expect(screen.getByLabelText('Nome do jogador 3').props.value).toBe('Caio');
+      expect(screen.getByLabelText('Nome do jogador 4').props.value).toBe('Duda');
+    });
+
+    // Scoreboard must start zeroed on app reopen
+    expect(screen.queryByText('Placar da sessão em andamento')).toBeNull();
   });
 });
