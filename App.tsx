@@ -100,6 +100,7 @@ export function ArrodeioApp({
       if (guessingPlayer) {
         return (
           <AluadoGuessScreen
+            key={`${guessingPlayer.id}-${match.pendingAluadoGuess.reason}`}
             player={guessingPlayer}
             reason={match.pendingAluadoGuess.reason}
             onSubmitGuess={handleSubmitAluadoGuess}

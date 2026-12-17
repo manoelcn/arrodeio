@@ -27,6 +27,68 @@ interface SessionSetupScreenProps {
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
 }
 
+interface RoleStepperRowProps {
+  readonly label: string;
+  readonly hint: string;
+  readonly value: number;
+  readonly canIncrement: boolean;
+  readonly onDecrement: () => void;
+  readonly onIncrement: () => void;
+}
+
+function RoleStepperRow({
+  label,
+  hint,
+  value,
+  canIncrement,
+  onDecrement,
+  onIncrement,
+}: RoleStepperRowProps) {
+  const canDecrement = value > 0;
+  return (
+    <View style={styles.roleRow}>
+      <View>
+        <Text style={styles.roleName}>{label}</Text>
+        <Text style={styles.roleHint}>{hint}</Text>
+      </View>
+      <View style={styles.stepper}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.stepperButton,
+            !canDecrement && styles.buttonDisabled,
+            pressed && canDecrement && styles.buttonPressed,
+          ]}
+          onPress={onDecrement}
+          disabled={!canDecrement}
+          accessibilityRole="button"
+          accessibilityLabel={`Diminuir ${label}`}
+        >
+          <Text style={styles.stepperButtonText}>−</Text>
+        </Pressable>
+        <Text
+          style={styles.stepperValue}
+          accessibilityLabel={`Quantidade de ${label}: ${value}`}
+        >
+          {value}
+        </Text>
+        <Pressable
+          style={({ pressed }) => [
+            styles.stepperButton,
+            !canIncrement && styles.buttonDisabled,
+            pressed && canIncrement && styles.buttonPressed,
+          ]}
+          onPress={onIncrement}
+          disabled={!canIncrement}
+          accessibilityRole="button"
+          accessibilityLabel={`Aumentar ${label}`}
+        >
+          <Text style={styles.stepperButtonText}>+</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 export function SessionSetupScreen({
   initialNames,
   onStartMatch,
@@ -83,7 +145,9 @@ export function SessionSetupScreen({
 
   const handleAdjustRole = (role: 'gaiatos' | 'aluados', delta: -1 | 1) => {
     setRoleCounts((current) => {
-      const nextValue = Math.max(0, Math.min(names.length, current[role] + delta));
+      const otherRole = role === 'gaiatos' ? 'aluados' : 'gaiatos';
+      const maxForRole = Math.max(0, names.length - current[otherRole]);
+      const nextValue = Math.max(0, Math.min(maxForRole, current[role] + delta));
       return { ...current, [role]: nextValue };
     });
     if (errorMessage) {
@@ -135,87 +199,23 @@ export function SessionSetupScreen({
           </Text>
         </View>
 
-        <View style={styles.roleRow}>
-          <View>
-            <Text style={styles.roleName}>Gaiatos</Text>
-            <Text style={styles.roleHint}>Palavra parecida</Text>
-          </View>
-          <View style={styles.stepper}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.stepperButton,
-                roleCounts.gaiatos <= 0 && styles.buttonDisabled,
-                pressed && roleCounts.gaiatos > 0 && styles.buttonPressed,
-              ]}
-              onPress={() => handleAdjustRole('gaiatos', -1)}
-              disabled={roleCounts.gaiatos <= 0}
-              accessibilityRole="button"
-              accessibilityLabel="Diminuir Gaiatos"
-            >
-              <Text style={styles.stepperButtonText}>−</Text>
-            </Pressable>
-            <Text
-              style={styles.stepperValue}
-              accessibilityLabel={`Quantidade de Gaiatos: ${roleCounts.gaiatos}`}
-            >
-              {roleCounts.gaiatos}
-            </Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.stepperButton,
-                roleCounts.gaiatos >= names.length && styles.buttonDisabled,
-                pressed && roleCounts.gaiatos < names.length && styles.buttonPressed,
-              ]}
-              onPress={() => handleAdjustRole('gaiatos', 1)}
-              disabled={roleCounts.gaiatos >= names.length}
-              accessibilityRole="button"
-              accessibilityLabel="Aumentar Gaiatos"
-            >
-              <Text style={styles.stepperButtonText}>+</Text>
-            </Pressable>
-          </View>
-        </View>
+        <RoleStepperRow
+          label="Gaiatos"
+          hint="Palavra parecida"
+          value={roleCounts.gaiatos}
+          canIncrement={civilCount > 0}
+          onDecrement={() => handleAdjustRole('gaiatos', -1)}
+          onIncrement={() => handleAdjustRole('gaiatos', 1)}
+        />
 
-        <View style={styles.roleRow}>
-          <View>
-            <Text style={styles.roleName}>Aluados</Text>
-            <Text style={styles.roleHint}>Sem palavra</Text>
-          </View>
-          <View style={styles.stepper}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.stepperButton,
-                roleCounts.aluados <= 0 && styles.buttonDisabled,
-                pressed && roleCounts.aluados > 0 && styles.buttonPressed,
-              ]}
-              onPress={() => handleAdjustRole('aluados', -1)}
-              disabled={roleCounts.aluados <= 0}
-              accessibilityRole="button"
-              accessibilityLabel="Diminuir Aluados"
-            >
-              <Text style={styles.stepperButtonText}>−</Text>
-            </Pressable>
-            <Text
-              style={styles.stepperValue}
-              accessibilityLabel={`Quantidade de Aluados: ${roleCounts.aluados}`}
-            >
-              {roleCounts.aluados}
-            </Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.stepperButton,
-                roleCounts.aluados >= names.length && styles.buttonDisabled,
-                pressed && roleCounts.aluados < names.length && styles.buttonPressed,
-              ]}
-              onPress={() => handleAdjustRole('aluados', 1)}
-              disabled={roleCounts.aluados >= names.length}
-              accessibilityRole="button"
-              accessibilityLabel="Aumentar Aluados"
-            >
-              <Text style={styles.stepperButtonText}>+</Text>
-            </Pressable>
-          </View>
-        </View>
+        <RoleStepperRow
+          label="Aluados"
+          hint="Sem palavra"
+          value={roleCounts.aluados}
+          canIncrement={civilCount > 0}
+          onDecrement={() => handleAdjustRole('aluados', -1)}
+          onIncrement={() => handleAdjustRole('aluados', 1)}
+        />
 
         {!roleValidation.valid ? (
           <View style={styles.roleErrorBox} accessibilityRole="alert">

@@ -7,6 +7,7 @@ import {
 import { DEFAULT_WORD_PAIRS } from './defaultWordPairs';
 import type {
   AluadoGuessRecord,
+  Faction,
   MatchPlayer,
   MatchState,
   PlayerNamesValidationResult,
@@ -122,7 +123,7 @@ export function validateRoleDistribution(
   };
 }
 
-export function normalizeWordForGuess(text: string): string {
+function normalizeWordForGuess(text: string): string {
   return text
     .toLocaleLowerCase('pt-BR')
     .normalize('NFD')
@@ -261,58 +262,40 @@ function getCivilWinReason(players: readonly MatchPlayer[]): WinReason {
   return 'all_gaiatos_eliminated';
 }
 
+function finishMatch(
+  match: MatchState,
+  winner: Faction,
+  winReason: WinReason,
+): MatchState {
+  return {
+    ...match,
+    phase: 'finished',
+    pendingAluadoGuess: null,
+    startingPlayerId: null,
+    winner,
+    winReason,
+  };
+}
+
 function resolveAfterElimination(
   match: MatchState,
-  players: readonly MatchPlayer[],
-  lastEliminatedPlayer: MatchPlayer | null,
-  lastAluadoGuess: AluadoGuessRecord | null,
   random: RandomSource,
 ): MatchState {
-  const alivePlayers = players.filter((player) => player.alive);
+  const alivePlayers = match.players.filter((player) => player.alive);
   const aliveCivils = alivePlayers.filter((player) => player.role === 'civil');
   const aliveGaiatos = alivePlayers.filter((player) => player.role === 'gaiato');
   const aliveAluados = alivePlayers.filter((player) => player.role === 'aluado');
 
   if (aliveGaiatos.length === 0 && aliveAluados.length === 0) {
-    return {
-      ...match,
-      phase: 'finished',
-      players,
-      lastEliminatedPlayer,
-      pendingAluadoGuess: null,
-      lastAluadoGuess,
-      startingPlayerId: null,
-      winner: 'civil',
-      winReason: getCivilWinReason(players),
-    };
+    return finishMatch(match, 'civil', getCivilWinReason(match.players));
   }
 
   if (aliveAluados.length === 0 && aliveCivils.length <= 1) {
-    return {
-      ...match,
-      phase: 'finished',
-      players,
-      lastEliminatedPlayer,
-      pendingAluadoGuess: null,
-      lastAluadoGuess,
-      startingPlayerId: null,
-      winner: 'gaiato',
-      winReason: 'civils_outnumbered',
-    };
+    return finishMatch(match, 'gaiato', 'civils_outnumbered');
   }
 
   if (aliveGaiatos.length === 0 && aliveCivils.length <= 1) {
-    return {
-      ...match,
-      phase: 'finished',
-      players,
-      lastEliminatedPlayer,
-      pendingAluadoGuess: null,
-      lastAluadoGuess,
-      startingPlayerId: null,
-      winner: 'aluado',
-      winReason: 'civils_outnumbered',
-    };
+    return finishMatch(match, 'aluado', 'civils_outnumbered');
   }
 
   if (
@@ -323,13 +306,10 @@ function resolveAfterElimination(
     return {
       ...match,
       phase: 'aluado_guess',
-      players,
-      lastEliminatedPlayer,
       pendingAluadoGuess: {
         playerId: aliveAluados[0].id,
         reason: 'final_duel',
       },
-      lastAluadoGuess,
       startingPlayerId: null,
     };
   }
@@ -338,10 +318,7 @@ function resolveAfterElimination(
   return {
     ...match,
     phase: 'round',
-    players,
-    lastEliminatedPlayer,
     pendingAluadoGuess: null,
-    lastAluadoGuess,
     roundNumber: match.roundNumber + 1,
     startingPlayerId: nextStarter.id,
   };
@@ -362,32 +339,28 @@ export function eliminatePlayer(
   }
 
   const eliminatedPlayer: MatchPlayer = { ...target, alive: false };
-  const updatedPlayers = match.players.map((player) =>
-    player.id === playerId ? eliminatedPlayer : player,
-  );
+  const updatedMatch: MatchState = {
+    ...match,
+    players: match.players.map((player) =>
+      player.id === playerId ? eliminatedPlayer : player,
+    ),
+    lastEliminatedPlayer: eliminatedPlayer,
+    lastAluadoGuess: null,
+  };
 
   if (eliminatedPlayer.role === 'aluado') {
     return {
-      ...match,
+      ...updatedMatch,
       phase: 'aluado_guess',
-      players: updatedPlayers,
-      lastEliminatedPlayer: eliminatedPlayer,
       pendingAluadoGuess: {
         playerId: eliminatedPlayer.id,
         reason: 'eliminated',
       },
-      lastAluadoGuess: null,
       startingPlayerId: null,
     };
   }
 
-  return resolveAfterElimination(
-    match,
-    updatedPlayers,
-    eliminatedPlayer,
-    null,
-    random,
-  );
+  return resolveAfterElimination(updatedMatch, random);
 }
 
 export function submitAluadoGuess(
@@ -413,36 +386,18 @@ export function submitAluadoGuess(
     correct,
     reason,
   };
+  const updatedMatch: MatchState = {
+    ...match,
+    lastAluadoGuess: guessRecord,
+  };
 
   if (correct) {
-    return {
-      ...match,
-      phase: 'finished',
-      pendingAluadoGuess: null,
-      lastAluadoGuess: guessRecord,
-      startingPlayerId: null,
-      winner: 'aluado',
-      winReason: 'aluado_guess_correct',
-    };
+    return finishMatch(updatedMatch, 'aluado', 'aluado_guess_correct');
   }
 
   if (reason === 'final_duel') {
-    return {
-      ...match,
-      phase: 'finished',
-      pendingAluadoGuess: null,
-      lastAluadoGuess: guessRecord,
-      startingPlayerId: null,
-      winner: 'gaiato',
-      winReason: 'final_duel_guess_wrong',
-    };
+    return finishMatch(updatedMatch, 'gaiato', 'final_duel_guess_wrong');
   }
 
-  return resolveAfterElimination(
-    match,
-    match.players,
-    match.lastEliminatedPlayer,
-    guessRecord,
-    random,
-  );
+  return resolveAfterElimination(updatedMatch, random);
 }

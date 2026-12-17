@@ -264,21 +264,24 @@ describe('isAluadoGuessCorrect', () => {
   });
 });
 
-describe('eliminatePlayer and win conditions', () => {
-  const samplePairs: readonly WordPair[] = [{ id: 'pair-1', words: ['Café', 'Chá'] }];
-
-  function startInRound(playerNames: string[], randomValues: number[]) {
-    const random = createSequenceRandomSource(randomValues);
-    let match = startMatch({ playerNames, wordPairs: samplePairs, random });
-    for (let i = 0; i < playerNames.length; i += 1) {
-      match = revealCurrentPlayerWord(match);
-      match = hideAndAdvanceReveal(match, createSequenceRandomSource([0]));
-    }
-    return match;
+function startMatchInRound(
+  playerNames: readonly string[],
+  randomValues: number[],
+  roleCounts?: { gaiatos: number; aluados: number },
+  wordPairs: readonly WordPair[] = [{ id: 'pair-1', words: ['Café', 'Chá'] }],
+) {
+  const random = createSequenceRandomSource(randomValues);
+  let match = startMatch({ playerNames, roleCounts, wordPairs, random });
+  for (let i = 0; i < playerNames.length; i += 1) {
+    match = revealCurrentPlayerWord(match);
+    match = hideAndAdvanceReveal(match, createSequenceRandomSource([0]));
   }
+  return match;
+}
 
+describe('eliminatePlayer and win conditions', () => {
   it('ends the match with Civis winning when the last Gaiato is eliminated', () => {
-    const match = startInRound(['Ana', 'Beto', 'Caio', 'Duda'], [0.0, 0.0, 0.99, 0.99, 0.99]);
+    const match = startMatchInRound(['Ana', 'Beto', 'Caio', 'Duda'], [0.0, 0.0, 0.99, 0.99, 0.99]);
     const gaiato = match.players.find((p) => p.role === 'gaiato')!;
 
     const finished = eliminatePlayer(match, gaiato.id, createSequenceRandomSource([0]));
@@ -293,7 +296,7 @@ describe('eliminatePlayer and win conditions', () => {
 
   it('advances to the next round and picks a new alive starter when neither faction has won yet', () => {
     // 4 players -> 3 civils, 1 gaiato. Eliminating 1 civil leaves 2 civils and 1 gaiato -> continues!
-    const match = startInRound(['Ana', 'Beto', 'Caio', 'Duda'], [0.0, 0.0, 0.99, 0.99, 0.99]);
+    const match = startMatchInRound(['Ana', 'Beto', 'Caio', 'Duda'], [0.0, 0.0, 0.99, 0.99, 0.99]);
     const firstCivil = match.players.find((p) => p.role === 'civil')!;
 
     const nextRound = eliminatePlayer(match, firstCivil.id, createSequenceRandomSource([0.99]));
@@ -311,7 +314,7 @@ describe('eliminatePlayer and win conditions', () => {
 
   it('ends the match with Gaiatos winning when at most 1 Civil remains alive', () => {
     // 3 players -> 2 civils, 1 gaiato. Eliminating 1 civil leaves 1 civil and 1 gaiato -> Gaiatos win!
-    const match = startInRound(['Ana', 'Beto', 'Caio'], [0.0, 0.0, 0.99, 0.99]);
+    const match = startMatchInRound(['Ana', 'Beto', 'Caio'], [0.0, 0.0, 0.99, 0.99]);
     const civil = match.players.find((p) => p.role === 'civil')!;
 
     const finished = eliminatePlayer(match, civil.id, createSequenceRandomSource([0]));
@@ -324,7 +327,7 @@ describe('eliminatePlayer and win conditions', () => {
   });
 
   it('rejects eliminating an already eliminated or unknown player', () => {
-    const match = startInRound(['Ana', 'Beto', 'Caio', 'Duda'], [0.0, 0.0, 0.99, 0.99, 0.99]);
+    const match = startMatchInRound(['Ana', 'Beto', 'Caio', 'Duda'], [0.0, 0.0, 0.99, 0.99, 0.99]);
     const civil = match.players.find((p) => p.role === 'civil')!;
     const afterElim = eliminatePlayer(match, civil.id, createSequenceRandomSource([0]));
 
@@ -334,23 +337,13 @@ describe('eliminatePlayer and win conditions', () => {
 });
 
 describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
-  const samplePairs: readonly WordPair[] = [{ id: 'pair-1', words: ['Café', 'Chá'] }];
-
   function startFivePlayerMatchInRound(roleCounts?: { gaiatos: number; aluados: number }) {
-    const names = ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'];
     // 0.99 keeps roles in original order: [civil..., gaiato..., aluado...]
-    const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.99]);
-    let match = startMatch({
-      playerNames: names,
+    return startMatchInRound(
+      ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'],
+      [0.0, 0.0, 0.99, 0.99, 0.99, 0.99],
       roleCounts,
-      wordPairs: samplePairs,
-      random,
-    });
-    for (let i = 0; i < names.length; i += 1) {
-      match = revealCurrentPlayerWord(match);
-      match = hideAndAdvanceReveal(match, createSequenceRandomSource([0.0]));
-    }
-    return match;
+    );
   }
 
   it('opens Palpite do Aluado when an Aluado is eliminated and wins immediately on correct guess', () => {
@@ -464,19 +457,10 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
 
   it('continues when 0 Civis remain but 3+ players are alive (2 Gaiatos + 1 Aluado)', () => {
     // 7 players: 4 Civis, 2 Gaiatos, 1 Aluado
-    const names = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
-    const random = createSequenceRandomSource([
-      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99,
-    ]);
-    let match = startMatch({
-      playerNames: names,
-      wordPairs: samplePairs,
-      random,
-    });
-    for (let i = 0; i < names.length; i += 1) {
-      match = revealCurrentPlayerWord(match);
-      match = hideAndAdvanceReveal(match, createSequenceRandomSource([0.0]));
-    }
+    let match = startMatchInRound(
+      ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'],
+      [0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99],
+    );
 
     // Eliminate all 4 Civis one by one
     match = eliminatePlayer(match, 'player-1', createSequenceRandomSource([0.0]));

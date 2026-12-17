@@ -8,7 +8,35 @@ const TEST_WORD_PAIRS: readonly WordPair[] = [
   { id: 'test-1', words: ['Café', 'Chá'] },
 ];
 
-describe('ArrodeioApp — fluxo completo de Partida (Civis vs. Gaiatos)', () => {
+describe('ArrodeioApp — fluxo completo de Partida', () => {
+  function startFivePlayerMatchInRound(randomValues: number[]) {
+    const random = createSequenceRandomSource(randomValues);
+    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+
+    const names = ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'];
+    names.forEach((name, index) => {
+      fireEvent.changeText(
+        screen.getByLabelText(`Nome do jogador ${index + 1}`),
+        name,
+      );
+    });
+
+    fireEvent.press(screen.getByText('Iniciar partida'));
+
+    for (let i = 0; i < names.length; i += 1) {
+      fireEvent.press(screen.getByText('Ver minha palavra'));
+      fireEvent.press(
+        screen.getByText(
+          i === names.length - 1
+            ? 'Esconder e começar partida'
+            : 'Esconder e passar',
+        ),
+      );
+    }
+  }
   it('blocks starting with empty or duplicate names', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
 
@@ -199,35 +227,7 @@ describe('ArrodeioApp — fluxo completo de Partida (Civis vs. Gaiatos)', () => 
 
   it('handles Palpite do Aluado on elimination (wrong guess keeps word hidden, right guess wins)', () => {
     // 5 players: suggested 3 Civis (Ana, Beto, Caio), 1 Gaiato (Duda), 1 Aluado (Eva)
-    const random = createSequenceRandomSource([
-      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0,
-    ]);
-
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
-
-    fireEvent.press(screen.getByText('+ Adicionar jogador'));
-    fireEvent.press(screen.getByText('+ Adicionar jogador'));
-
-    expect(screen.getByLabelText('Quantidade de Civis: 3')).toBeTruthy();
-    expect(screen.getByLabelText('Quantidade de Gaiatos: 1')).toBeTruthy();
-    expect(screen.getByLabelText('Quantidade de Aluados: 1')).toBeTruthy();
-
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 4'), 'Duda');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 5'), 'Eva');
-
-    fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < 5; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(
-          i === 4 ? 'Esconder e começar partida' : 'Esconder e passar',
-        ),
-      );
-    }
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0]);
 
     // Eliminate Eva (Aluado) -> Palpite do Aluado
     fireEvent.press(screen.getByLabelText('Eliminar Eva'));
@@ -253,31 +253,7 @@ describe('ArrodeioApp — fluxo completo de Partida (Civis vs. Gaiatos)', () => 
   });
 
   it('triggers final duel Palpite do Aluado when 1 Gaiato and 1 Aluado remain with 0 Civis', () => {
-    const random = createSequenceRandomSource([
-      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0, 0.0,
-    ]);
-
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
-
-    fireEvent.press(screen.getByText('+ Adicionar jogador'));
-    fireEvent.press(screen.getByText('+ Adicionar jogador'));
-
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 4'), 'Duda');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 5'), 'Eva');
-
-    fireEvent.press(screen.getByText('Iniciar partida'));
-
-    for (let i = 0; i < 5; i += 1) {
-      fireEvent.press(screen.getByText('Ver minha palavra'));
-      fireEvent.press(
-        screen.getByText(
-          i === 4 ? 'Esconder e começar partida' : 'Esconder e passar',
-        ),
-      );
-    }
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0, 0.0]);
 
     // Eliminate Ana (Civil), Beto (Civil), Caio (Civil) -> 0C, 1G, 1A -> Final Duel!
     for (const name of ['Ana', 'Beto', 'Caio']) {
