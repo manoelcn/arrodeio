@@ -173,7 +173,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
               <View style={styles.scoreInfo}>
                 <Text style={styles.scoreLabel}>Vitória dos Civis</Text>
                 <Text style={styles.scoreDetail}>
-                  Todos os Civis da Partida
+                  Todos os Civis da Partida (vivos ou eliminados)
                 </Text>
               </View>
               <Text style={styles.scoreValue}>+{CIVIL_WIN_POINTS} pts</Text>
@@ -183,7 +183,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
               <View style={styles.scoreInfo}>
                 <Text style={styles.scoreLabel}>Vitória dos Gaiatos</Text>
                 <Text style={styles.scoreDetail}>
-                  Todos os Gaiatos da Partida
+                  Todos os Gaiatos da Partida (vivos ou eliminados)
                 </Text>
               </View>
               <Text style={styles.scoreValue}>+{GAIATO_WIN_POINTS} pts</Text>
@@ -195,7 +195,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
                   Vitória dos Aluados (sobrevivência)
                 </Text>
                 <Text style={styles.scoreDetail}>
-                  Todos os Aluados da Partida
+                  Todos os Aluados da Partida (vivos ou eliminados)
                 </Text>
               </View>
               <Text style={styles.scoreValue}>+{ALUADO_WIN_POINTS} pts</Text>

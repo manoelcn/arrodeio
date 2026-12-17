@@ -7,6 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { CompactButton } from '../components/CompactButton';
 import { PrimaryButton } from '../components/PrimaryButton';
 import {
   MAX_PLAYERS,
@@ -221,16 +222,7 @@ export function SessionSetupScreen({
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
           <Text style={styles.title}>Arrodeio</Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.howToPlayButton,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={onOpenHowToPlay}
-            accessibilityRole="button"
-          >
-            <Text style={styles.howToPlayButtonText}>Como jogar</Text>
-          </Pressable>
+          <CompactButton label="Como jogar" onPress={onOpenHowToPlay} />
         </View>
         <Text style={styles.subtitle}>
           Configure os jogadores da sessão ({MIN_PLAYERS} a {MAX_PLAYERS})
@@ -445,19 +437,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.spacing.sm,
-  },
-  howToPlayButton: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  },
-  howToPlayButtonText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '700',
-    color: theme.colors.primary,
   },
   title: {
     fontSize: theme.fontSize.hero,

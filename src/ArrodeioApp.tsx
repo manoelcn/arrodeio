@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -14,6 +14,7 @@ import {
   defaultRandomSource,
   type RandomSource,
 } from './boundaries/randomSource';
+import { CompactButton } from './components/CompactButton';
 import { ConfirmModal } from './components/ConfirmModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { DEFAULT_WORD_PAIRS } from './game/defaultWordPairs';
@@ -369,26 +370,15 @@ export function ArrodeioApp({
         <StatusBar style="dark" />
         {isMatchInProgress ? (
           <View style={styles.matchTopBar}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.howToPlayTrigger,
-                pressed && styles.buttonPressed,
-              ]}
+            <CompactButton
+              label="Como jogar"
               onPress={() => setShowHowToPlay(true)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.howToPlayTriggerText}>Como jogar</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.abandonTrigger,
-                pressed && styles.buttonPressed,
-              ]}
+            />
+            <CompactButton
+              label="Encerrar partida"
+              tone="danger"
               onPress={() => setShowAbandonModal(true)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.abandonTriggerText}>Encerrar partida</Text>
-            </Pressable>
+            />
           </View>
         ) : null}
         {renderScreen()}
@@ -423,34 +413,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xs,
-  },
-  howToPlayTrigger: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  },
-  howToPlayTriggerText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '700',
-    color: theme.colors.primary,
-  },
-  abandonTrigger: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  },
-  abandonTriggerText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '700',
-    color: theme.colors.danger,
-  },
-  buttonPressed: {
-    opacity: 0.85,
   },
 });
