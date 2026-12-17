@@ -22,7 +22,7 @@ function startMatchInRound(
   roleCounts?: RoleCounts,
 ): MatchState {
   const random = createSequenceRandomSource(randomValues);
-  let match = startMatch({
+  let match: MatchState = startMatch({
     playerNames,
     roleCounts,
     wordPairs: TEST_PAIRS,
@@ -55,6 +55,8 @@ describe('calculateMatchPoints', () => {
       createSequenceRandomSource([0.0]),
     );
 
+    expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('civil');
     expect(calculateMatchPoints(finished)).toEqual([
       { playerId: 'player-1', playerName: 'Ana', pointsEarned: 2 },
@@ -77,6 +79,8 @@ describe('calculateMatchPoints', () => {
     match = eliminatePlayer(match, 'player-2', createSequenceRandomSource([0.0]));
     match = eliminatePlayer(match, 'player-3', createSequenceRandomSource([0.0]));
 
+    expect(match.phase).toBe('finished');
+    if (match.phase !== 'finished') throw new Error('Expected finished phase');
     expect(match.winner).toBe('gaiato');
     expect(calculateMatchPoints(match)).toEqual([
       { playerId: 'player-1', playerName: 'Ana', pointsEarned: 0 },
@@ -102,6 +106,8 @@ describe('calculateMatchPoints', () => {
     match = eliminatePlayer(match, 'player-2', createSequenceRandomSource([0.0]));
     match = eliminatePlayer(match, 'player-3', createSequenceRandomSource([0.0]));
 
+    expect(match.phase).toBe('finished');
+    if (match.phase !== 'finished') throw new Error('Expected finished phase');
     expect(match.winner).toBe('aluado');
     expect(match.winReason).toBe('civils_outnumbered');
     expect(calculateMatchPoints(match)).toEqual([
@@ -133,6 +139,8 @@ describe('calculateMatchPoints', () => {
       createSequenceRandomSource([0.0]),
     );
 
+    expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('aluado');
     expect(finished.winReason).toBe('aluado_guess_correct');
     expect(calculateMatchPoints(finished)).toEqual([
@@ -156,6 +164,8 @@ describe('calculateMatchPoints', () => {
     match = eliminatePlayer(match, 'player-3', createSequenceRandomSource([0.0]));
     const finished = submitAluadoGuess(match, 'Chá', createSequenceRandomSource([0.0]));
 
+    expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('gaiato');
     expect(finished.winReason).toBe('final_duel_guess_wrong');
     expect(calculateMatchPoints(finished)).toEqual([

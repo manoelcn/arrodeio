@@ -1,12 +1,9 @@
+import { normalizePlayerKey } from './normalizeWord';
 import type { MatchScoreEntry, MatchState, ScoreboardEntry } from './types';
 
 export const CIVIL_WIN_POINTS = 2;
 export const GAIATO_WIN_POINTS = 10;
 export const ALUADO_WIN_POINTS = 6;
-
-function normalizePlayerKey(name: string): string {
-  return name.trim().toLocaleLowerCase('pt-BR');
-}
 
 function sortScoreboard(entries: readonly ScoreboardEntry[]): ScoreboardEntry[] {
   return [...entries].sort((a, b) => {
@@ -18,7 +15,7 @@ function sortScoreboard(entries: readonly ScoreboardEntry[]): ScoreboardEntry[] 
 }
 
 export function calculateMatchPoints(match: MatchState): MatchScoreEntry[] {
-  if (match.phase !== 'finished' || !match.winner) {
+  if (match.phase !== 'finished') {
     throw new Error('Can only calculate points for a finished match.');
   }
 

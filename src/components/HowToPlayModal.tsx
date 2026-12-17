@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,7 +13,9 @@ import {
   GAIATO_WIN_POINTS,
 } from '../game/scoreboard';
 import { theme } from '../theme/theme';
+import { CompactButton } from './CompactButton';
 import { PrimaryButton } from './PrimaryButton';
+import { RoleBadge } from './RoleBadge';
 
 interface HowToPlayModalProps {
   readonly visible: boolean;
@@ -35,16 +36,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.topBar}>
           <Text style={styles.headerTitle}>Como jogar</Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.closeButton,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={onClose}
-            accessibilityRole="button"
-          >
-            <Text style={styles.closeButtonText}>Fechar</Text>
-          </Pressable>
+          <CompactButton label="Fechar" onPress={onClose} tone="neutral" />
         </View>
 
         <ScrollView contentContainerStyle={styles.content}>
@@ -57,11 +49,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
             <Text style={styles.sectionTitle}>Papéis e facções</Text>
 
             <View style={styles.roleBlock}>
-              <View style={[styles.roleBadge, styles.civilBadge]}>
-                <Text style={[styles.roleBadgeText, styles.civilBadgeText]}>
-                  Civil
-                </Text>
-              </View>
+              <RoleBadge role="civil" size="sm" />
               <Text style={styles.bodyText}>
                 Recebe a palavra principal da Partida, igual para todos os
                 Civis, sem saber qual é o seu papel.
@@ -69,11 +57,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
             </View>
 
             <View style={styles.roleBlock}>
-              <View style={[styles.roleBadge, styles.gaiatoBadge]}>
-                <Text style={[styles.roleBadgeText, styles.gaiatoBadgeText]}>
-                  Gaiato
-                </Text>
-              </View>
+              <RoleBadge role="gaiato" size="sm" />
               <Text style={styles.bodyText}>
                 Recebe uma palavra parecida com a dos Civis, sem saber qual é o
                 seu papel. Forma uma facção independente e nunca vence junto com
@@ -82,11 +66,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
             </View>
 
             <View style={styles.roleBlock}>
-              <View style={[styles.roleBadge, styles.aluadoBadge]}>
-                <Text style={[styles.roleBadgeText, styles.aluadoBadgeText]}>
-                  Aluado
-                </Text>
-              </View>
+              <RoleBadge role="aluado" size="sm" />
               <Text style={styles.bodyText}>
                 Não recebe palavra e sabe que é o Aluado desde o início. Forma
                 uma facção independente e nunca vence junto com Gaiatos.
@@ -241,19 +221,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: theme.colors.text,
   },
-  closeButton: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceMuted,
-  },
-  closeButtonText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '700',
-    color: theme.colors.text,
-  },
   content: {
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
@@ -279,34 +246,6 @@ const styles = StyleSheet.create({
   },
   roleBlock: {
     gap: theme.spacing.xs,
-  },
-  roleBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 4,
-    borderRadius: theme.radius.pill,
-  },
-  roleBadgeText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '800',
-  },
-  civilBadge: {
-    backgroundColor: theme.colors.civilBadgeBg,
-  },
-  civilBadgeText: {
-    color: theme.colors.civilBadgeText,
-  },
-  gaiatoBadge: {
-    backgroundColor: theme.colors.gaiatoBadgeBg,
-  },
-  gaiatoBadgeText: {
-    color: theme.colors.gaiatoBadgeText,
-  },
-  aluadoBadge: {
-    backgroundColor: theme.colors.aluadoBadgeBg,
-  },
-  aluadoBadgeText: {
-    color: theme.colors.aluadoBadgeText,
   },
   bodyText: {
     fontSize: theme.fontSize.body,
@@ -345,8 +284,5 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.subtitle,
     fontWeight: '800',
     color: theme.colors.primary,
-  },
-  buttonPressed: {
-    opacity: 0.85,
   },
 });

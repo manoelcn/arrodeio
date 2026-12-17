@@ -8,7 +8,12 @@ import {
   View,
 } from 'react-native';
 import { CompactButton } from '../components/CompactButton';
+import { ErrorBanner } from '../components/ErrorBanner';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { SecondaryButton } from '../components/SecondaryButton';
+import { RoleDistributionCard } from '../components/setup/RoleDistributionCard';
+import { ScoreboardCard } from '../components/setup/ScoreboardCard';
+import { WordPairDeckCard } from '../components/setup/WordPairDeckCard';
 import {
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -41,72 +46,6 @@ interface SessionSetupScreenProps {
   ) => void;
   readonly onOpenHowToPlay: () => void;
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
-}
-
-function formatAvailableCount(count: number): string {
-  return count === 1 ? '1 disponível' : `${count} disponíveis`;
-}
-
-interface RoleStepperRowProps {
-  readonly label: string;
-  readonly hint: string;
-  readonly value: number;
-  readonly canIncrement: boolean;
-  readonly onDecrement: () => void;
-  readonly onIncrement: () => void;
-}
-
-function RoleStepperRow({
-  label,
-  hint,
-  value,
-  canIncrement,
-  onDecrement,
-  onIncrement,
-}: RoleStepperRowProps) {
-  const canDecrement = value > 0;
-  return (
-    <View style={styles.roleRow}>
-      <View>
-        <Text style={styles.roleName}>{label}</Text>
-        <Text style={styles.roleHint}>{hint}</Text>
-      </View>
-      <View style={styles.stepper}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.stepperButton,
-            !canDecrement && styles.buttonDisabled,
-            pressed && canDecrement && styles.buttonPressed,
-          ]}
-          onPress={onDecrement}
-          disabled={!canDecrement}
-          accessibilityRole="button"
-          accessibilityLabel={`Diminuir ${label}`}
-        >
-          <Text style={styles.stepperButtonText}>−</Text>
-        </Pressable>
-        <Text
-          style={styles.stepperValue}
-          accessibilityLabel={`Quantidade de ${label}: ${value}`}
-        >
-          {value}
-        </Text>
-        <Pressable
-          style={({ pressed }) => [
-            styles.stepperButton,
-            !canIncrement && styles.buttonDisabled,
-            pressed && canIncrement && styles.buttonPressed,
-          ]}
-          onPress={onIncrement}
-          disabled={!canIncrement}
-          accessibilityRole="button"
-          accessibilityLabel={`Aumentar ${label}`}
-        >
-          <Text style={styles.stepperButtonText}>+</Text>
-        </Pressable>
-      </View>
-    </View>
-  );
 }
 
 export function SessionSetupScreen({
@@ -229,139 +168,23 @@ export function SessionSetupScreen({
         </Text>
       </View>
 
-      {scoreboard.length > 0 ? (
-        <View style={styles.scoreboardCard}>
-          <Text style={styles.scoreboardTitle}>Placar da sessão em andamento</Text>
-          {scoreboard.map((entry, index) => (
-            <View key={entry.name} style={styles.scoreboardRow}>
-              <Text style={styles.scoreboardName}>
-                {index + 1}º {entry.name}
-              </Text>
-              <Text style={styles.scoreboardPoints}>{entry.points} pts</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
+      <ScoreboardCard scoreboard={scoreboard} />
 
-      <View style={styles.rolesCard}>
-        <Text style={styles.rolesTitle}>
-          Papéis da partida ({names.length} jogadores)
-        </Text>
+      <RoleDistributionCard
+        playerCount={names.length}
+        roleCounts={roleCounts}
+        civilCount={civilCount}
+        roleValidation={roleValidation}
+        onAdjustRole={handleAdjustRole}
+      />
 
-        <View style={styles.roleRow}>
-          <View>
-            <Text style={styles.roleName}>Civis</Text>
-            <Text style={styles.roleHint}>Calculado automaticamente</Text>
-          </View>
-          <Text
-            style={styles.civilCountValue}
-            accessibilityLabel={`Quantidade de Civis: ${civilCount}`}
-          >
-            {civilCount}
-          </Text>
-        </View>
-
-        <RoleStepperRow
-          label="Gaiatos"
-          hint="Palavra parecida"
-          value={roleCounts.gaiatos}
-          canIncrement={civilCount > 0}
-          onDecrement={() => handleAdjustRole('gaiatos', -1)}
-          onIncrement={() => handleAdjustRole('gaiatos', 1)}
-        />
-
-        <RoleStepperRow
-          label="Aluados"
-          hint="Sem palavra"
-          value={roleCounts.aluados}
-          canIncrement={civilCount > 0}
-          onDecrement={() => handleAdjustRole('aluados', -1)}
-          onIncrement={() => handleAdjustRole('aluados', 1)}
-        />
-
-        {!roleValidation.valid ? (
-          <View style={styles.roleErrorBox} accessibilityRole="alert">
-            <Text style={styles.errorText}>
-              {ROLE_DISTRIBUTION_ERROR_TEXT[roleValidation.error]}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View style={styles.deckCard}>
-        <View style={styles.deckHeaderRow}>
-          <Text style={styles.deckTitle}>Pares de Palavras</Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.manageWordsButton,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => onOpenWordPairs(names, roleCounts)}
-            accessibilityRole="button"
-          >
-            <Text style={styles.manageWordsButtonText}>Gerenciar palavras</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.deckOptionsRow}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.deckOption,
-              deckFilter === 'all' && styles.deckOptionSelected,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => onChangeDeckFilter('all')}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: deckFilter === 'all' }}
-          >
-            <Text
-              style={[
-                styles.deckOptionTitle,
-                deckFilter === 'all' && styles.deckOptionTitleSelected,
-              ]}
-            >
-              Todos os pares
-            </Text>
-            <Text style={styles.deckOptionCount}>
-              {formatAvailableCount(defaultPairsCount + customPairsCount)}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={({ pressed }) => [
-              styles.deckOption,
-              deckFilter === 'custom' && styles.deckOptionSelected,
-              customPairsCount === 0 && styles.buttonDisabled,
-              pressed && customPairsCount > 0 && styles.buttonPressed,
-            ]}
-            onPress={() => onChangeDeckFilter('custom')}
-            disabled={customPairsCount === 0}
-            accessibilityRole="radio"
-            accessibilityState={{
-              selected: deckFilter === 'custom',
-              disabled: customPairsCount === 0,
-            }}
-          >
-            <Text
-              style={[
-                styles.deckOptionTitle,
-                deckFilter === 'custom' && styles.deckOptionTitleSelected,
-              ]}
-            >
-              Só Meus Pares
-            </Text>
-            <Text style={styles.deckOptionCount}>
-              {formatAvailableCount(customPairsCount)}
-            </Text>
-          </Pressable>
-        </View>
-
-        {customPairsCount === 0 ? (
-          <Text style={styles.deckEmptyNotice}>
-            Cadastre pelo menos 1 par em Meus Pares para jogar só com seus pares.
-          </Text>
-        ) : null}
-      </View>
+      <WordPairDeckCard
+        deckFilter={deckFilter}
+        defaultPairsCount={defaultPairsCount}
+        customPairsCount={customPairsCount}
+        onChangeDeckFilter={onChangeDeckFilter}
+        onOpenWordPairs={() => onOpenWordPairs(names, roleCounts)}
+      />
 
       <View style={styles.list}>
         {names.map((name, index) => (
@@ -393,24 +216,13 @@ export function SessionSetupScreen({
         ))}
       </View>
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.secondaryButton,
-          names.length >= MAX_PLAYERS && styles.buttonDisabled,
-          pressed && names.length < MAX_PLAYERS && styles.buttonPressed,
-        ]}
+      <SecondaryButton
+        label="+ Adicionar jogador"
         onPress={handleAddPlayer}
         disabled={names.length >= MAX_PLAYERS}
-        accessibilityRole="button"
-      >
-        <Text style={styles.secondaryButtonText}>+ Adicionar jogador</Text>
-      </Pressable>
+      />
 
-      {errorMessage ? (
-        <View style={styles.errorBox} accessibilityRole="alert">
-          <Text style={styles.errorText}>{errorMessage}</Text>
-        </View>
-      ) : null}
+      {errorMessage ? <ErrorBanner message={errorMessage} /> : null}
 
       <PrimaryButton
         label="Iniciar partida"
@@ -447,173 +259,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.body,
     color: theme.colors.textSecondary,
   },
-  scoreboardCard: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
-  },
-  scoreboardTitle: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-    color: theme.colors.text,
-  },
-  scoreboardRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: theme.spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.surfaceMuted,
-  },
-  scoreboardName: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '600',
-    color: theme.colors.text,
-  },
-  scoreboardPoints: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-    color: theme.colors.primary,
-  },
-  rolesCard: {
-    backgroundColor: theme.colors.accentBg,
-    borderColor: theme.colors.accentBorder,
-    borderWidth: 1.5,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
-  },
-  rolesTitle: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-    color: theme.colors.text,
-  },
-  roleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: theme.spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.accentBorder,
-  },
-  roleName: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.text,
-  },
-  roleHint: {
-    fontSize: theme.fontSize.caption,
-    color: theme.colors.textSecondary,
-  },
-  civilCountValue: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.civilBadgeText,
-    minWidth: 44,
-    textAlign: 'center',
-  },
-  stepper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  stepperButton: {
-    width: 44,
-    height: 44,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  stepperButtonText: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: theme.colors.text,
-  },
-  stepperValue: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.text,
-    minWidth: 28,
-    textAlign: 'center',
-  },
-  roleErrorBox: {
-    backgroundColor: theme.colors.dangerBg,
-    borderColor: theme.colors.danger,
-    borderWidth: 1,
-    borderRadius: theme.radius.sm,
-    padding: theme.spacing.sm,
-  },
-  deckCard: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
-  },
-  deckHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  deckTitle: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-    color: theme.colors.text,
-  },
-  manageWordsButton: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.accentBg,
-  },
-  manageWordsButtonText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '700',
-    color: theme.colors.primary,
-  },
-  deckOptionsRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.sm,
-  },
-  deckOption: {
-    flex: 1,
-    padding: theme.spacing.sm,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1.5,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.background,
-    gap: 2,
-  },
-  deckOptionSelected: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.accentBg,
-  },
-  deckOptionTitle: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.text,
-  },
-  deckOptionTitleSelected: {
-    color: theme.colors.primary,
-  },
-  deckOptionCount: {
-    fontSize: theme.fontSize.caption,
-    color: theme.colors.textSecondary,
-  },
-  deckEmptyNotice: {
-    fontSize: theme.fontSize.caption,
-    color: theme.colors.textSecondary,
-  },
   list: {
     gap: theme.spacing.sm,
   },
@@ -648,37 +293,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: theme.colors.danger,
   },
-  secondaryButton: {
-    minHeight: 52,
-    borderRadius: theme.radius.md,
-    borderWidth: 1.5,
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.md,
-  },
-  secondaryButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.primary,
-  },
   buttonPressed: {
     opacity: 0.85,
-  },
-  buttonDisabled: {
-    opacity: 0.45,
-  },
-  errorBox: {
-    backgroundColor: theme.colors.dangerBg,
-    borderColor: theme.colors.danger,
-    borderWidth: 1,
-    borderRadius: theme.radius.sm,
-    padding: theme.spacing.md,
-  },
-  errorText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '600',
-    color: theme.colors.danger,
   },
 });

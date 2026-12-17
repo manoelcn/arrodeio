@@ -1,44 +1,22 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '../components/PrimaryButton';
-import {
-  FACTION_WINNER_TITLE,
-  ROLE_LABEL,
-  WIN_REASON_TEXT,
-} from '../game/labels';
+import { RoleBadge } from '../components/RoleBadge';
+import { SecondaryButton } from '../components/SecondaryButton';
+import { FACTION_WINNER_TITLE, WIN_REASON_TEXT } from '../game/labels';
 import type {
+  FinishedMatchState,
   MatchScoreEntry,
-  MatchState,
-  Role,
   ScoreboardEntry,
 } from '../game/types';
 import { theme } from '../theme/theme';
 
 interface MatchSummaryScreenProps {
-  readonly match: MatchState;
+  readonly match: FinishedMatchState;
   readonly matchPoints: readonly MatchScoreEntry[];
   readonly scoreboard: readonly ScoreboardEntry[];
   readonly onNewMatch: () => void;
   readonly onEndSession: () => void;
-}
-
-function getRoleBadgeColors(role: Role) {
-  if (role === 'civil') {
-    return {
-      backgroundColor: theme.colors.civilBadgeBg,
-      color: theme.colors.civilBadgeText,
-    };
-  }
-  if (role === 'gaiato') {
-    return {
-      backgroundColor: theme.colors.gaiatoBadgeBg,
-      color: theme.colors.gaiatoBadgeText,
-    };
-  }
-  return {
-    backgroundColor: theme.colors.aluadoBadgeBg,
-    color: theme.colors.aluadoBadgeText,
-  };
 }
 
 export function MatchSummaryScreen({
@@ -48,8 +26,8 @@ export function MatchSummaryScreen({
   onNewMatch,
   onEndSession,
 }: MatchSummaryScreenProps) {
-  const winnerTitle = match.winner ? FACTION_WINNER_TITLE[match.winner] : 'Partida encerrada';
-  const reasonText = match.winReason ? WIN_REASON_TEXT[match.winReason] : '';
+  const winnerTitle = FACTION_WINNER_TITLE[match.winner];
+  const reasonText = WIN_REASON_TEXT[match.winReason];
   const pointsByPlayerId = new Map(
     matchPoints.map((entry) => [entry.playerId, entry.pointsEarned]),
   );
@@ -78,7 +56,6 @@ export function MatchSummaryScreen({
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Papéis revelados</Text>
         {match.players.map((player) => {
-          const badge = getRoleBadgeColors(player.role);
           const earned = pointsByPlayerId.get(player.id) ?? 0;
           return (
             <View key={player.id} style={styles.row}>
@@ -88,16 +65,7 @@ export function MatchSummaryScreen({
                   {player.alive ? 'Vivo' : 'Eliminado'} • +{earned} pts
                 </Text>
               </View>
-              <View
-                style={[
-                  styles.roleBadge,
-                  { backgroundColor: badge.backgroundColor },
-                ]}
-              >
-                <Text style={[styles.roleBadgeText, { color: badge.color }]}>
-                  {ROLE_LABEL[player.role]}
-                </Text>
-              </View>
+              <RoleBadge role={player.role} />
             </View>
           );
         })}
@@ -118,16 +86,11 @@ export function MatchSummaryScreen({
 
       <View style={styles.actions}>
         <PrimaryButton label="Nova partida" onPress={onNewMatch} />
-        <Pressable
-          style={({ pressed }) => [
-            styles.endSessionButton,
-            pressed && styles.buttonPressed,
-          ]}
+        <SecondaryButton
+          label="Encerrar sessão"
           onPress={onEndSession}
-          accessibilityRole="button"
-        >
-          <Text style={styles.endSessionButtonText}>Encerrar sessão</Text>
-        </Pressable>
+          tone="danger"
+        />
       </View>
     </ScrollView>
   );
@@ -202,15 +165,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
   },
-  roleBadge: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.pill,
-  },
-  roleBadgeText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-  },
   scoreRankRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -229,23 +183,5 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: theme.spacing.sm,
-  },
-  endSessionButton: {
-    minHeight: 54,
-    borderRadius: theme.radius.md,
-    borderWidth: 1.5,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.md,
-  },
-  endSessionButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.danger,
-  },
-  buttonPressed: {
-    opacity: 0.85,
   },
 });

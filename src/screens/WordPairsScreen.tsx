@@ -7,7 +7,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { CompactButton } from '../components/CompactButton';
+import { ErrorBanner } from '../components/ErrorBanner';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { SecondaryButton } from '../components/SecondaryButton';
 import { WORD_PAIR_VALIDATION_ERROR_TEXT } from '../game/labels';
 import type { WordPair, WordPairValidationError } from '../game/types';
 import { theme } from '../theme/theme';
@@ -102,22 +105,13 @@ export function WordPairsScreen({
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.topRow}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.buttonPressed,
-          ]}
-          onPress={onBack}
-          accessibilityRole="button"
-        >
-          <Text style={styles.backButtonText}>← Voltar</Text>
-        </Pressable>
+        <CompactButton label="← Voltar" onPress={onBack} tone="neutral" />
       </View>
 
       <View style={styles.header}>
         <Text style={styles.title}>Pares de Palavras</Text>
         <Text style={styles.subtitle}>
-          Gerencie seus pares personalizados e consulte os Pares Padrão do jogo.
+          Gerencie Meus Pares e consulte os Pares Padrão do jogo.
         </Text>
       </View>
 
@@ -130,16 +124,10 @@ export function WordPairsScreen({
             </Text>
           </View>
         </View>
-        <Pressable
-          style={({ pressed }) => [
-            styles.secondaryButton,
-            pressed && styles.buttonPressed,
-          ]}
+        <SecondaryButton
+          label="Reiniciar histórico"
           onPress={() => void handleResetHistory()}
-          accessibilityRole="button"
-        >
-          <Text style={styles.secondaryButtonText}>Reiniciar histórico</Text>
-        </Pressable>
+        />
         {historyMessage ? (
           <Text style={styles.historyFeedback}>{historyMessage}</Text>
         ) : null}
@@ -157,7 +145,7 @@ export function WordPairsScreen({
 
         <View style={styles.form}>
           <Text style={styles.formTitle}>
-            {editingPairId ? 'Editando par' : 'Novo par personalizado'}
+            {editingPairId ? 'Editando par' : 'Novo par em Meus Pares'}
           </Text>
           <TextInput
             style={styles.input}
@@ -186,11 +174,7 @@ export function WordPairsScreen({
             returnKeyType="done"
           />
 
-          {errorMessage ? (
-            <View style={styles.errorBox} accessibilityRole="alert">
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : null}
+          {errorMessage ? <ErrorBanner message={errorMessage} compact /> : null}
 
           <PrimaryButton
             label={editingPairId ? 'Salvar alterações' : 'Adicionar par'}
@@ -289,19 +273,6 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  backButton: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  },
-  backButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.text,
   },
   header: {
     gap: theme.spacing.xs,
@@ -409,33 +380,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     fontSize: theme.fontSize.body,
     color: theme.colors.text,
-  },
-  errorBox: {
-    backgroundColor: theme.colors.dangerBg,
-    borderColor: theme.colors.danger,
-    borderWidth: 1,
-    borderRadius: theme.radius.sm,
-    padding: theme.spacing.sm,
-  },
-  errorText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '600',
-    color: theme.colors.danger,
-  },
-  secondaryButton: {
-    minHeight: 48,
-    borderRadius: theme.radius.md,
-    borderWidth: 1.5,
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.md,
-  },
-  secondaryButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.primary,
   },
   cancelEditButton: {
     minHeight: 44,
