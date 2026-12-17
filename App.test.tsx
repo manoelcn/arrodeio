@@ -244,11 +244,18 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
 
-    // Empty guess is rejected
+    // Empty and punctuation-only guesses are rejected
     fireEvent.press(screen.getByText('Confirmar palpite'));
     expect(
       screen.getByText('Digite uma palavra antes de confirmar o palpite.'),
     ).toBeTruthy();
+
+    fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), '!!!');
+    fireEvent.press(screen.getByText('Confirmar palpite'));
+    expect(
+      screen.getByText('Digite uma palavra antes de confirmar o palpite.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
 
     // Wrong guess does not leak civilWord ('Café') and continues to Round 2
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Chá');

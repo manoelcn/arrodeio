@@ -5,17 +5,21 @@ import {
   type RandomSource,
 } from '../boundaries/randomSource';
 import { DEFAULT_WORD_PAIRS } from './defaultWordPairs';
-import { normalizeWord } from './normalizeWord';
+import { normalizePlayerKey, normalizeWord } from './normalizeWord';
 import type {
+  AluadoGuessMatchState,
   AluadoGuessRecord,
   Faction,
+  FinishedMatchState,
   MatchPlayer,
   MatchState,
   PlayerNamesValidationResult,
+  RevealMatchState,
   Role,
   RoleCounts,
   RoleDistribution,
   RoleDistributionValidationResult,
+  RoundMatchState,
   WinReason,
   WordPair,
 } from './types';
@@ -48,7 +52,7 @@ export function validatePlayerNames(
     if (trimmed.length === 0) {
       return { valid: false, error: 'empty_name' };
     }
-    const key = trimmed.toLocaleLowerCase('pt-BR');
+    const key = normalizePlayerKey(trimmed);
     if (seen.has(key)) {
       return { valid: false, error: 'duplicate_name' };
     }
@@ -137,7 +141,7 @@ export function startMatch({
   roleCounts,
   wordPairs = DEFAULT_WORD_PAIRS,
   random = defaultRandomSource,
-}: StartMatchOptions): MatchState {
+}: StartMatchOptions): RevealMatchState {
   const validation = validatePlayerNames(playerNames);
   if (!validation.valid) {
     throw new Error(`Invalid player names: ${validation.error}`);
@@ -189,14 +193,9 @@ export function startMatch({
     gaiatoWord,
     revealIndex: 0,
     isWordVisible: false,
-    roundNumber: 0,
-    startingPlayerId: null,
     lastEliminatedPlayer: null,
     lastRoundWasTie: false,
-    pendingAluadoGuess: null,
     lastAluadoGuess: null,
-    winner: null,
-    winReason: null,
   };
 }
 
@@ -233,10 +232,14 @@ export function hideAndAdvanceReveal(
   const starter =
     eligibleStarters[pickRandomIndex(eligibleStarters.length, random)];
   return {
-    ...match,
     phase: 'round',
-    revealIndex: match.players.length,
-    isWordVisible: false,
+    players: match.players,
+    wordPairId: match.wordPairId,
+    civilWord: match.civilWord,
+    gaiatoWord: match.gaiatoWord,
+    lastEliminatedPlayer: match.lastEliminatedPlayer,
+    lastRoundWasTie: match.lastRoundWasTie,
+    lastAluadoGuess: match.lastAluadoGuess,
     roundNumber: 1,
     startingPlayerId: starter.id,
   };
@@ -255,24 +258,29 @@ function getCivilWinReason(players: readonly MatchPlayer[]): WinReason {
 }
 
 function finishMatch(
-  match: MatchState,
+  match: RoundMatchState | AluadoGuessMatchState,
   winner: Faction,
   winReason: WinReason,
-): MatchState {
+): FinishedMatchState {
   return {
-    ...match,
     phase: 'finished',
-    pendingAluadoGuess: null,
-    startingPlayerId: null,
+    players: match.players,
+    wordPairId: match.wordPairId,
+    civilWord: match.civilWord,
+    gaiatoWord: match.gaiatoWord,
+    lastEliminatedPlayer: match.lastEliminatedPlayer,
+    lastRoundWasTie: match.lastRoundWasTie,
+    lastAluadoGuess: match.lastAluadoGuess,
+    roundNumber: match.roundNumber,
     winner,
     winReason,
   };
 }
 
 function resolveAfterElimination(
-  match: MatchState,
+  match: RoundMatchState | AluadoGuessMatchState,
   random: RandomSource,
-): MatchState {
+): RoundMatchState | AluadoGuessMatchState | FinishedMatchState {
   const alivePlayers = match.players.filter((player) => player.alive);
   const aliveCivils = alivePlayers.filter((player) => player.role === 'civil');
   const aliveGaiatos = alivePlayers.filter((player) => player.role === 'gaiato');
@@ -296,21 +304,32 @@ function resolveAfterElimination(
     aliveAluados.length === 1
   ) {
     return {
-      ...match,
       phase: 'aluado_guess',
+      players: match.players,
+      wordPairId: match.wordPairId,
+      civilWord: match.civilWord,
+      gaiatoWord: match.gaiatoWord,
+      lastEliminatedPlayer: match.lastEliminatedPlayer,
+      lastRoundWasTie: match.lastRoundWasTie,
+      lastAluadoGuess: match.lastAluadoGuess,
+      roundNumber: match.roundNumber,
       pendingAluadoGuess: {
         playerId: aliveAluados[0].id,
         reason: 'final_duel',
       },
-      startingPlayerId: null,
     };
   }
 
   const nextStarter = alivePlayers[pickRandomIndex(alivePlayers.length, random)];
   return {
-    ...match,
     phase: 'round',
-    pendingAluadoGuess: null,
+    players: match.players,
+    wordPairId: match.wordPairId,
+    civilWord: match.civilWord,
+    gaiatoWord: match.gaiatoWord,
+    lastEliminatedPlayer: match.lastEliminatedPlayer,
+    lastRoundWasTie: match.lastRoundWasTie,
+    lastAluadoGuess: match.lastAluadoGuess,
     roundNumber: match.roundNumber + 1,
     startingPlayerId: nextStarter.id,
   };
@@ -331,7 +350,7 @@ export function eliminatePlayer(
   }
 
   const eliminatedPlayer: MatchPlayer = { ...target, alive: false };
-  const updatedMatch: MatchState = {
+  const updatedMatch: RoundMatchState = {
     ...match,
     players: match.players.map((player) =>
       player.id === playerId ? eliminatedPlayer : player,
@@ -343,13 +362,19 @@ export function eliminatePlayer(
 
   if (eliminatedPlayer.role === 'aluado') {
     return {
-      ...updatedMatch,
       phase: 'aluado_guess',
+      players: updatedMatch.players,
+      wordPairId: updatedMatch.wordPairId,
+      civilWord: updatedMatch.civilWord,
+      gaiatoWord: updatedMatch.gaiatoWord,
+      lastEliminatedPlayer: updatedMatch.lastEliminatedPlayer,
+      lastRoundWasTie: updatedMatch.lastRoundWasTie,
+      lastAluadoGuess: updatedMatch.lastAluadoGuess,
+      roundNumber: updatedMatch.roundNumber,
       pendingAluadoGuess: {
         playerId: eliminatedPlayer.id,
         reason: 'eliminated',
       },
-      startingPlayerId: null,
     };
   }
 
@@ -359,7 +384,7 @@ export function eliminatePlayer(
 export function recordRoundTie(
   match: MatchState,
   random: RandomSource = defaultRandomSource,
-): MatchState {
+): RoundMatchState {
   if (match.phase !== 'round') {
     throw new Error('Can only record a tie during an active round.');
   }
@@ -382,7 +407,7 @@ export function submitAluadoGuess(
   rawGuess: string,
   random: RandomSource = defaultRandomSource,
 ): MatchState {
-  if (match.phase !== 'aluado_guess' || !match.pendingAluadoGuess) {
+  if (match.phase !== 'aluado_guess') {
     throw new Error('Cannot submit an Aluado guess outside the aluado_guess phase.');
   }
 
@@ -400,7 +425,7 @@ export function submitAluadoGuess(
     correct,
     reason,
   };
-  const updatedMatch: MatchState = {
+  const updatedMatch: AluadoGuessMatchState = {
     ...match,
     lastAluadoGuess: guessRecord,
   };

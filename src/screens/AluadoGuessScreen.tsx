@@ -8,7 +8,9 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ErrorBanner } from '../components/ErrorBanner';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { normalizeWord } from '../game/normalizeWord';
 import type { AluadoGuessReason, MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
@@ -27,7 +29,7 @@ export function AluadoGuessScreen({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleConfirm = () => {
-    if (guess.trim().length === 0) {
+    if (normalizeWord(guess).length === 0) {
       setErrorMessage('Digite uma palavra antes de confirmar o palpite.');
       return;
     }
@@ -84,11 +86,7 @@ export function AluadoGuessScreen({
           </Text>
         </View>
 
-        {errorMessage ? (
-          <View style={styles.errorBox} accessibilityRole="alert">
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          </View>
-        ) : null}
+        {errorMessage ? <ErrorBanner message={errorMessage} /> : null}
 
         <PrimaryButton label="Confirmar palpite" onPress={handleConfirm} />
       </ScrollView>
@@ -158,17 +156,5 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
     lineHeight: 20,
-  },
-  errorBox: {
-    backgroundColor: theme.colors.dangerBg,
-    borderColor: theme.colors.danger,
-    borderWidth: 1,
-    borderRadius: theme.radius.sm,
-    padding: theme.spacing.md,
-  },
-  errorText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '600',
-    color: theme.colors.danger,
   },
 });

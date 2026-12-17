@@ -80,23 +80,46 @@ export type RoleDistributionValidationResult =
   | { readonly valid: true; readonly distribution: RoleDistribution }
   | { readonly valid: false; readonly error: RoleDistributionValidationError };
 
-export interface MatchState {
-  readonly phase: MatchPhase;
+interface BaseMatchState {
   readonly players: readonly MatchPlayer[];
   readonly wordPairId: string;
   readonly civilWord: string;
   readonly gaiatoWord: string | null;
-  readonly revealIndex: number;
-  readonly isWordVisible: boolean;
-  readonly roundNumber: number;
-  readonly startingPlayerId: string | null;
   readonly lastEliminatedPlayer: MatchPlayer | null;
   readonly lastRoundWasTie: boolean;
-  readonly pendingAluadoGuess: PendingAluadoGuess | null;
   readonly lastAluadoGuess: AluadoGuessRecord | null;
-  readonly winner: Faction | null;
-  readonly winReason: WinReason | null;
 }
+
+export interface RevealMatchState extends BaseMatchState {
+  readonly phase: 'reveal';
+  readonly revealIndex: number;
+  readonly isWordVisible: boolean;
+}
+
+export interface RoundMatchState extends BaseMatchState {
+  readonly phase: 'round';
+  readonly roundNumber: number;
+  readonly startingPlayerId: string;
+}
+
+export interface AluadoGuessMatchState extends BaseMatchState {
+  readonly phase: 'aluado_guess';
+  readonly roundNumber: number;
+  readonly pendingAluadoGuess: PendingAluadoGuess;
+}
+
+export interface FinishedMatchState extends BaseMatchState {
+  readonly phase: 'finished';
+  readonly roundNumber: number;
+  readonly winner: Faction;
+  readonly winReason: WinReason;
+}
+
+export type MatchState =
+  | RevealMatchState
+  | RoundMatchState
+  | AluadoGuessMatchState
+  | FinishedMatchState;
 
 export interface MatchScoreEntry {
   readonly playerId: string;

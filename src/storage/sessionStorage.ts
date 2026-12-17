@@ -1,28 +1,16 @@
 import type { KeyValueStore } from '../boundaries/keyValueStore';
+import { readJsonArray } from './readJsonArray';
 
 export const LAST_SESSION_NAMES_KEY = 'arrodeio:last_session_names';
 
 export async function loadLastSessionNames(
   store: KeyValueStore,
 ): Promise<string[]> {
-  const raw = await store.getItem(LAST_SESSION_NAMES_KEY);
-  if (!raw) {
-    return [];
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return parsed
-      .filter((item): item is string => typeof item === 'string')
-      .map((name) => name.trim())
-      .filter((name) => name.length > 0);
-  } catch {
-    return [];
-  }
+  const parsed = await readJsonArray(store, LAST_SESSION_NAMES_KEY);
+  return parsed
+    .filter((item): item is string => typeof item === 'string')
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0);
 }
 
 export async function saveLastSessionNames(

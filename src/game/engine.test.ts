@@ -12,7 +12,7 @@ import {
   validatePlayerNames,
   validateRoleDistribution,
 } from './engine';
-import type { WordPair } from './types';
+import type { MatchState, WordPair } from './types';
 
 describe('validatePlayerNames', () => {
   it('accepts between 3 and 16 distinct non-empty names', () => {
@@ -146,7 +146,7 @@ describe('startMatch and secret word reveal flow', () => {
 
   it('reveals and hides each player word in order, then starts round 1 with a random starter', () => {
     const random = createSequenceRandomSource([0.0, 0.0, 0.5, 0.5, 0.5]);
-    let match = startMatch({
+    let match: MatchState = startMatch({
       playerNames: ['Ana', 'Beto', 'Caio'],
       wordPairs: samplePairs,
       random,
@@ -154,18 +154,20 @@ describe('startMatch and secret word reveal flow', () => {
 
     for (let i = 0; i < 3; i += 1) {
       expect(match.phase).toBe('reveal');
+      if (match.phase !== 'reveal') throw new Error('Expected reveal phase');
       expect(match.revealIndex).toBe(i);
       expect(match.isWordVisible).toBe(false);
 
       match = revealCurrentPlayerWord(match);
+      if (match.phase !== 'reveal') throw new Error('Expected reveal phase');
       expect(match.isWordVisible).toBe(true);
 
       match = hideAndAdvanceReveal(match, createSequenceRandomSource([0.5]));
     }
 
     expect(match.phase).toBe('round');
+    if (match.phase !== 'round') throw new Error('Expected round phase');
     expect(match.roundNumber).toBe(1);
-    expect(match.isWordVisible).toBe(false);
     // 0.5 * 3 = 1 -> second player ('Beto')
     expect(match.startingPlayerId).toBe(match.players[1].id);
   });
@@ -219,7 +221,7 @@ describe('startMatch and secret word reveal flow', () => {
       random: createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.99]),
     });
 
-    let beforeLastHide = baseMatch;
+    let beforeLastHide: MatchState = baseMatch;
     for (let i = 0; i < 4; i += 1) {
       beforeLastHide = revealCurrentPlayerWord(beforeLastHide);
       beforeLastHide = hideAndAdvanceReveal(beforeLastHide, createSequenceRandomSource([0.0]));
@@ -232,6 +234,7 @@ describe('startMatch and secret word reveal flow', () => {
     for (const r of [0.0, 0.25, 0.5, 0.75, 0.99]) {
       const round1 = hideAndAdvanceReveal(beforeLastHide, createSequenceRandomSource([r]));
       expect(round1.phase).toBe('round');
+      if (round1.phase !== 'round') throw new Error('Expected round phase');
       expect(round1.roundNumber).toBe(1);
       expect(round1.startingPlayerId).not.toBe(aluadoId);
     }
@@ -242,18 +245,21 @@ describe('startMatch and secret word reveal flow', () => {
     const round2 = eliminatePlayer(round1, firstCivil.id, createSequenceRandomSource([0.99]));
 
     expect(round2.phase).toBe('round');
+    if (round2.phase !== 'round') throw new Error('Expected round phase');
     expect(round2.roundNumber).toBe(2);
     expect(round2.startingPlayerId).toBe(aluadoId);
   });
 });
 
 describe('isAluadoGuessCorrect', () => {
-  it('matches ignoring case, accents, punctuation, and extra spaces', () => {
+  it('matches ignoring case, accents, punctuation, hyphens, and extra spaces', () => {
     expect(isAluadoGuessCorrect('cafe', 'Café')).toBe(true);
     expect(isAluadoGuessCorrect('  CAFÉ!!  ', 'Café')).toBe(true);
     expect(isAluadoGuessCorrect('onibus', 'Ônibus')).toBe(true);
     expect(isAluadoGuessCorrect('acai.', 'Açaí')).toBe(true);
     expect(isAluadoGuessCorrect('  pao   de   queijo? ', 'Pão de Queijo')).toBe(true);
+    expect(isAluadoGuessCorrect('cachorro quente', 'Cachorro-quente')).toBe(true);
+    expect(isAluadoGuessCorrect('Micro ondas', 'Micro-ondas')).toBe(true);
   });
 
   it('rejects letter differences, empty guesses, and similar short pairs like Pato vs Gato', () => {
@@ -272,12 +278,16 @@ function startMatchInRound(
   wordPairs: readonly WordPair[] = [{ id: 'pair-1', words: ['Café', 'Chá'] }],
 ) {
   const random = createSequenceRandomSource(randomValues);
-  let match = startMatch({ playerNames, roleCounts, wordPairs, random });
-  for (let i = 0; i < playerNames.length; i += 1) {
-    match = revealCurrentPlayerWord(match);
-    match = hideAndAdvanceReveal(match, createSequenceRandomSource([0]));
-  }
-  return match;
+    let match: ReturnType<typeof startMatch> | ReturnType<typeof hideAndAdvanceReveal> =
+      startMatch({ playerNames, roleCounts, wordPairs, random });
+    for (let i = 0; i < playerNames.length; i += 1) {
+      match = revealCurrentPlayerWord(match);
+      match = hideAndAdvanceReveal(match, createSequenceRandomSource([0]));
+    }
+    if (match.phase !== 'round') {
+      throw new Error('Expected round phase after reveal.');
+    }
+    return match;
 }
 
 describe('eliminatePlayer and win conditions', () => {
@@ -288,6 +298,7 @@ describe('eliminatePlayer and win conditions', () => {
     const finished = eliminatePlayer(match, gaiato.id, createSequenceRandomSource([0]));
 
     expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('civil');
     expect(finished.winReason).toBe('all_gaiatos_eliminated');
     expect(finished.lastEliminatedPlayer?.id).toBe(gaiato.id);
@@ -303,8 +314,8 @@ describe('eliminatePlayer and win conditions', () => {
     const nextRound = eliminatePlayer(match, firstCivil.id, createSequenceRandomSource([0.99]));
 
     expect(nextRound.phase).toBe('round');
+    if (nextRound.phase !== 'round') throw new Error('Expected round phase');
     expect(nextRound.roundNumber).toBe(2);
-    expect(nextRound.winner).toBeNull();
     expect(nextRound.lastEliminatedPlayer?.id).toBe(firstCivil.id);
     expect(nextRound.lastEliminatedPlayer?.role).toBe('civil');
 
@@ -321,6 +332,7 @@ describe('eliminatePlayer and win conditions', () => {
     const finished = eliminatePlayer(match, civil.id, createSequenceRandomSource([0]));
 
     expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('gaiato');
     expect(finished.winReason).toBe('civils_outnumbered');
     expect(finished.lastEliminatedPlayer?.id).toBe(civil.id);
@@ -353,17 +365,17 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
 
     const awaitingGuess = eliminatePlayer(match, aluado.id, createSequenceRandomSource([0.0]));
     expect(awaitingGuess.phase).toBe('aluado_guess');
+    if (awaitingGuess.phase !== 'aluado_guess') throw new Error('Expected aluado_guess phase');
     expect(awaitingGuess.pendingAluadoGuess).toEqual({
       playerId: aluado.id,
       reason: 'eliminated',
     });
-    expect(awaitingGuess.winner).toBeNull();
 
     const finished = submitAluadoGuess(awaitingGuess, '  cafe! ', createSequenceRandomSource([0.0]));
     expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('aluado');
     expect(finished.winReason).toBe('aluado_guess_correct');
-    expect(finished.pendingAluadoGuess).toBeNull();
     expect(finished.lastAluadoGuess).toEqual({
       playerId: aluado.id,
       playerName: aluado.name,
@@ -381,9 +393,8 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
     const nextRound = submitAluadoGuess(awaitingGuess, 'Chá', createSequenceRandomSource([0.0]));
 
     expect(nextRound.phase).toBe('round');
+    if (nextRound.phase !== 'round') throw new Error('Expected round phase');
     expect(nextRound.roundNumber).toBe(2);
-    expect(nextRound.winner).toBeNull();
-    expect(nextRound.pendingAluadoGuess).toBeNull();
     expect(nextRound.lastAluadoGuess?.correct).toBe(false);
     expect(nextRound.players.find((p) => p.id === aluado.id)?.alive).toBe(false);
   });
@@ -401,6 +412,7 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
 
     const finished = submitAluadoGuess(awaitingGuess, 'Suco', createSequenceRandomSource([0.0]));
     expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('civil');
     expect(finished.winReason).toBe('all_gaiatos_and_aluados_eliminated');
   });
@@ -416,12 +428,13 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
     // Eliminate Beto(C) -> 1C, 1G, 1A -> MUST CONTINUE (ADR 0002)
     const round3 = eliminatePlayer(round2, 'player-2', createSequenceRandomSource([0.0]));
     expect(round3.phase).toBe('round');
+    if (round3.phase !== 'round') throw new Error('Expected round phase');
     expect(round3.roundNumber).toBe(3);
-    expect(round3.winner).toBeNull();
 
     // Eliminate Caio(C) -> 0C, 1G, 1A -> Final duel Palpite do Aluado!
     const finalDuel = eliminatePlayer(round3, 'player-3', createSequenceRandomSource([0.0]));
     expect(finalDuel.phase).toBe('aluado_guess');
+    if (finalDuel.phase !== 'aluado_guess') throw new Error('Expected aluado_guess phase');
     expect(finalDuel.pendingAluadoGuess).toEqual({
       playerId: 'player-5',
       reason: 'final_duel',
@@ -430,12 +443,14 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
     // If Aluado guesses right -> Aluados win
     const aluadoWins = submitAluadoGuess(finalDuel, 'Café', createSequenceRandomSource([0.0]));
     expect(aluadoWins.phase).toBe('finished');
+    if (aluadoWins.phase !== 'finished') throw new Error('Expected finished phase');
     expect(aluadoWins.winner).toBe('aluado');
     expect(aluadoWins.winReason).toBe('aluado_guess_correct');
 
     // If Aluado guesses wrong -> Gaiatos win
     const gaiatoWins = submitAluadoGuess(finalDuel, 'Chá', createSequenceRandomSource([0.0]));
     expect(gaiatoWins.phase).toBe('finished');
+    if (gaiatoWins.phase !== 'finished') throw new Error('Expected finished phase');
     expect(gaiatoWins.winner).toBe('gaiato');
     expect(gaiatoWins.winReason).toBe('final_duel_guess_wrong');
   });
@@ -452,13 +467,14 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
     const finished = eliminatePlayer(round3, 'player-2', createSequenceRandomSource([0.0]));
 
     expect(finished.phase).toBe('finished');
+    if (finished.phase !== 'finished') throw new Error('Expected finished phase');
     expect(finished.winner).toBe('aluado');
     expect(finished.winReason).toBe('civils_outnumbered');
   });
 
   it('continues when 0 Civis remain but 3+ players are alive (2 Gaiatos + 1 Aluado)', () => {
     // 7 players: 4 Civis, 2 Gaiatos, 1 Aluado
-    let match = startMatchInRound(
+    let match: MatchState = startMatchInRound(
       ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'],
       [0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99],
     );
@@ -471,7 +487,6 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
 
     // 0 Civis, 2 Gaiatos, 1 Aluado -> still 3 people voting, match continues!
     expect(match.phase).toBe('round');
-    expect(match.winner).toBeNull();
   });
 
   it('handles successive round ties without eliminating anyone and draws a new starter each round', () => {
@@ -504,6 +519,8 @@ describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
       'player-1',
       createSequenceRandomSource([0.0]),
     );
+    expect(round4.phase).toBe('round');
+    if (round4.phase !== 'round') throw new Error('Expected round phase');
     expect(round4.roundNumber).toBe(4);
     expect(round4.lastRoundWasTie).toBe(false);
     expect(round4.lastEliminatedPlayer?.id).toBe('player-1');

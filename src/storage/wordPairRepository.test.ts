@@ -2,14 +2,16 @@ import { createMemoryKeyValueStore } from '../boundaries/keyValueStore';
 import type { WordPair } from '../game/types';
 import {
   addCustomWordPair,
+  appendUsedWordPairId,
+  countUsedWordPairsInPool,
   CUSTOM_WORD_PAIRS_KEY,
   deleteCustomWordPair,
   getActiveWordPairPool,
   loadCustomWordPairs,
   loadUsedWordPairIds,
   prepareWordPairsForDraw,
-  recordDrawnWordPair,
   resetUsedWordPairHistory,
+  saveUsedWordPairIds,
   updateCustomWordPair,
   USED_WORD_PAIR_IDS_KEY,
   validateWordPair,
@@ -51,8 +53,17 @@ describe('wordPairRepository', () => {
       });
     });
 
-    it('rejects duplicate pairs regardless of order, casing, or accents', () => {
+    it('rejects duplicate pairs regardless of order, casing, accents, or hyphens', () => {
       expect(validateWordPair(['cha', 'CAFE'], SAMPLE_DEFAULTS)).toEqual({
+        valid: false,
+        error: 'duplicate_pair',
+      });
+      expect(
+        validateWordPair(
+          ['Hambúrguer', 'Cachorro quente'],
+          [{ id: 'default-34', words: ['Hambúrguer', 'Cachorro-quente'] }],
+        ),
+      ).toEqual({
         valid: false,
         error: 'duplicate_pair',
       });
@@ -172,7 +183,9 @@ describe('wordPairRepository', () => {
         'default-02',
         'custom-1',
       ]);
-      used = await recordDrawnWordPair(store, prep.baseUsedPairIds, 'default-01');
+      used = appendUsedWordPairId(prep.baseUsedPairIds, 'default-01');
+      await saveUsedWordPairIds(store, used);
+      expect(countUsedWordPairsInPool(allPool, used)).toBe(1);
 
       // Draw 2nd pair: default-01 excluded
       prep = prepareWordPairsForDraw(allPool, used);
@@ -181,13 +194,16 @@ describe('wordPairRepository', () => {
         'default-02',
         'custom-1',
       ]);
-      used = await recordDrawnWordPair(store, prep.baseUsedPairIds, 'default-02');
+      used = appendUsedWordPairId(prep.baseUsedPairIds, 'default-02');
+      await saveUsedWordPairIds(store, used);
 
       // Draw 3rd pair: only custom-1 remains
       prep = prepareWordPairsForDraw(allPool, used);
       expect(prep.didResetHistory).toBe(false);
       expect(prep.availablePairs.map((p) => p.id)).toEqual(['custom-1']);
-      used = await recordDrawnWordPair(store, prep.baseUsedPairIds, 'custom-1');
+      used = appendUsedWordPairId(prep.baseUsedPairIds, 'custom-1');
+      await saveUsedWordPairIds(store, used);
+      expect(countUsedWordPairsInPool(allPool, used)).toBe(3);
 
       // 4th draw: all pairs in pool exhausted -> automatic reset!
       prep = prepareWordPairsForDraw(allPool, used);
@@ -200,7 +216,8 @@ describe('wordPairRepository', () => {
       ]);
 
       // Recording the newly drawn pair persists the fresh history
-      used = await recordDrawnWordPair(store, prep.baseUsedPairIds, 'default-02');
+      used = appendUsedWordPairId(prep.baseUsedPairIds, 'default-02');
+      await saveUsedWordPairIds(store, used);
       expect(await loadUsedWordPairIds(store)).toEqual(['default-02']);
     });
 
@@ -218,7 +235,7 @@ describe('wordPairRepository', () => {
 
     it('clears persisted history on manual reset and handles corrupted history', async () => {
       const store = createMemoryKeyValueStore();
-      await recordDrawnWordPair(store, [], 'default-01');
+      await saveUsedWordPairIds(store, appendUsedWordPairId([], 'default-01'));
       expect(await loadUsedWordPairIds(store)).toEqual(['default-01']);
 
       await resetUsedWordPairHistory(store);

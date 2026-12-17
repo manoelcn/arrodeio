@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { SecondaryButton } from '../components/SecondaryButton';
 import { ROLE_LABEL } from '../game/labels';
 import type { AluadoGuessRecord, MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
@@ -109,16 +110,10 @@ export function RoundScreen({
             Em caso de empate, façam um segundo turno rápido apenas entre os
             empatados. Se o empate continuar, ninguém sai.
           </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.tieButton,
-              pressed && styles.buttonPressed,
-            ]}
+          <SecondaryButton
+            label="Empate — ninguém saiu"
             onPress={onRecordTie}
-            accessibilityRole="button"
-          >
-            <Text style={styles.tieButtonText}>Empate — ninguém saiu</Text>
-          </Pressable>
+          />
         </View>
       </ScrollView>
 
@@ -249,23 +244,5 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
     lineHeight: 20,
-  },
-  tieButton: {
-    minHeight: 52,
-    borderRadius: theme.radius.md,
-    borderWidth: 1.5,
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.md,
-  },
-  tieButtonText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.primary,
-  },
-  buttonPressed: {
-    opacity: 0.85,
   },
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { RoleBadge } from '../components/RoleBadge';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
@@ -40,8 +41,8 @@ export function WordRevealScreen({
           </>
         ) : player.role === 'aluado' ? (
           <>
-            <View style={styles.aluadoBadge}>
-              <Text style={styles.aluadoBadgeText}>Aluado</Text>
+            <View style={styles.aluadoBadgeWrap}>
+              <RoleBadge role="aluado" />
             </View>
             <Text style={styles.aluadoTitle}>Você é o Aluado!</Text>
             <Text style={styles.aluadoSubtitle}>
@@ -119,16 +120,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: theme.spacing.sm,
   },
-  aluadoBadge: {
-    backgroundColor: theme.colors.aluadoBadgeBg,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.pill,
-  },
-  aluadoBadgeText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
-    color: theme.colors.aluadoBadgeText,
+  aluadoBadgeWrap: {
+    alignItems: 'center',
   },
   aluadoTitle: {
     fontSize: theme.fontSize.title,

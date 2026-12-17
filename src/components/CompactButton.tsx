@@ -5,8 +5,14 @@ import { theme } from '../theme/theme';
 interface CompactButtonProps {
   readonly label: string;
   readonly onPress: () => void;
-  readonly tone?: 'primary' | 'danger';
+  readonly tone?: 'primary' | 'danger' | 'neutral';
 }
+
+const TONE_LABEL_STYLE = {
+  primary: 'primaryLabel',
+  danger: 'dangerLabel',
+  neutral: 'neutralLabel',
+} as const;
 
 export function CompactButton({
   label,
@@ -19,12 +25,7 @@ export function CompactButton({
       onPress={onPress}
       accessibilityRole="button"
     >
-      <Text
-        style={[
-          styles.label,
-          tone === 'danger' ? styles.dangerLabel : styles.primaryLabel,
-        ]}
-      >
+      <Text style={[styles.label, styles[TONE_LABEL_STYLE[tone]]]}>
         {label}
       </Text>
     </Pressable>
@@ -49,6 +50,9 @@ const styles = StyleSheet.create({
   },
   dangerLabel: {
     color: theme.colors.danger,
+  },
+  neutralLabel: {
+    color: theme.colors.text,
   },
   buttonPressed: {
     opacity: 0.85,

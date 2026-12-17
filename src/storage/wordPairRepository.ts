@@ -7,6 +7,7 @@ import type {
   WordPairValidationError,
   WordPairValidationResult,
 } from '../game/types';
+import { readJsonArray } from './readJsonArray';
 
 export const CUSTOM_WORD_PAIRS_KEY = 'arrodeio:custom_word_pairs';
 export const USED_WORD_PAIR_IDS_KEY = 'arrodeio:used_word_pair_ids';
@@ -75,24 +76,11 @@ function isValidStoredWordPair(value: unknown): value is WordPair {
 export async function loadCustomWordPairs(
   store: KeyValueStore,
 ): Promise<WordPair[]> {
-  const raw = await store.getItem(CUSTOM_WORD_PAIRS_KEY);
-  if (!raw) {
-    return [];
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return parsed.filter(isValidStoredWordPair).map((pair) => ({
-      id: pair.id.trim(),
-      words: [pair.words[0].trim(), pair.words[1].trim()] as const,
-    }));
-  } catch {
-    return [];
-  }
+  const parsed = await readJsonArray(store, CUSTOM_WORD_PAIRS_KEY);
+  return parsed.filter(isValidStoredWordPair).map((pair) => ({
+    id: pair.id.trim(),
+    words: [pair.words[0].trim(), pair.words[1].trim()] as const,
+  }));
 }
 
 export async function saveCustomWordPairs(
@@ -197,32 +185,19 @@ export async function deleteCustomWordPair(
 export async function loadUsedWordPairIds(
   store: KeyValueStore,
 ): Promise<string[]> {
-  const raw = await store.getItem(USED_WORD_PAIR_IDS_KEY);
-  if (!raw) {
-    return [];
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    const unique: string[] = [];
-    const seen = new Set<string>();
-    for (const item of parsed) {
-      if (typeof item === 'string') {
-        const trimmed = item.trim();
-        if (trimmed.length > 0 && !seen.has(trimmed)) {
-          seen.add(trimmed);
-          unique.push(trimmed);
-        }
+  const parsed = await readJsonArray(store, USED_WORD_PAIR_IDS_KEY);
+  const unique: string[] = [];
+  const seen = new Set<string>();
+  for (const item of parsed) {
+    if (typeof item === 'string') {
+      const trimmed = item.trim();
+      if (trimmed.length > 0 && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        unique.push(trimmed);
       }
     }
-    return unique;
-  } catch {
-    return [];
   }
+  return unique;
 }
 
 export async function saveUsedWordPairIds(
@@ -300,12 +275,10 @@ export function appendUsedWordPairId(
     : [...baseUsedPairIds, drawnPairId];
 }
 
-export async function recordDrawnWordPair(
-  store: KeyValueStore,
-  baseUsedPairIds: readonly string[],
-  drawnPairId: string,
-): Promise<string[]> {
-  const nextUsedIds = appendUsedWordPairId(baseUsedPairIds, drawnPairId);
-  await saveUsedWordPairIds(store, nextUsedIds);
-  return nextUsedIds;
+export function countUsedWordPairsInPool(
+  pool: readonly WordPair[],
+  usedPairIds: readonly string[],
+): number {
+  const knownPairIds = new Set(pool.map((pair) => pair.id));
+  return usedPairIds.filter((id) => knownPairIds.has(id)).length;
 }
