@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -19,11 +19,12 @@ import {
   PLAYER_VALIDATION_ERROR_TEXT,
   ROLE_DISTRIBUTION_ERROR_TEXT,
 } from '../game/labels';
-import type { RoleCounts } from '../game/types';
+import type { RoleCounts, ScoreboardEntry } from '../game/types';
 import { theme } from '../theme/theme';
 
 interface SessionSetupScreenProps {
   readonly initialNames: readonly string[];
+  readonly scoreboard?: readonly ScoreboardEntry[];
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
 }
 
@@ -91,8 +92,10 @@ function RoleStepperRow({
 
 export function SessionSetupScreen({
   initialNames,
+  scoreboard = [],
   onStartMatch,
 }: SessionSetupScreenProps) {
+  const hasUserEditedRef = useRef(false);
   const [names, setNames] = useState<string[]>(() =>
     initialNames.length >= MIN_PLAYERS
       ? [...initialNames]
@@ -106,6 +109,15 @@ export function SessionSetupScreen({
   });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (hasUserEditedRef.current || initialNames.length < MIN_PLAYERS) {
+      return;
+    }
+    setNames([...initialNames]);
+    const suggested = suggestedRoleDistribution(initialNames.length);
+    setRoleCounts({ gaiatos: suggested.gaiatos, aluados: suggested.aluados });
+  }, [initialNames]);
+
   const civilCount = names.length - roleCounts.gaiatos - roleCounts.aluados;
   const roleValidation = validateRoleDistribution(names.length, roleCounts);
 
@@ -115,6 +127,7 @@ export function SessionSetupScreen({
   };
 
   const handleChangeName = (index: number, value: string) => {
+    hasUserEditedRef.current = true;
     setNames((current) =>
       current.map((item, i) => (i === index ? value : item)),
     );
@@ -127,6 +140,7 @@ export function SessionSetupScreen({
     if (names.length >= MAX_PLAYERS) {
       return;
     }
+    hasUserEditedRef.current = true;
     const nextLength = names.length + 1;
     setNames((current) => [...current, '']);
     syncSuggestedRoles(nextLength);
@@ -137,6 +151,7 @@ export function SessionSetupScreen({
     if (names.length <= MIN_PLAYERS) {
       return;
     }
+    hasUserEditedRef.current = true;
     const nextLength = names.length - 1;
     setNames((current) => current.filter((_, i) => i !== index));
     syncSuggestedRoles(nextLength);
@@ -144,6 +159,7 @@ export function SessionSetupScreen({
   };
 
   const handleAdjustRole = (role: 'gaiatos' | 'aluados', delta: -1 | 1) => {
+    hasUserEditedRef.current = true;
     setRoleCounts((current) => {
       const otherRole = role === 'gaiatos' ? 'aluados' : 'gaiatos';
       const maxForRole = Math.max(0, names.length - current[otherRole]);
@@ -180,6 +196,20 @@ export function SessionSetupScreen({
           Configure os jogadores da sessão ({MIN_PLAYERS} a {MAX_PLAYERS})
         </Text>
       </View>
+
+      {scoreboard.length > 0 ? (
+        <View style={styles.scoreboardCard}>
+          <Text style={styles.scoreboardTitle}>Placar da sessão em andamento</Text>
+          {scoreboard.map((entry, index) => (
+            <View key={entry.name} style={styles.scoreboardRow}>
+              <Text style={styles.scoreboardName}>
+                {index + 1}º {entry.name}
+              </Text>
+              <Text style={styles.scoreboardPoints}>{entry.points} pts</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       <View style={styles.rolesCard}>
         <Text style={styles.rolesTitle}>
@@ -303,6 +333,37 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: theme.fontSize.body,
     color: theme.colors.textSecondary,
+  },
+  scoreboardCard: {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    borderWidth: 1.5,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    gap: theme.spacing.xs,
+  },
+  scoreboardTitle: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '800',
+    color: theme.colors.text,
+  },
+  scoreboardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: theme.spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.surfaceMuted,
+  },
+  scoreboardName: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '600',
+    color: theme.colors.text,
+  },
+  scoreboardPoints: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '800',
+    color: theme.colors.primary,
   },
   rolesCard: {
     backgroundColor: theme.colors.accentBg,

@@ -16,8 +16,10 @@ interface RoundScreenProps {
   readonly startingPlayer: MatchPlayer;
   readonly alivePlayers: readonly MatchPlayer[];
   readonly lastEliminatedPlayer: MatchPlayer | null;
+  readonly lastRoundWasTie: boolean;
   readonly lastAluadoGuess: AluadoGuessRecord | null;
   readonly onEliminatePlayer: (playerId: string) => void;
+  readonly onRecordTie: () => void;
 }
 
 export function RoundScreen({
@@ -25,8 +27,10 @@ export function RoundScreen({
   startingPlayer,
   alivePlayers,
   lastEliminatedPlayer,
+  lastRoundWasTie,
   lastAluadoGuess,
   onEliminatePlayer,
+  onRecordTie,
 }: RoundScreenProps) {
   const [pendingPlayer, setPendingPlayer] = useState<MatchPlayer | null>(null);
 
@@ -66,6 +70,13 @@ export function RoundScreen({
               </Text>
             ) : null}
           </View>
+        ) : lastRoundWasTie ? (
+          <View style={styles.eliminatedBanner}>
+            <Text style={styles.eliminatedTitle}>Última rodada</Text>
+            <Text style={styles.eliminatedText}>
+              Empate na votação — ninguém saiu.
+            </Text>
+          </View>
         ) : null}
 
         <View style={styles.section}>
@@ -91,6 +102,23 @@ export function RoundScreen({
               </Pressable>
             ))}
           </View>
+        </View>
+
+        <View style={styles.tieCard}>
+          <Text style={styles.tieHint}>
+            Em caso de empate, façam um segundo turno rápido apenas entre os
+            empatados. Se o empate continuar, ninguém sai.
+          </Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.tieButton,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={onRecordTie}
+            accessibilityRole="button"
+          >
+            <Text style={styles.tieButtonText}>Empate — ninguém saiu</Text>
+          </Pressable>
         </View>
       </ScrollView>
 
@@ -236,6 +264,34 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.body,
     fontWeight: '700',
     color: theme.colors.danger,
+  },
+  tieCard: {
+    backgroundColor: theme.colors.surfaceMuted,
+    borderColor: theme.colors.border,
+    borderWidth: 1,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    gap: theme.spacing.sm,
+  },
+  tieHint: {
+    fontSize: theme.fontSize.caption,
+    color: theme.colors.textSecondary,
+    lineHeight: 20,
+  },
+  tieButton: {
+    minHeight: 52,
+    borderRadius: theme.radius.md,
+    borderWidth: 1.5,
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.md,
+  },
+  tieButtonText: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '700',
+    color: theme.colors.primary,
   },
   modalOverlay: {
     flex: 1,

@@ -201,6 +201,7 @@ export function startMatch({
     roundNumber: 0,
     startingPlayerId: null,
     lastEliminatedPlayer: null,
+    lastRoundWasTie: false,
     pendingAluadoGuess: null,
     lastAluadoGuess: null,
     winner: null,
@@ -345,6 +346,7 @@ export function eliminatePlayer(
       player.id === playerId ? eliminatedPlayer : player,
     ),
     lastEliminatedPlayer: eliminatedPlayer,
+    lastRoundWasTie: false,
     lastAluadoGuess: null,
   };
 
@@ -361,6 +363,27 @@ export function eliminatePlayer(
   }
 
   return resolveAfterElimination(updatedMatch, random);
+}
+
+export function recordRoundTie(
+  match: MatchState,
+  random: RandomSource = defaultRandomSource,
+): MatchState {
+  if (match.phase !== 'round') {
+    throw new Error('Can only record a tie during an active round.');
+  }
+
+  const alivePlayers = match.players.filter((player) => player.alive);
+  const nextStarter = alivePlayers[pickRandomIndex(alivePlayers.length, random)];
+
+  return {
+    ...match,
+    roundNumber: match.roundNumber + 1,
+    startingPlayerId: nextStarter.id,
+    lastEliminatedPlayer: null,
+    lastRoundWasTie: true,
+    lastAluadoGuess: null,
+  };
 }
 
 export function submitAluadoGuess(

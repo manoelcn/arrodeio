@@ -80,8 +80,20 @@ export interface MatchState {
   readonly roundNumber: number;
   readonly startingPlayerId: string | null;
   readonly lastEliminatedPlayer: MatchPlayer | null;
+  readonly lastRoundWasTie: boolean;
   readonly pendingAluadoGuess: PendingAluadoGuess | null;
   readonly lastAluadoGuess: AluadoGuessRecord | null;
   readonly winner: Faction | null;
   readonly winReason: WinReason | null;
+}
+
+export interface MatchScoreEntry {
+  readonly playerId: string;
+  readonly playerName: string;
+  readonly pointsEarned: number;
+}
+
+export interface ScoreboardEntry {
+  readonly name: string;
+  readonly points: number;
 }
