@@ -7,6 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { CompactButton } from '../components/CompactButton';
 import { PrimaryButton } from '../components/PrimaryButton';
 import {
   MAX_PLAYERS,
@@ -38,6 +39,7 @@ interface SessionSetupScreenProps {
     draftNames: string[],
     draftRoleCounts: RoleCounts,
   ) => void;
+  readonly onOpenHowToPlay: () => void;
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
 }
 
@@ -116,6 +118,7 @@ export function SessionSetupScreen({
   customPairsCount,
   onChangeDeckFilter,
   onOpenWordPairs,
+  onOpenHowToPlay,
   onStartMatch,
 }: SessionSetupScreenProps) {
   const hasUserEditedRef = useRef(initialRoleCounts !== null);
@@ -217,7 +220,10 @@ export function SessionSetupScreen({
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Arrodeio</Text>
+        <View style={styles.headerTopRow}>
+          <Text style={styles.title}>Arrodeio</Text>
+          <CompactButton label="Como jogar" onPress={onOpenHowToPlay} />
+        </View>
         <Text style={styles.subtitle}>
           Configure os jogadores da sessão ({MIN_PLAYERS} a {MAX_PLAYERS})
         </Text>
@@ -425,6 +431,12 @@ const styles = StyleSheet.create({
   header: {
     gap: theme.spacing.xs,
     marginTop: theme.spacing.sm,
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing.sm,
   },
   title: {
     fontSize: theme.fontSize.hero,

@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -14,7 +14,9 @@ import {
   defaultRandomSource,
   type RandomSource,
 } from './boundaries/randomSource';
+import { CompactButton } from './components/CompactButton';
 import { ConfirmModal } from './components/ConfirmModal';
+import { HowToPlayModal } from './components/HowToPlayModal';
 import { DEFAULT_WORD_PAIRS } from './game/defaultWordPairs';
 import {
   eliminatePlayer,
@@ -87,6 +89,7 @@ export function ArrodeioApp({
   const [showWordPairsScreen, setShowWordPairsScreen] = useState(false);
   const [match, setMatch] = useState<MatchState | null>(null);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -285,6 +288,7 @@ export function ArrodeioApp({
           customPairsCount={customPairs.length}
           onChangeDeckFilter={setDeckFilter}
           onOpenWordPairs={handleOpenWordPairs}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
           onStartMatch={handleStartMatch}
         />
       );
@@ -366,16 +370,15 @@ export function ArrodeioApp({
         <StatusBar style="dark" />
         {isMatchInProgress ? (
           <View style={styles.matchTopBar}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.abandonTrigger,
-                pressed && styles.buttonPressed,
-              ]}
+            <CompactButton
+              label="Como jogar"
+              onPress={() => setShowHowToPlay(true)}
+            />
+            <CompactButton
+              label="Encerrar partida"
+              tone="danger"
               onPress={() => setShowAbandonModal(true)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.abandonTriggerText}>Encerrar partida</Text>
-            </Pressable>
+            />
           </View>
         ) : null}
         {renderScreen()}
@@ -389,6 +392,11 @@ export function ArrodeioApp({
           onCancel={() => setShowAbandonModal(false)}
           onConfirm={handleConfirmAbandonMatch}
         />
+
+        <HowToPlayModal
+          visible={showHowToPlay}
+          onClose={() => setShowHowToPlay(false)}
+        />
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -401,24 +409,9 @@ const styles = StyleSheet.create({
   },
   matchTopBar: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xs,
-  },
-  abandonTrigger: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  },
-  abandonTriggerText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '700',
-    color: theme.colors.danger,
-  },
-  buttonPressed: {
-    opacity: 0.85,
   },
 });

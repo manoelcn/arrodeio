@@ -618,4 +618,101 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     secondMount.unmount();
   });
+
+  it('opens and closes Como jogar from the home screen with all rules while preserving draft names', () => {
+    render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
+
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+
+    // Roles
+    expect(screen.getByText('Civil')).toBeTruthy();
+    expect(screen.getByText('Gaiato')).toBeTruthy();
+    expect(screen.getByText('Aluado')).toBeTruthy();
+
+    // Round order & Aluado 1st round rule
+    expect(screen.getByText(/nunca começa a 1ª Rodada/i)).toBeTruthy();
+
+    // Open voting & tie-breaker rule
+    expect(screen.getByText(/segundo turno/i)).toBeTruthy();
+
+    // Aluado guess
+    expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
+
+    // Victory conditions including 1 Gaiato × 1 Aluado duel
+    expect(screen.getByText(/1 Gaiato × 1 Aluado/)).toBeTruthy();
+
+    // Scoreboard table
+    expect(screen.getByText(/\+2 pts/)).toBeTruthy();
+    expect(screen.getByText(/\+10 pts/)).toBeTruthy();
+    expect(screen.getAllByText(/\+6 pts/).length).toBeGreaterThanOrEqual(2);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+
+    expect(screen.queryByText(/nunca começa a 1ª Rodada/i)).toBeNull();
+    expect(screen.getByDisplayValue('Ana')).toBeTruthy();
+  });
+
+  it('opens and closes Como jogar during reveal, round, and Palpite do Aluado without losing state or leaking secrets', () => {
+    // 5 players: [civil, civil, civil, gaiato, aluado]
+    // 0.99 keeps roles in order: Ana/Beto/Caio=Civil, Duda=Gaiato, Eva=Aluado
+    const random = createSequenceRandomSource([
+      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0,
+    ]);
+    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+    fireEvent.press(screen.getByText('+ Adicionar jogador'));
+
+    const names = ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'];
+    names.forEach((name, index) => {
+      fireEvent.changeText(
+        screen.getByLabelText(`Nome do jogador ${index + 1}`),
+        name,
+      );
+    });
+
+    fireEvent.press(screen.getByText('Iniciar partida'));
+
+    // 1. During word reveal (before Ana reveals her word)
+    expect(screen.getByText('Passe o celular para')).toBeTruthy();
+    expect(screen.getByText('Ana')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+    expect(screen.getByText('Papéis e facções')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+
+    expect(screen.getByText('Passe o celular para')).toBeTruthy();
+    expect(screen.getByText('Ana')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+
+    // Finish reveal for all 5 players
+    completeWordReveal(names.length);
+
+    // 2. During active Round 1
+    expect(screen.getByText('Rodada 1')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+    expect(screen.getByText('Papéis e facções')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Entendi, voltar' }));
+
+    expect(screen.getByText('Rodada 1')).toBeTruthy();
+    expect(screen.getByLabelText('Eliminar Eva')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+
+    // 3. During Palpite do Aluado (eliminate Eva, type partial guess, open/close Como jogar)
+    fireEvent.press(screen.getByLabelText('Eliminar Eva'));
+    fireEvent.press(
+      screen.getByRole('button', { name: 'Confirmar eliminação' }),
+    );
+    expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
+
+    fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Caf');
+    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+    expect(screen.getByText('Papéis e facções')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+
+    expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
+    expect(screen.getByDisplayValue('Caf')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+  });
 });
