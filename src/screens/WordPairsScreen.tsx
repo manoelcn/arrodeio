@@ -12,9 +12,16 @@ import { WORD_PAIR_VALIDATION_ERROR_TEXT } from '../game/labels';
 import type { WordPair, WordPairValidationError } from '../game/types';
 import { theme } from '../theme/theme';
 
+export type WordPairActionError = WordPairValidationError | 'not_found';
+
 export type WordPairActionResult =
   | { readonly ok: true }
-  | { readonly ok: false; readonly error: WordPairValidationError };
+  | { readonly ok: false; readonly error: WordPairActionError };
+
+const WORD_PAIR_ACTION_ERROR_TEXT: Record<WordPairActionError, string> = {
+  ...WORD_PAIR_VALIDATION_ERROR_TEXT,
+  not_found: 'Este par de palavras não foi encontrado.',
+};
 
 interface WordPairsScreenProps {
   readonly defaultPairs: readonly WordPair[];
@@ -63,7 +70,7 @@ export function WordPairsScreen({
       : await onAddPair([firstWord, secondWord]);
 
     if (!result.ok) {
-      setErrorMessage(WORD_PAIR_VALIDATION_ERROR_TEXT[result.error]);
+      setErrorMessage(WORD_PAIR_ACTION_ERROR_TEXT[result.error]);
       return;
     }
 
@@ -255,7 +262,7 @@ export function WordPairsScreen({
           </View>
         </View>
         <Text style={styles.sectionHint}>
-          Baralho curado embutido no aplicativo para jogar a qualquer hora.
+          Conjunto curado de Pares Padrão embutido no aplicativo para jogar a qualquer hora.
         </Text>
 
         <View style={styles.pairList}>

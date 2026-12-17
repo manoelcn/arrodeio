@@ -1,14 +1,5 @@
 import { DEFAULT_WORD_PAIRS } from './defaultWordPairs';
-
-function normalizeWord(word: string): string {
-  return word
-    .toLocaleLowerCase('pt-BR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\p{L}\p{N}\s]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+import { normalizeWord } from './normalizeWord';
 
 describe('DEFAULT_WORD_PAIRS', () => {
   it('contains between 80 and 100 curated pt-BR word pairs', () => {

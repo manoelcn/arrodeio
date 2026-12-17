@@ -1,5 +1,6 @@
 import type { KeyValueStore } from '../boundaries/keyValueStore';
 import { DEFAULT_WORD_PAIRS } from '../game/defaultWordPairs';
+import { normalizeWord } from '../game/normalizeWord';
 import type {
   WordPair,
   WordPairDeckFilter,
@@ -12,21 +13,8 @@ export const USED_WORD_PAIR_IDS_KEY = 'arrodeio:used_word_pair_ids';
 
 let customPairCounter = 0;
 
-function normalizeWordForComparison(text: string): string {
-  return text
-    .toLocaleLowerCase('pt-BR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\p{L}\p{N}\s]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function buildPairComparisonKey(first: string, second: string): string {
-  const pair = [
-    normalizeWordForComparison(first),
-    normalizeWordForComparison(second),
-  ].sort();
+  const pair = [normalizeWord(first), normalizeWord(second)].sort();
   return `${pair[0]}|${pair[1]}`;
 }
 
@@ -42,8 +30,8 @@ export function validateWordPair(
     return { valid: false, error: 'empty_word' };
   }
 
-  const normalizedFirst = normalizeWordForComparison(first);
-  const normalizedSecond = normalizeWordForComparison(second);
+  const normalizedFirst = normalizeWord(first);
+  const normalizedSecond = normalizeWord(second);
   if (normalizedFirst.length === 0 || normalizedSecond.length === 0) {
     return { valid: false, error: 'empty_word' };
   }
@@ -303,14 +291,21 @@ export function prepareWordPairsForDraw(
   };
 }
 
+export function appendUsedWordPairId(
+  baseUsedPairIds: readonly string[],
+  drawnPairId: string,
+): string[] {
+  return baseUsedPairIds.includes(drawnPairId)
+    ? [...baseUsedPairIds]
+    : [...baseUsedPairIds, drawnPairId];
+}
+
 export async function recordDrawnWordPair(
   store: KeyValueStore,
   baseUsedPairIds: readonly string[],
   drawnPairId: string,
 ): Promise<string[]> {
-  const nextUsedIds = baseUsedPairIds.includes(drawnPairId)
-    ? [...baseUsedPairIds]
-    : [...baseUsedPairIds, drawnPairId];
+  const nextUsedIds = appendUsedWordPairId(baseUsedPairIds, drawnPairId);
   await saveUsedWordPairIds(store, nextUsedIds);
   return nextUsedIds;
 }

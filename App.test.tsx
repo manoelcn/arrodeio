@@ -485,7 +485,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     firstMount.unmount();
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
     await waitFor(() => {
-      expect(screen.getByText('1 disponíveis')).toBeTruthy();
+      expect(screen.getByText('1 disponível')).toBeTruthy();
     });
 
     fireEvent.press(screen.getByText('Gerenciar palavras'));
@@ -515,6 +515,11 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       ),
     ).toBeTruthy();
 
+    // Enter player names and adjust roles BEFORE navigating to Gerenciar palavras
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
+    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
+
     // Add a custom pair and return to setup
     fireEvent.press(screen.getByText('Gerenciar palavras'));
     fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
@@ -525,6 +530,11 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     });
     fireEvent.press(screen.getByText('← Voltar'));
 
+    // Entered names must be preserved after returning from Gerenciar palavras
+    expect(screen.getByDisplayValue('Ana')).toBeTruthy();
+    expect(screen.getByDisplayValue('Beto')).toBeTruthy();
+    expect(screen.getByDisplayValue('Caio')).toBeTruthy();
+
     // Select Só Meus Pares
     const enabledCustomRadio = screen.getByRole('radio', {
       name: /Só Meus Pares/,
@@ -532,9 +542,6 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(enabledCustomRadio.props.accessibilityState.disabled).toBe(false);
     fireEvent.press(enabledCustomRadio);
 
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
-    fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
     fireEvent.press(screen.getByText('Iniciar partida'));
 
     // First player must receive word from Meus Pares ('Cuscuz'), not 'Café'

@@ -50,13 +50,14 @@ import {
 } from './storage/sessionStorage';
 import {
   addCustomWordPair,
+  appendUsedWordPairId,
   deleteCustomWordPair,
   getActiveWordPairPool,
   loadCustomWordPairs,
   loadUsedWordPairIds,
   prepareWordPairsForDraw,
-  recordDrawnWordPair,
   resetUsedWordPairHistory,
+  saveUsedWordPairIds,
   updateCustomWordPair,
 } from './storage/wordPairRepository';
 import { theme } from './theme/theme';
@@ -76,6 +77,9 @@ export function ArrodeioApp({
   const activeStore = store ?? fallbackStore;
 
   const [sessionNames, setSessionNames] = useState<string[]>([]);
+  const [draftRoleCounts, setDraftRoleCounts] = useState<RoleCounts | null>(
+    null,
+  );
   const [scoreboard, setScoreboard] = useState<ScoreboardEntry[]>([]);
   const [customPairs, setCustomPairs] = useState<WordPair[]>([]);
   const [usedPairIds, setUsedPairIds] = useState<string[]>([]);
@@ -138,6 +142,7 @@ export function ArrodeioApp({
 
   const handleStartMatch = (playerNames: string[], roleCounts: RoleCounts) => {
     setSessionNames(playerNames);
+    setDraftRoleCounts(null);
     void saveLastSessionNames(activeStore, playerNames).catch(() => {});
 
     const activePool = getActiveWordPairPool(
@@ -153,17 +158,23 @@ export function ArrodeioApp({
       random,
     });
 
-    const nextUsedIds = prepared.baseUsedPairIds.includes(nextMatch.wordPairId)
-      ? prepared.baseUsedPairIds
-      : [...prepared.baseUsedPairIds, nextMatch.wordPairId];
-    setUsedPairIds(nextUsedIds);
-    void recordDrawnWordPair(
-      activeStore,
+    const nextUsedIds = appendUsedWordPairId(
       prepared.baseUsedPairIds,
       nextMatch.wordPairId,
-    ).catch(() => {});
+    );
+    setUsedPairIds(nextUsedIds);
+    void saveUsedWordPairIds(activeStore, nextUsedIds).catch(() => {});
 
     setMatch(nextMatch);
+  };
+
+  const handleOpenWordPairs = (
+    draftNames: string[],
+    currentRoleCounts: RoleCounts,
+  ) => {
+    setSessionNames(draftNames);
+    setDraftRoleCounts(currentRoleCounts);
+    setShowWordPairsScreen(true);
   };
 
   const handleAddCustomPair = async (
@@ -183,9 +194,6 @@ export function ArrodeioApp({
   ): Promise<WordPairActionResult> => {
     const result = await updateCustomWordPair(activeStore, id, words, wordPairs);
     if (!result.ok) {
-      if (result.error === 'not_found') {
-        return { ok: false, error: 'empty_word' };
-      }
       return { ok: false, error: result.error };
     }
     setCustomPairs(result.pairs);
@@ -270,12 +278,13 @@ export function ArrodeioApp({
       return (
         <SessionSetupScreen
           initialNames={sessionNames}
+          initialRoleCounts={draftRoleCounts}
           scoreboard={scoreboard}
           deckFilter={effectiveDeckFilter}
           defaultPairsCount={wordPairs.length}
           customPairsCount={customPairs.length}
           onChangeDeckFilter={setDeckFilter}
-          onOpenWordPairs={() => setShowWordPairsScreen(true)}
+          onOpenWordPairs={handleOpenWordPairs}
           onStartMatch={handleStartMatch}
         />
       );

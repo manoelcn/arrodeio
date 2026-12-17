@@ -28,13 +28,21 @@ import { theme } from '../theme/theme';
 
 interface SessionSetupScreenProps {
   readonly initialNames: readonly string[];
+  readonly initialRoleCounts?: RoleCounts | null;
   readonly scoreboard?: readonly ScoreboardEntry[];
-  readonly deckFilter?: WordPairDeckFilter;
-  readonly defaultPairsCount?: number;
-  readonly customPairsCount?: number;
-  readonly onChangeDeckFilter?: (filter: WordPairDeckFilter) => void;
-  readonly onOpenWordPairs?: () => void;
+  readonly deckFilter: WordPairDeckFilter;
+  readonly defaultPairsCount: number;
+  readonly customPairsCount: number;
+  readonly onChangeDeckFilter: (filter: WordPairDeckFilter) => void;
+  readonly onOpenWordPairs: (
+    draftNames: string[],
+    draftRoleCounts: RoleCounts,
+  ) => void;
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
+}
+
+function formatAvailableCount(count: number): string {
+  return count === 1 ? '1 disponível' : `${count} disponíveis`;
 }
 
 interface RoleStepperRowProps {
@@ -101,21 +109,25 @@ function RoleStepperRow({
 
 export function SessionSetupScreen({
   initialNames,
+  initialRoleCounts = null,
   scoreboard = [],
-  deckFilter = 'all',
-  defaultPairsCount = 0,
-  customPairsCount = 0,
+  deckFilter,
+  defaultPairsCount,
+  customPairsCount,
   onChangeDeckFilter,
   onOpenWordPairs,
   onStartMatch,
 }: SessionSetupScreenProps) {
-  const hasUserEditedRef = useRef(false);
+  const hasUserEditedRef = useRef(initialRoleCounts !== null);
   const [names, setNames] = useState<string[]>(() =>
     initialNames.length >= MIN_PLAYERS
       ? [...initialNames]
       : ['', '', ''],
   );
   const [roleCounts, setRoleCounts] = useState<RoleCounts>(() => {
+    if (initialRoleCounts) {
+      return initialRoleCounts;
+    }
     const initialCount =
       initialNames.length >= MIN_PLAYERS ? initialNames.length : MIN_PLAYERS;
     const suggested = suggestedRoleDistribution(initialCount);
@@ -273,18 +285,16 @@ export function SessionSetupScreen({
       <View style={styles.deckCard}>
         <View style={styles.deckHeaderRow}>
           <Text style={styles.deckTitle}>Pares de Palavras</Text>
-          {onOpenWordPairs ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.manageWordsButton,
-                pressed && styles.buttonPressed,
-              ]}
-              onPress={onOpenWordPairs}
-              accessibilityRole="button"
-            >
-              <Text style={styles.manageWordsButtonText}>Gerenciar palavras</Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            style={({ pressed }) => [
+              styles.manageWordsButton,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() => onOpenWordPairs(names, roleCounts)}
+            accessibilityRole="button"
+          >
+            <Text style={styles.manageWordsButtonText}>Gerenciar palavras</Text>
+          </Pressable>
         </View>
 
         <View style={styles.deckOptionsRow}>
@@ -294,7 +304,7 @@ export function SessionSetupScreen({
               deckFilter === 'all' && styles.deckOptionSelected,
               pressed && styles.buttonPressed,
             ]}
-            onPress={() => onChangeDeckFilter?.('all')}
+            onPress={() => onChangeDeckFilter('all')}
             accessibilityRole="radio"
             accessibilityState={{ selected: deckFilter === 'all' }}
           >
@@ -307,7 +317,7 @@ export function SessionSetupScreen({
               Todos os pares
             </Text>
             <Text style={styles.deckOptionCount}>
-              {defaultPairsCount + customPairsCount} disponíveis
+              {formatAvailableCount(defaultPairsCount + customPairsCount)}
             </Text>
           </Pressable>
 
@@ -318,7 +328,7 @@ export function SessionSetupScreen({
               customPairsCount === 0 && styles.buttonDisabled,
               pressed && customPairsCount > 0 && styles.buttonPressed,
             ]}
-            onPress={() => onChangeDeckFilter?.('custom')}
+            onPress={() => onChangeDeckFilter('custom')}
             disabled={customPairsCount === 0}
             accessibilityRole="radio"
             accessibilityState={{
@@ -335,7 +345,7 @@ export function SessionSetupScreen({
               Só Meus Pares
             </Text>
             <Text style={styles.deckOptionCount}>
-              {customPairsCount} disponíveis
+              {formatAvailableCount(customPairsCount)}
             </Text>
           </Pressable>
         </View>

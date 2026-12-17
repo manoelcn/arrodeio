@@ -5,6 +5,7 @@ import {
   type RandomSource,
 } from '../boundaries/randomSource';
 import { DEFAULT_WORD_PAIRS } from './defaultWordPairs';
+import { normalizeWord } from './normalizeWord';
 import type {
   AluadoGuessRecord,
   Faction,
@@ -123,22 +124,12 @@ export function validateRoleDistribution(
   };
 }
 
-function normalizeWordForGuess(text: string): string {
-  return text
-    .toLocaleLowerCase('pt-BR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\p{L}\p{N}\s]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 export function isAluadoGuessCorrect(guess: string, civilWord: string): boolean {
-  const normalizedGuess = normalizeWordForGuess(guess);
+  const normalizedGuess = normalizeWord(guess);
   if (normalizedGuess.length === 0) {
     return false;
   }
-  return normalizedGuess === normalizeWordForGuess(civilWord);
+  return normalizedGuess === normalizeWord(civilWord);
 }
 
 export function startMatch({
