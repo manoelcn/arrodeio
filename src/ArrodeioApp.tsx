@@ -33,16 +33,33 @@ import type {
   RoleCounts,
   ScoreboardEntry,
   WordPair,
+  WordPairDeckFilter,
 } from './game/types';
 import { AluadoGuessScreen } from './screens/AluadoGuessScreen';
 import { MatchSummaryScreen } from './screens/MatchSummaryScreen';
 import { RoundScreen } from './screens/RoundScreen';
 import { SessionSetupScreen } from './screens/SessionSetupScreen';
+import {
+  WordPairsScreen,
+  type WordPairActionResult,
+} from './screens/WordPairsScreen';
 import { WordRevealScreen } from './screens/WordRevealScreen';
 import {
   loadLastSessionNames,
   saveLastSessionNames,
 } from './storage/sessionStorage';
+import {
+  addCustomWordPair,
+  appendUsedWordPairId,
+  deleteCustomWordPair,
+  getActiveWordPairPool,
+  loadCustomWordPairs,
+  loadUsedWordPairIds,
+  prepareWordPairsForDraw,
+  resetUsedWordPairHistory,
+  saveUsedWordPairIds,
+  updateCustomWordPair,
+} from './storage/wordPairRepository';
 import { theme } from './theme/theme';
 
 export interface ArrodeioAppProps {
@@ -60,17 +77,41 @@ export function ArrodeioApp({
   const activeStore = store ?? fallbackStore;
 
   const [sessionNames, setSessionNames] = useState<string[]>([]);
+  const [draftRoleCounts, setDraftRoleCounts] = useState<RoleCounts | null>(
+    null,
+  );
   const [scoreboard, setScoreboard] = useState<ScoreboardEntry[]>([]);
+  const [customPairs, setCustomPairs] = useState<WordPair[]>([]);
+  const [usedPairIds, setUsedPairIds] = useState<string[]>([]);
+  const [deckFilter, setDeckFilter] = useState<WordPairDeckFilter>('all');
+  const [showWordPairsScreen, setShowWordPairsScreen] = useState(false);
   const [match, setMatch] = useState<MatchState | null>(null);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void loadLastSessionNames(activeStore)
-      .then((loadedNames) => {
-        if (active && loadedNames.length > 0) {
+    void Promise.all([
+      loadLastSessionNames(activeStore),
+      loadCustomWordPairs(activeStore),
+      loadUsedWordPairIds(activeStore),
+    ])
+      .then(([loadedNames, loadedCustomPairs, loadedUsedIds]) => {
+        if (!active) {
+          return;
+        }
+        if (loadedNames.length > 0) {
           setSessionNames((current) =>
             current.length === 0 ? loadedNames : current,
+          );
+        }
+        if (loadedCustomPairs.length > 0) {
+          setCustomPairs((current) =>
+            current.length === 0 ? loadedCustomPairs : current,
+          );
+        }
+        if (loadedUsedIds.length > 0) {
+          setUsedPairIds((current) =>
+            current.length === 0 ? loadedUsedIds : current,
           );
         }
       })
@@ -79,6 +120,18 @@ export function ArrodeioApp({
       active = false;
     };
   }, [activeStore]);
+
+  const effectiveDeckFilter: WordPairDeckFilter =
+    customPairs.length === 0 ? 'all' : deckFilter;
+
+  const knownPairIds = useMemo(
+    () => new Set([...wordPairs, ...customPairs].map((pair) => pair.id)),
+    [wordPairs, customPairs],
+  );
+  const usedPairCount = useMemo(
+    () => usedPairIds.filter((id) => knownPairIds.has(id)).length,
+    [usedPairIds, knownPairIds],
+  );
 
   const applyMatchTransition = (nextMatch: MatchState) => {
     setMatch(nextMatch);
@@ -89,8 +142,76 @@ export function ArrodeioApp({
 
   const handleStartMatch = (playerNames: string[], roleCounts: RoleCounts) => {
     setSessionNames(playerNames);
+    setDraftRoleCounts(null);
     void saveLastSessionNames(activeStore, playerNames).catch(() => {});
-    setMatch(startMatch({ playerNames, roleCounts, wordPairs, random }));
+
+    const activePool = getActiveWordPairPool(
+      wordPairs,
+      customPairs,
+      effectiveDeckFilter,
+    );
+    const prepared = prepareWordPairsForDraw(activePool, usedPairIds);
+    const nextMatch = startMatch({
+      playerNames,
+      roleCounts,
+      wordPairs: prepared.availablePairs,
+      random,
+    });
+
+    const nextUsedIds = appendUsedWordPairId(
+      prepared.baseUsedPairIds,
+      nextMatch.wordPairId,
+    );
+    setUsedPairIds(nextUsedIds);
+    void saveUsedWordPairIds(activeStore, nextUsedIds).catch(() => {});
+
+    setMatch(nextMatch);
+  };
+
+  const handleOpenWordPairs = (
+    draftNames: string[],
+    currentRoleCounts: RoleCounts,
+  ) => {
+    setSessionNames(draftNames);
+    setDraftRoleCounts(currentRoleCounts);
+    setShowWordPairsScreen(true);
+  };
+
+  const handleAddCustomPair = async (
+    words: readonly [string, string],
+  ): Promise<WordPairActionResult> => {
+    const result = await addCustomWordPair(activeStore, words, wordPairs);
+    if (!result.ok) {
+      return { ok: false, error: result.error };
+    }
+    setCustomPairs(result.pairs);
+    return { ok: true };
+  };
+
+  const handleUpdateCustomPair = async (
+    id: string,
+    words: readonly [string, string],
+  ): Promise<WordPairActionResult> => {
+    const result = await updateCustomWordPair(activeStore, id, words, wordPairs);
+    if (!result.ok) {
+      return { ok: false, error: result.error };
+    }
+    setCustomPairs(result.pairs);
+    return { ok: true };
+  };
+
+  const handleDeleteCustomPair = async (id: string): Promise<void> => {
+    const nextPairs = await deleteCustomWordPair(activeStore, id);
+    setCustomPairs(nextPairs);
+    setUsedPairIds((current) => current.filter((usedId) => usedId !== id));
+    if (nextPairs.length === 0) {
+      setDeckFilter('all');
+    }
+  };
+
+  const handleResetHistory = async (): Promise<void> => {
+    await resetUsedWordPairHistory(activeStore);
+    setUsedPairIds([]);
   };
 
   const handleRevealWord = () => {
@@ -138,11 +259,32 @@ export function ArrodeioApp({
   const isMatchInProgress = match !== null && match.phase !== 'finished';
 
   const renderScreen = () => {
+    if (!match && showWordPairsScreen) {
+      return (
+        <WordPairsScreen
+          defaultPairs={wordPairs}
+          customPairs={customPairs}
+          usedPairCount={usedPairCount}
+          onAddPair={handleAddCustomPair}
+          onUpdatePair={handleUpdateCustomPair}
+          onDeletePair={handleDeleteCustomPair}
+          onResetHistory={handleResetHistory}
+          onBack={() => setShowWordPairsScreen(false)}
+        />
+      );
+    }
+
     if (!match) {
       return (
         <SessionSetupScreen
           initialNames={sessionNames}
+          initialRoleCounts={draftRoleCounts}
           scoreboard={scoreboard}
+          deckFilter={effectiveDeckFilter}
+          defaultPairsCount={wordPairs.length}
+          customPairsCount={customPairs.length}
+          onChangeDeckFilter={setDeckFilter}
+          onOpenWordPairs={handleOpenWordPairs}
           onStartMatch={handleStartMatch}
         />
       );

@@ -4,6 +4,7 @@ import type {
   Role,
   RoleDistributionValidationError,
   WinReason,
+  WordPairValidationError,
 } from './types';
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -47,4 +48,13 @@ export const ROLE_DISTRIBUTION_ERROR_TEXT: Record<
   too_few_civils: 'A partida precisa ter pelo menos 2 Civis.',
   civils_must_outnumber_opponents:
     'A quantidade de Civis precisa ser maior do que a soma de Gaiatos e Aluados.',
+};
+
+export const WORD_PAIR_VALIDATION_ERROR_TEXT: Record<
+  WordPairValidationError,
+  string
+> = {
+  empty_word: 'Preencha as duas palavras do par.',
+  identical_words: 'As duas palavras do par precisam ser diferentes.',
+  duplicate_pair: 'Este par de palavras já existe.',
 };

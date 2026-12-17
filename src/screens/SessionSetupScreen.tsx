@@ -19,13 +19,30 @@ import {
   PLAYER_VALIDATION_ERROR_TEXT,
   ROLE_DISTRIBUTION_ERROR_TEXT,
 } from '../game/labels';
-import type { RoleCounts, ScoreboardEntry } from '../game/types';
+import type {
+  RoleCounts,
+  ScoreboardEntry,
+  WordPairDeckFilter,
+} from '../game/types';
 import { theme } from '../theme/theme';
 
 interface SessionSetupScreenProps {
   readonly initialNames: readonly string[];
+  readonly initialRoleCounts?: RoleCounts | null;
   readonly scoreboard?: readonly ScoreboardEntry[];
+  readonly deckFilter: WordPairDeckFilter;
+  readonly defaultPairsCount: number;
+  readonly customPairsCount: number;
+  readonly onChangeDeckFilter: (filter: WordPairDeckFilter) => void;
+  readonly onOpenWordPairs: (
+    draftNames: string[],
+    draftRoleCounts: RoleCounts,
+  ) => void;
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
+}
+
+function formatAvailableCount(count: number): string {
+  return count === 1 ? '1 disponível' : `${count} disponíveis`;
 }
 
 interface RoleStepperRowProps {
@@ -92,16 +109,25 @@ function RoleStepperRow({
 
 export function SessionSetupScreen({
   initialNames,
+  initialRoleCounts = null,
   scoreboard = [],
+  deckFilter,
+  defaultPairsCount,
+  customPairsCount,
+  onChangeDeckFilter,
+  onOpenWordPairs,
   onStartMatch,
 }: SessionSetupScreenProps) {
-  const hasUserEditedRef = useRef(false);
+  const hasUserEditedRef = useRef(initialRoleCounts !== null);
   const [names, setNames] = useState<string[]>(() =>
     initialNames.length >= MIN_PLAYERS
       ? [...initialNames]
       : ['', '', ''],
   );
   const [roleCounts, setRoleCounts] = useState<RoleCounts>(() => {
+    if (initialRoleCounts) {
+      return initialRoleCounts;
+    }
     const initialCount =
       initialNames.length >= MIN_PLAYERS ? initialNames.length : MIN_PLAYERS;
     const suggested = suggestedRoleDistribution(initialCount);
@@ -253,6 +279,81 @@ export function SessionSetupScreen({
               {ROLE_DISTRIBUTION_ERROR_TEXT[roleValidation.error]}
             </Text>
           </View>
+        ) : null}
+      </View>
+
+      <View style={styles.deckCard}>
+        <View style={styles.deckHeaderRow}>
+          <Text style={styles.deckTitle}>Pares de Palavras</Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.manageWordsButton,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() => onOpenWordPairs(names, roleCounts)}
+            accessibilityRole="button"
+          >
+            <Text style={styles.manageWordsButtonText}>Gerenciar palavras</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.deckOptionsRow}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.deckOption,
+              deckFilter === 'all' && styles.deckOptionSelected,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() => onChangeDeckFilter('all')}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: deckFilter === 'all' }}
+          >
+            <Text
+              style={[
+                styles.deckOptionTitle,
+                deckFilter === 'all' && styles.deckOptionTitleSelected,
+              ]}
+            >
+              Todos os pares
+            </Text>
+            <Text style={styles.deckOptionCount}>
+              {formatAvailableCount(defaultPairsCount + customPairsCount)}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.deckOption,
+              deckFilter === 'custom' && styles.deckOptionSelected,
+              customPairsCount === 0 && styles.buttonDisabled,
+              pressed && customPairsCount > 0 && styles.buttonPressed,
+            ]}
+            onPress={() => onChangeDeckFilter('custom')}
+            disabled={customPairsCount === 0}
+            accessibilityRole="radio"
+            accessibilityState={{
+              selected: deckFilter === 'custom',
+              disabled: customPairsCount === 0,
+            }}
+          >
+            <Text
+              style={[
+                styles.deckOptionTitle,
+                deckFilter === 'custom' && styles.deckOptionTitleSelected,
+              ]}
+            >
+              Só Meus Pares
+            </Text>
+            <Text style={styles.deckOptionCount}>
+              {formatAvailableCount(customPairsCount)}
+            </Text>
+          </Pressable>
+        </View>
+
+        {customPairsCount === 0 ? (
+          <Text style={styles.deckEmptyNotice}>
+            Cadastre pelo menos 1 par em Meus Pares para jogar só com seus pares.
+          </Text>
         ) : null}
       </View>
 
@@ -435,6 +536,71 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: theme.radius.sm,
     padding: theme.spacing.sm,
+  },
+  deckCard: {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    borderWidth: 1.5,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    gap: theme.spacing.sm,
+  },
+  deckHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  deckTitle: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '800',
+    color: theme.colors.text,
+  },
+  manageWordsButton: {
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.accentBg,
+  },
+  manageWordsButtonText: {
+    fontSize: theme.fontSize.caption,
+    fontWeight: '700',
+    color: theme.colors.primary,
+  },
+  deckOptionsRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+  },
+  deckOption: {
+    flex: 1,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
+    gap: 2,
+  },
+  deckOptionSelected: {
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.accentBg,
+  },
+  deckOptionTitle: {
+    fontSize: theme.fontSize.body,
+    fontWeight: '700',
+    color: theme.colors.text,
+  },
+  deckOptionTitleSelected: {
+    color: theme.colors.primary,
+  },
+  deckOptionCount: {
+    fontSize: theme.fontSize.caption,
+    color: theme.colors.textSecondary,
+  },
+  deckEmptyNotice: {
+    fontSize: theme.fontSize.caption,
+    color: theme.colors.textSecondary,
   },
   list: {
     gap: theme.spacing.sm,
