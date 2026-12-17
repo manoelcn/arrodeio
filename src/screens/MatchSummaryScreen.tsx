@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PrimaryButton } from '../components/PrimaryButton';
 import {
   FACTION_WINNER_TITLE,
   ROLE_LABEL,
@@ -46,24 +47,24 @@ export function MatchSummaryScreen({
         <Text style={styles.reasonText}>{reasonText}</Text>
       </View>
 
-      <View style={styles.wordsCard}>
+      <View style={styles.card}>
         <Text style={styles.sectionTitle}>Palavras da partida</Text>
-        <View style={styles.wordRow}>
+        <View style={styles.row}>
           <Text style={styles.wordLabel}>Palavra dos Civis</Text>
           <Text style={styles.wordValue}>{match.civilWord}</Text>
         </View>
-        <View style={styles.wordRow}>
+        <View style={styles.row}>
           <Text style={styles.wordLabel}>Palavra dos Gaiatos</Text>
           <Text style={styles.wordValue}>{match.gaiatoWord}</Text>
         </View>
       </View>
 
-      <View style={styles.playersCard}>
+      <View style={styles.card}>
         <Text style={styles.sectionTitle}>Papéis revelados</Text>
         {match.players.map((player) => {
           const badge = getRoleBadgeColors(player.role);
           return (
-            <View key={player.id} style={styles.playerRow}>
+            <View key={player.id} style={styles.row}>
               <View style={styles.playerInfo}>
                 <Text style={styles.playerName}>{player.name}</Text>
                 <Text style={styles.playerStatus}>
@@ -85,16 +86,7 @@ export function MatchSummaryScreen({
         })}
       </View>
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.primaryButton,
-          pressed && styles.primaryButtonPressed,
-        ]}
-        onPress={onNewMatch}
-        accessibilityRole="button"
-      >
-        <Text style={styles.primaryButtonText}>Nova partida</Text>
-      </Pressable>
+      <PrimaryButton label="Nova partida" onPress={onNewMatch} />
     </ScrollView>
   );
 }
@@ -125,7 +117,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: theme.colors.text,
   },
-  wordsCard: {
+  card: {
     backgroundColor: theme.colors.surface,
     borderColor: theme.colors.border,
     borderWidth: 1.5,
@@ -138,7 +130,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: theme.colors.text,
   },
-  wordRow: {
+  row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -155,22 +147,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.subtitle,
     fontWeight: '800',
     color: theme.colors.text,
-  },
-  playersCard: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
-  },
-  playerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: theme.spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.surfaceMuted,
   },
   playerInfo: {
     gap: 2,
@@ -192,22 +168,5 @@ const styles = StyleSheet.create({
   roleBadgeText: {
     fontSize: theme.fontSize.body,
     fontWeight: '800',
-  },
-  primaryButton: {
-    minHeight: 58,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    marginTop: theme.spacing.xs,
-  },
-  primaryButtonPressed: {
-    backgroundColor: theme.colors.primaryPressed,
-  },
-  primaryButtonText: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.primaryText,
   },
 });

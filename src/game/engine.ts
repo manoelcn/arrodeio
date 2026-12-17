@@ -94,7 +94,7 @@ export function startMatch({
       id: `player-${index + 1}`,
       name,
       role,
-      word: role === 'civil' ? civilWord : gaiatoWord,
+      word: role === 'civil' ? civilWord : role === 'gaiato' ? gaiatoWord : null,
       alive: true,
     };
   });

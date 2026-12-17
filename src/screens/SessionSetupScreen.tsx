@@ -7,6 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { PrimaryButton } from '../components/PrimaryButton';
 import {
   defaultGaiatoCount,
   MAX_PLAYERS,
@@ -138,16 +139,7 @@ export function SessionSetupScreen({
         </View>
       ) : null}
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.primaryButton,
-          pressed && styles.primaryButtonPressed,
-        ]}
-        onPress={handleStart}
-        accessibilityRole="button"
-      >
-        <Text style={styles.primaryButtonText}>Iniciar partida</Text>
-      </Pressable>
+      <PrimaryButton label="Iniciar partida" onPress={handleStart} />
     </ScrollView>
   );
 }
@@ -232,23 +224,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.body,
     fontWeight: '700',
     color: theme.colors.primary,
-  },
-  primaryButton: {
-    minHeight: 58,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    marginTop: theme.spacing.xs,
-  },
-  primaryButtonPressed: {
-    backgroundColor: theme.colors.primaryPressed,
-  },
-  primaryButtonText: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.primaryText,
   },
   buttonPressed: {
     opacity: 0.85,

@@ -6,7 +6,6 @@ import {
   SafeAreaProvider,
   SafeAreaView,
 } from 'react-native-safe-area-context';
-import type { KeyValueStore } from './src/boundaries/keyValueStore';
 import {
   defaultRandomSource,
   type RandomSource,
@@ -28,7 +27,6 @@ import { theme } from './src/theme/theme';
 export interface ArrodeioAppProps {
   readonly random?: RandomSource;
   readonly wordPairs?: readonly WordPair[];
-  readonly store?: KeyValueStore;
 }
 
 export function ArrodeioApp({

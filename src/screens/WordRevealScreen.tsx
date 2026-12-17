@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { PrimaryButton } from '../components/PrimaryButton';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
@@ -48,31 +49,16 @@ export function WordRevealScreen({
         )}
       </View>
 
-      {!isWordVisible ? (
-        <Pressable
-          style={({ pressed }) => [
-            styles.primaryButton,
-            pressed && styles.primaryButtonPressed,
-          ]}
-          onPress={onRevealWord}
-          accessibilityRole="button"
-        >
-          <Text style={styles.primaryButtonText}>Ver minha palavra</Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          style={({ pressed }) => [
-            styles.primaryButton,
-            pressed && styles.primaryButtonPressed,
-          ]}
-          onPress={onHideAndAdvance}
-          accessibilityRole="button"
-        >
-          <Text style={styles.primaryButtonText}>
-            {isLastPlayer ? 'Esconder e começar partida' : 'Esconder e passar'}
-          </Text>
-        </Pressable>
-      )}
+      <PrimaryButton
+        label={
+          !isWordVisible
+            ? 'Ver minha palavra'
+            : isLastPlayer
+              ? 'Esconder e começar partida'
+              : 'Esconder e passar'
+        }
+        onPress={!isWordVisible ? onRevealWord : onHideAndAdvance}
+      />
     </View>
   );
 }
@@ -124,22 +110,5 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
-  },
-  primaryButton: {
-    minHeight: 60,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    marginBottom: theme.spacing.sm,
-  },
-  primaryButtonPressed: {
-    backgroundColor: theme.colors.primaryPressed,
-  },
-  primaryButtonText: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.primaryText,
   },
 });
