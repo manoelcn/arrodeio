@@ -68,8 +68,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
   it('plays a complete 4-player match through reveal, confirmation, elimination, and Civis victory', () => {
     // Sequence:
-    // pair index=0 ('Café', 'Chá'), swapSides=false (civil='Café', gaiato='Chá')
-    // shuffle roles [civil, civil, civil, gaiato] with 0.99 keeps gaiato at index 3 ('Duda')
+    // pair index=0 ('Café', 'Chá'), swapSides=false (civil='Café', desenrolado='Chá')
+    // shuffle roles [civil, civil, civil, desenrolado] with 0.99 keeps desenrolado at index 3 ('Duda')
     // round 1 starter: 0.0 -> 'Ana', round 2 starter: 0.0 -> 'Beto'
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.0, 0.0]);
 
@@ -101,7 +101,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       expect(screen.getByText(step.word)).toBeTruthy();
       // Role must not be leaked on the reveal screen
       expect(screen.queryByText('Civil')).toBeNull();
-      expect(screen.queryByText('Gaiato')).toBeNull();
+      expect(screen.queryByText('Desenrolado')).toBeNull();
 
       fireEvent.press(screen.getByText(step.button));
     }
@@ -128,20 +128,20 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('Ana saiu da partida — Papel: Civil')).toBeTruthy();
     expect(screen.queryByLabelText('Eliminar Ana')).toBeNull();
 
-    // Confirm eliminating Duda (Gaiato) -> Civis win!
+    // Confirm eliminating Duda (Desenrolado) -> Civis win!
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
     fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
 
     expect(screen.getByText('Vitória dos Civis!')).toBeTruthy();
-    expect(screen.getByText('Todos os Gaiatos foram eliminados.')).toBeTruthy();
+    expect(screen.getByText('Todos os Desenrolados foram eliminados.')).toBeTruthy();
     expect(screen.getByText('Café')).toBeTruthy();
     expect(screen.getByText('Chá')).toBeTruthy();
     expect(screen.getAllByText('Civil')).toHaveLength(3);
-    expect(screen.getAllByText('Gaiato')).toHaveLength(1);
+    expect(screen.getAllByText('Desenrolado')).toHaveLength(1);
   });
 
-  it('plays a complete 3-player match ending in Gaiatos victory and returns to setup', () => {
-    // 3 players: [civil, civil, gaiato] with 0.99 keeps gaiato at index 2 ('Caio')
+  it('plays a complete 3-player match ending in Desenrolados victory and returns to setup', () => {
+    // 3 players: [civil, civil, desenrolado] with 0.99 keeps desenrolado at index 2 ('Caio')
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
 
     render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
@@ -161,14 +161,15 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       );
     }
 
-    // Eliminate Ana (Civil) -> 1 Civil + 1 Gaiato remain -> Gaiatos win!
+    // Eliminate Ana (Civil) -> 1 Civil + 1 Desenrolado remain -> Desenrolados win!
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
     fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
 
-    expect(screen.getByText('Vitória dos Gaiatos!')).toBeTruthy();
+    expect(screen.getByText('Vitória dos Desenrolados!')).toBeTruthy();
     expect(
       screen.getByText('Restou no máximo 1 Civil vivo na roda.'),
     ).toBeTruthy();
+    expect(screen.getByText('Palavra dos Desenrolados')).toBeTruthy();
     expect(screen.getByText('Café')).toBeTruthy();
     expect(screen.getByText('Chá')).toBeTruthy();
 
@@ -178,8 +179,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByDisplayValue('Caio')).toBeTruthy();
   });
 
-  it('adjusts roles manually, blocks unbalanced setups, and omits Palavra dos Gaiatos when playing with 0 Gaiatos', () => {
-    // 3 players with 0 Gaiatos and 1 Aluado -> [civil, civil, aluado]
+  it('adjusts roles manually, blocks unbalanced setups, and omits Palavra dos Desenrolados when playing with 0 Desenrolados', () => {
+    // 3 players with 0 Desenrolados and 1 Aluado -> [civil, civil, aluado]
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
 
     render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
@@ -188,18 +189,18 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 3'), 'Caio');
 
-    // Decrease Gaiatos from 1 to 0 -> 0 opponents -> blocked with clear alert
-    fireEvent.press(screen.getByLabelText('Diminuir Gaiatos'));
+    // Decrease Desenrolados from 1 to 0 -> 0 opponents -> blocked with clear alert
+    fireEvent.press(screen.getByLabelText('Diminuir Desenrolados'));
     expect(
-      screen.getByText('Escolha pelo menos 1 Gaiato ou 1 Aluado para a partida.'),
+      screen.getByText('Escolha pelo menos 1 Desenrolado ou 1 Aluado para a partida.'),
     ).toBeTruthy();
     fireEvent.press(screen.getByText('Iniciar partida'));
     expect(screen.queryByText('Passe o celular para')).toBeNull();
 
-    // Increase Aluados from 0 to 1 -> 2 Civis, 0 Gaiatos, 1 Aluado -> valid!
+    // Increase Aluados from 0 to 1 -> 2 Civis, 0 Desenrolados, 1 Aluado -> valid!
     fireEvent.press(screen.getByLabelText('Aumentar Aluados'));
     expect(
-      screen.queryByText('Escolha pelo menos 1 Gaiato ou 1 Aluado para a partida.'),
+      screen.queryByText('Escolha pelo menos 1 Desenrolado ou 1 Aluado para a partida.'),
     ).toBeNull();
 
     fireEvent.press(screen.getByText('Iniciar partida'));
@@ -227,15 +228,15 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Suco');
     fireEvent.press(screen.getByText('Confirmar palpite'));
 
-    // Civis win and summary shows only Palavra dos Civis (no Palavra dos Gaiatos)
+    // Civis win and summary shows only Palavra dos Civis (no Palavra dos Desenrolados)
     expect(screen.getByText('Vitória dos Civis!')).toBeTruthy();
     expect(screen.getByText('Todos os Aluados foram eliminados.')).toBeTruthy();
     expect(screen.getByText('Palavra dos Civis')).toBeTruthy();
-    expect(screen.queryByText('Palavra dos Gaiatos')).toBeNull();
+    expect(screen.queryByText('Palavra dos Desenrolados')).toBeNull();
   });
 
   it('handles Palpite do Aluado on elimination (wrong guess keeps word hidden, right guess wins)', () => {
-    // 5 players: suggested 3 Civis (Ana, Beto, Caio), 1 Gaiato (Duda), 1 Aluado (Eva)
+    // 5 players: suggested 3 Civis (Ana, Beto, Caio), 1 Desenrolado (Duda), 1 Aluado (Eva)
     startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0]);
 
     // Eliminate Eva (Aluado) -> Palpite do Aluado
@@ -268,10 +269,10 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     ).toBeTruthy();
   });
 
-  it('triggers final duel Palpite do Aluado when 1 Gaiato and 1 Aluado remain with 0 Civis', () => {
+  it('triggers final duel Palpite do Aluado when 1 Desenrolado and 1 Aluado remain with 0 Civis', () => {
     startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0, 0.0]);
 
-    // Eliminate Ana (Civil), Beto (Civil), Caio (Civil) -> 0C, 1G, 1A -> Final Duel!
+    // Eliminate Ana (Civil), Beto (Civil), Caio (Civil) -> 0C, 1D, 1A -> Final Duel!
     for (const name of ['Ana', 'Beto', 'Caio']) {
       fireEvent.press(screen.getByLabelText(`Eliminar ${name}`));
       fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
@@ -279,6 +280,9 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     expect(screen.getByText('Duelo final')).toBeTruthy();
     expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
+    expect(
+      screen.getByText(/Restaram apenas 1 Desenrolado e 1 Aluado!/),
+    ).toBeTruthy();
 
     // Correct normalized guess -> Aluados win!
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), '  cafe! ');
@@ -289,7 +293,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
   });
 
   it('records round ties without eliminating anyone and shows the second-turn reminder', () => {
-    // 5 players: Ana(C), Beto(C), Caio(C), Duda(G), Eva(A)
+    // 5 players: Ana(C), Beto(C), Caio(C), Duda(D), Eva(A)
     // Round 1 starter: 0.0 -> Ana; after tie 1: 0.99 -> Eva; after tie 2: 0.25 -> Beto
     startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.99, 0.25]);
 
@@ -308,7 +312,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
   });
 
   it('abandons an in-progress match after confirmation without altering the session scoreboard', () => {
-    // Match 1 (3 players: Ana(C), Beto(C), Caio(G)) -> eliminate Ana -> Gaiatos win (+10 Caio)
+    // Match 1 (3 players: Ana(C), Beto(C), Caio(D)) -> eliminate Ana -> Desenrolados win (+10 Caio)
     // Match 2 starts -> abandon during round -> scoreboard still has Caio 10 pts
     const random = createSequenceRandomSource([
       0.0, 0.0, 0.99, 0.99, 0.0,
@@ -324,7 +328,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
     fireEvent.press(screen.getByRole('button', { name: 'Confirmar eliminação' }));
-    expect(screen.getByText('Vitória dos Gaiatos!')).toBeTruthy();
+    expect(screen.getByText('Vitória dos Desenrolados!')).toBeTruthy();
     expect(screen.getByText('10 pts')).toBeTruthy();
 
     // Start Match 2
@@ -348,8 +352,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
   });
 
   it('accumulates scoreboard across matches, preserves points when adding or removing players, and resets on Encerrar sessão', () => {
-    // Match 1 (3 players: Ana(C), Beto(C), Caio(G)) -> eliminate Caio -> Civis win (+2 Ana, +2 Beto, +0 Caio)
-    // Match 2 (add Duda, remove Beto -> 3 players: Ana(C), Caio(C), Duda(G)) -> eliminate Duda -> Civis win (+2 Ana, +2 Caio, +0 Duda)
+    // Match 1 (3 players: Ana(C), Beto(C), Caio(D)) -> eliminate Caio -> Civis win (+2 Ana, +2 Beto, +0 Caio)
+    // Match 2 (add Duda, remove Beto -> 3 players: Ana(C), Caio(C), Duda(D)) -> eliminate Duda -> Civis win (+2 Ana, +2 Caio, +0 Duda)
     const random = createSequenceRandomSource([
       0.0, 0.0, 0.99, 0.99, 0.0,
       0.0, 0.0, 0.99, 0.99, 0.0,
@@ -635,7 +639,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Roles
     expect(screen.getByText('Civil')).toBeTruthy();
-    expect(screen.getByText('Gaiato')).toBeTruthy();
+    expect(screen.getByText('Desenrolado')).toBeTruthy();
     expect(screen.getByText('Aluado')).toBeTruthy();
 
     // Round order & Aluado 1st round rule
@@ -647,8 +651,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // Aluado guess
     expect(screen.getByText('Palpite do Aluado')).toBeTruthy();
 
-    // Victory conditions including 1 Gaiato × 1 Aluado duel
-    expect(screen.getByText(/1 Gaiato × 1 Aluado/)).toBeTruthy();
+    // Victory conditions including 1 Desenrolado × 1 Aluado duel
+    expect(screen.getByText(/1 Desenrolado × 1 Aluado/)).toBeTruthy();
 
     // Scoreboard table
     expect(screen.getByText(/\+2 pts/)).toBeTruthy();
@@ -662,8 +666,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
   });
 
   it('opens and closes Como jogar during reveal, round, and Palpite do Aluado without losing state or leaking secrets', () => {
-    // 5 players: [civil, civil, civil, gaiato, aluado]
-    // 0.99 keeps roles in order: Ana/Beto/Caio=Civil, Duda=Gaiato, Eva=Aluado
+    // 5 players: [civil, civil, civil, desenrolado, aluado]
+    // 0.99 keeps roles in order: Ana/Beto/Caio=Civil, Duda=Desenrolado, Eva=Aluado
     const random = createSequenceRandomSource([
       0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0,
     ]);

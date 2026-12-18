@@ -73,7 +73,7 @@ export function SessionSetupScreen({
     const initialCount =
       initialNames.length >= MIN_PLAYERS ? initialNames.length : MIN_PLAYERS;
     const suggested = suggestedRoleDistribution(initialCount);
-    return { gaiatos: suggested.gaiatos, aluados: suggested.aluados };
+    return { desenrolados: suggested.desenrolados, aluados: suggested.aluados };
   });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -83,15 +83,15 @@ export function SessionSetupScreen({
     }
     setNames([...initialNames]);
     const suggested = suggestedRoleDistribution(initialNames.length);
-    setRoleCounts({ gaiatos: suggested.gaiatos, aluados: suggested.aluados });
+    setRoleCounts({ desenrolados: suggested.desenrolados, aluados: suggested.aluados });
   }, [initialNames]);
 
-  const civilCount = names.length - roleCounts.gaiatos - roleCounts.aluados;
+  const civilCount = names.length - roleCounts.desenrolados - roleCounts.aluados;
   const roleValidation = validateRoleDistribution(names.length, roleCounts);
 
   const syncSuggestedRoles = (nextPlayerCount: number) => {
     const suggested = suggestedRoleDistribution(nextPlayerCount);
-    setRoleCounts({ gaiatos: suggested.gaiatos, aluados: suggested.aluados });
+    setRoleCounts({ desenrolados: suggested.desenrolados, aluados: suggested.aluados });
   };
 
   const handleChangeName = (index: number, value: string) => {
@@ -126,10 +126,10 @@ export function SessionSetupScreen({
     setErrorMessage(null);
   };
 
-  const handleAdjustRole = (role: 'gaiatos' | 'aluados', delta: -1 | 1) => {
+  const handleAdjustRole = (role: 'desenrolados' | 'aluados', delta: -1 | 1) => {
     hasUserEditedRef.current = true;
     setRoleCounts((current) => {
-      const otherRole = role === 'gaiatos' ? 'aluados' : 'gaiatos';
+      const otherRole = role === 'desenrolados' ? 'aluados' : 'desenrolados';
       const maxForRole = Math.max(0, names.length - current[otherRole]);
       const nextValue = Math.max(0, Math.min(maxForRole, current[role] + delta));
       return { ...current, [role]: nextValue };

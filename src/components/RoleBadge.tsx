@@ -17,9 +17,9 @@ const ROLE_BADGE_COLORS: Record<
     backgroundColor: theme.colors.civilBadgeBg,
     color: theme.colors.civilBadgeText,
   },
-  gaiato: {
-    backgroundColor: theme.colors.gaiatoBadgeBg,
-    color: theme.colors.gaiatoBadgeText,
+  desenrolado: {
+    backgroundColor: theme.colors.desenroladoBadgeBg,
+    color: theme.colors.desenroladoBadgeText,
   },
   aluado: {
     backgroundColor: theme.colors.aluadoBadgeBg,
@@ -54,6 +54,7 @@ export function RoleBadge({ role, size = 'md' }: RoleBadgeProps) {
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
+    flexShrink: 0,
     borderRadius: theme.radius.pill,
   },
   badgeSm: {
