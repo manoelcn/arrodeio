@@ -1,6 +1,6 @@
-export type Role = 'civil' | 'gaiato' | 'aluado';
+export type Role = 'civil' | 'desenrolado' | 'aluado';
 
-export type Faction = 'civil' | 'gaiato' | 'aluado';
+export type Faction = 'civil' | 'desenrolado' | 'aluado';
 
 export interface WordPair {
   readonly id: string;
@@ -29,9 +29,9 @@ export interface MatchPlayer {
 export type MatchPhase = 'reveal' | 'round' | 'aluado_guess' | 'finished';
 
 export type WinReason =
-  | 'all_gaiatos_eliminated'
+  | 'all_desenrolados_eliminated'
   | 'all_aluados_eliminated'
-  | 'all_gaiatos_and_aluados_eliminated'
+  | 'all_desenrolados_and_aluados_eliminated'
   | 'civils_outnumbered'
   | 'aluado_guess_correct'
   | 'final_duel_guess_wrong';
@@ -62,7 +62,7 @@ export type PlayerNamesValidationResult =
   | { readonly valid: false; readonly error: PlayerNamesValidationError };
 
 export interface RoleCounts {
-  readonly gaiatos: number;
+  readonly desenrolados: number;
   readonly aluados: number;
 }
 
@@ -84,7 +84,7 @@ interface BaseMatchState {
   readonly players: readonly MatchPlayer[];
   readonly wordPairId: string;
   readonly civilWord: string;
-  readonly gaiatoWord: string | null;
+  readonly desenroladoWord: string | null;
   readonly lastEliminatedPlayer: MatchPlayer | null;
   readonly lastRoundWasTie: boolean;
   readonly lastAluadoGuess: AluadoGuessRecord | null;

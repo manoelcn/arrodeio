@@ -45,10 +45,10 @@ export function MatchSummaryScreen({
           <Text style={styles.wordLabel}>Palavra dos Civis</Text>
           <Text style={styles.wordValue}>{match.civilWord}</Text>
         </View>
-        {match.gaiatoWord !== null ? (
+        {match.desenroladoWord !== null ? (
           <View style={styles.row}>
-            <Text style={styles.wordLabel}>Palavra dos Gaiatos</Text>
-            <Text style={styles.wordValue}>{match.gaiatoWord}</Text>
+            <Text style={styles.wordLabel}>Palavra dos Desenrolados</Text>
+            <Text style={styles.wordValue}>{match.desenroladoWord}</Text>
           </View>
         ) : null}
       </View>
@@ -139,11 +139,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
     borderTopWidth: 1,
     borderTopColor: theme.colors.surfaceMuted,
   },
   wordLabel: {
+    flex: 1,
+    flexShrink: 1,
     fontSize: theme.fontSize.body,
     color: theme.colors.textSecondary,
     fontWeight: '600',
@@ -152,8 +155,11 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.subtitle,
     fontWeight: '800',
     color: theme.colors.text,
+    textAlign: 'right',
   },
   playerInfo: {
+    flex: 1,
+    flexShrink: 1,
     gap: 2,
   },
   playerName: {

@@ -28,7 +28,7 @@ function RoleStepperRow({
   const canDecrement = value > 0;
   return (
     <View style={styles.roleRow}>
-      <View>
+      <View style={styles.roleInfo}>
         <Text style={styles.roleName}>{label}</Text>
         <Text style={styles.roleHint}>{hint}</Text>
       </View>
@@ -75,7 +75,7 @@ interface RoleDistributionCardProps {
   readonly roleCounts: RoleCounts;
   readonly civilCount: number;
   readonly roleValidation: RoleDistributionValidationResult;
-  readonly onAdjustRole: (role: 'gaiatos' | 'aluados', delta: -1 | 1) => void;
+  readonly onAdjustRole: (role: 'desenrolados' | 'aluados', delta: -1 | 1) => void;
 }
 
 export function RoleDistributionCard({
@@ -92,7 +92,7 @@ export function RoleDistributionCard({
       </Text>
 
       <View style={styles.roleRow}>
-        <View>
+        <View style={styles.roleInfo}>
           <Text style={styles.roleName}>Civis</Text>
           <Text style={styles.roleHint}>Calculado automaticamente</Text>
         </View>
@@ -105,12 +105,12 @@ export function RoleDistributionCard({
       </View>
 
       <RoleStepperRow
-        label="Gaiatos"
+        label="Desenrolados"
         hint="Palavra parecida"
-        value={roleCounts.gaiatos}
+        value={roleCounts.desenrolados}
         canIncrement={civilCount > 0}
-        onDecrement={() => onAdjustRole('gaiatos', -1)}
-        onIncrement={() => onAdjustRole('gaiatos', 1)}
+        onDecrement={() => onAdjustRole('desenrolados', -1)}
+        onIncrement={() => onAdjustRole('desenrolados', 1)}
       />
 
       <RoleStepperRow
@@ -150,9 +150,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: theme.spacing.sm,
     paddingTop: theme.spacing.xs,
     borderTopWidth: 1,
     borderTopColor: theme.colors.accentBorder,
+  },
+  roleInfo: {
+    flex: 1,
+    flexShrink: 1,
   },
   roleName: {
     fontSize: theme.fontSize.body,

@@ -64,32 +64,32 @@ export function validatePlayerNames(
 }
 
 export function suggestedRoleDistribution(playerCount: number): RoleDistribution {
-  let gaiatos: number;
+  let desenrolados: number;
   let aluados: number;
 
   if (playerCount <= 4) {
-    gaiatos = 1;
+    desenrolados = 1;
     aluados = 0;
   } else if (playerCount <= 6) {
-    gaiatos = 1;
+    desenrolados = 1;
     aluados = 1;
   } else if (playerCount <= 8) {
-    gaiatos = 2;
+    desenrolados = 2;
     aluados = 1;
   } else if (playerCount <= 11) {
-    gaiatos = 2;
+    desenrolados = 2;
     aluados = 2;
   } else if (playerCount <= 14) {
-    gaiatos = 3;
+    desenrolados = 3;
     aluados = 2;
   } else {
-    gaiatos = 3;
+    desenrolados = 3;
     aluados = 3;
   }
 
   return {
-    civils: playerCount - gaiatos - aluados,
-    gaiatos,
+    civils: playerCount - desenrolados - aluados,
+    desenrolados,
     aluados,
   };
 }
@@ -98,17 +98,17 @@ export function validateRoleDistribution(
   playerCount: number,
   counts: RoleCounts,
 ): RoleDistributionValidationResult {
-  const { gaiatos, aluados } = counts;
+  const { desenrolados, aluados } = counts;
   if (
-    !Number.isInteger(gaiatos) ||
+    !Number.isInteger(desenrolados) ||
     !Number.isInteger(aluados) ||
-    gaiatos < 0 ||
+    desenrolados < 0 ||
     aluados < 0
   ) {
     return { valid: false, error: 'negative_count' };
   }
 
-  const opponents = gaiatos + aluados;
+  const opponents = desenrolados + aluados;
   if (opponents < 1) {
     return { valid: false, error: 'no_opponents' };
   }
@@ -124,7 +124,7 @@ export function validateRoleDistribution(
 
   return {
     valid: true,
-    distribution: { civils, gaiatos, aluados },
+    distribution: { civils, desenrolados, aluados },
   };
 }
 
@@ -159,17 +159,17 @@ export function startMatch({
   if (!distributionValidation.valid) {
     throw new Error(`Invalid role distribution: ${distributionValidation.error}`);
   }
-  const { civils, gaiatos, aluados } = distributionValidation.distribution;
+  const { civils, desenrolados, aluados } = distributionValidation.distribution;
 
   const pair = wordPairs[pickRandomIndex(wordPairs.length, random)];
   const swapSides = random.next() >= 0.5;
   const civilWord = swapSides ? pair.words[1] : pair.words[0];
-  const gaiatoWord =
-    gaiatos > 0 ? (swapSides ? pair.words[0] : pair.words[1]) : null;
+  const desenroladoWord =
+    desenrolados > 0 ? (swapSides ? pair.words[0] : pair.words[1]) : null;
 
   const roles: Role[] = [
     ...Array<Role>(civils).fill('civil'),
-    ...Array<Role>(gaiatos).fill('gaiato'),
+    ...Array<Role>(desenrolados).fill('desenrolado'),
     ...Array<Role>(aluados).fill('aluado'),
   ];
   const shuffledRoles = shuffleItems(roles, random);
@@ -180,7 +180,7 @@ export function startMatch({
       id: `player-${index + 1}`,
       name,
       role,
-      word: role === 'civil' ? civilWord : role === 'gaiato' ? gaiatoWord : null,
+      word: role === 'civil' ? civilWord : role === 'desenrolado' ? desenroladoWord : null,
       alive: true,
     };
   });
@@ -190,7 +190,7 @@ export function startMatch({
     players,
     wordPairId: pair.id,
     civilWord,
-    gaiatoWord,
+    desenroladoWord,
     revealIndex: 0,
     isWordVisible: false,
     lastEliminatedPlayer: null,
@@ -236,7 +236,7 @@ export function hideAndAdvanceReveal(
     players: match.players,
     wordPairId: match.wordPairId,
     civilWord: match.civilWord,
-    gaiatoWord: match.gaiatoWord,
+    desenroladoWord: match.desenroladoWord,
     lastEliminatedPlayer: match.lastEliminatedPlayer,
     lastRoundWasTie: match.lastRoundWasTie,
     lastAluadoGuess: match.lastAluadoGuess,
@@ -246,15 +246,15 @@ export function hideAndAdvanceReveal(
 }
 
 function getCivilWinReason(players: readonly MatchPlayer[]): WinReason {
-  const hadGaiatos = players.some((player) => player.role === 'gaiato');
+  const hadDesenrolados = players.some((player) => player.role === 'desenrolado');
   const hadAluados = players.some((player) => player.role === 'aluado');
-  if (hadGaiatos && hadAluados) {
-    return 'all_gaiatos_and_aluados_eliminated';
+  if (hadDesenrolados && hadAluados) {
+    return 'all_desenrolados_and_aluados_eliminated';
   }
   if (hadAluados) {
     return 'all_aluados_eliminated';
   }
-  return 'all_gaiatos_eliminated';
+  return 'all_desenrolados_eliminated';
 }
 
 function finishMatch(
@@ -267,7 +267,7 @@ function finishMatch(
     players: match.players,
     wordPairId: match.wordPairId,
     civilWord: match.civilWord,
-    gaiatoWord: match.gaiatoWord,
+    desenroladoWord: match.desenroladoWord,
     lastEliminatedPlayer: match.lastEliminatedPlayer,
     lastRoundWasTie: match.lastRoundWasTie,
     lastAluadoGuess: match.lastAluadoGuess,
@@ -283,24 +283,24 @@ function resolveAfterElimination(
 ): RoundMatchState | AluadoGuessMatchState | FinishedMatchState {
   const alivePlayers = match.players.filter((player) => player.alive);
   const aliveCivils = alivePlayers.filter((player) => player.role === 'civil');
-  const aliveGaiatos = alivePlayers.filter((player) => player.role === 'gaiato');
+  const aliveDesenrolados = alivePlayers.filter((player) => player.role === 'desenrolado');
   const aliveAluados = alivePlayers.filter((player) => player.role === 'aluado');
 
-  if (aliveGaiatos.length === 0 && aliveAluados.length === 0) {
+  if (aliveDesenrolados.length === 0 && aliveAluados.length === 0) {
     return finishMatch(match, 'civil', getCivilWinReason(match.players));
   }
 
   if (aliveAluados.length === 0 && aliveCivils.length <= 1) {
-    return finishMatch(match, 'gaiato', 'civils_outnumbered');
+    return finishMatch(match, 'desenrolado', 'civils_outnumbered');
   }
 
-  if (aliveGaiatos.length === 0 && aliveCivils.length <= 1) {
+  if (aliveDesenrolados.length === 0 && aliveCivils.length <= 1) {
     return finishMatch(match, 'aluado', 'civils_outnumbered');
   }
 
   if (
     aliveCivils.length === 0 &&
-    aliveGaiatos.length === 1 &&
+    aliveDesenrolados.length === 1 &&
     aliveAluados.length === 1
   ) {
     return {
@@ -308,7 +308,7 @@ function resolveAfterElimination(
       players: match.players,
       wordPairId: match.wordPairId,
       civilWord: match.civilWord,
-      gaiatoWord: match.gaiatoWord,
+      desenroladoWord: match.desenroladoWord,
       lastEliminatedPlayer: match.lastEliminatedPlayer,
       lastRoundWasTie: match.lastRoundWasTie,
       lastAluadoGuess: match.lastAluadoGuess,
@@ -326,7 +326,7 @@ function resolveAfterElimination(
     players: match.players,
     wordPairId: match.wordPairId,
     civilWord: match.civilWord,
-    gaiatoWord: match.gaiatoWord,
+    desenroladoWord: match.desenroladoWord,
     lastEliminatedPlayer: match.lastEliminatedPlayer,
     lastRoundWasTie: match.lastRoundWasTie,
     lastAluadoGuess: match.lastAluadoGuess,
@@ -366,7 +366,7 @@ export function eliminatePlayer(
       players: updatedMatch.players,
       wordPairId: updatedMatch.wordPairId,
       civilWord: updatedMatch.civilWord,
-      gaiatoWord: updatedMatch.gaiatoWord,
+      desenroladoWord: updatedMatch.desenroladoWord,
       lastEliminatedPlayer: updatedMatch.lastEliminatedPlayer,
       lastRoundWasTie: updatedMatch.lastRoundWasTie,
       lastAluadoGuess: updatedMatch.lastAluadoGuess,
@@ -435,7 +435,7 @@ export function submitAluadoGuess(
   }
 
   if (reason === 'final_duel') {
-    return finishMatch(updatedMatch, 'gaiato', 'final_duel_guess_wrong');
+    return finishMatch(updatedMatch, 'desenrolado', 'final_duel_guess_wrong');
   }
 
   return resolveAfterElimination(updatedMatch, random);

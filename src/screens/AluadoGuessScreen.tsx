@@ -58,7 +58,7 @@ export function AluadoGuessScreen({
           <Text style={styles.playerName}>{player.name}</Text>
           <Text style={styles.description}>
             {reason === 'final_duel'
-              ? 'Restaram apenas 1 Gaiato e 1 Aluado! Se você acertar a palavra dos Civis, os Aluados vencem. Se errar, os Gaiatos vencem.'
+              ? 'Restaram apenas 1 Desenrolado e 1 Aluado! Se você acertar a palavra dos Civis, os Aluados vencem. Se errar, os Desenrolados vencem.'
               : 'Você foi eliminado e era o Aluado! Tente adivinhar a palavra dos Civis para virar a partida agora.'}
           </Text>
 

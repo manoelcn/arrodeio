@@ -2,7 +2,7 @@ import { normalizePlayerKey } from './normalizeWord';
 import type { MatchScoreEntry, MatchState, ScoreboardEntry } from './types';
 
 export const CIVIL_WIN_POINTS = 2;
-export const GAIATO_WIN_POINTS = 10;
+export const DESENROLADO_WIN_POINTS = 10;
 export const ALUADO_WIN_POINTS = 6;
 
 function sortScoreboard(entries: readonly ScoreboardEntry[]): ScoreboardEntry[] {
@@ -24,8 +24,8 @@ export function calculateMatchPoints(match: MatchState): MatchScoreEntry[] {
 
     if (match.winner === 'civil' && player.role === 'civil') {
       pointsEarned = CIVIL_WIN_POINTS;
-    } else if (match.winner === 'gaiato' && player.role === 'gaiato') {
-      pointsEarned = GAIATO_WIN_POINTS;
+    } else if (match.winner === 'desenrolado' && player.role === 'desenrolado') {
+      pointsEarned = DESENROLADO_WIN_POINTS;
     } else if (match.winner === 'aluado') {
       if (match.winReason === 'aluado_guess_correct') {
         if (player.id === match.lastAluadoGuess?.playerId) {

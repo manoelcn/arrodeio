@@ -38,12 +38,12 @@ function startMatchInRound(
 
 describe('calculateMatchPoints', () => {
   it('awards +2 to all Civis (alive or eliminated) when Civis win', () => {
-    // 4 players: Ana(C), Beto(C), Caio(C), Duda(G)
+    // 4 players: Ana(C), Beto(C), Caio(C), Duda(D)
     const round1 = startMatchInRound(
       ['Ana', 'Beto', 'Caio', 'Duda'],
       [0.0, 0.0, 0.99, 0.99, 0.99],
     );
-    // Eliminate Ana (Civil) first, then Duda (Gaiato) -> Civis win
+    // Eliminate Ana (Civil) first, then Duda (Desenrolado) -> Civis win
     const round2 = eliminatePlayer(
       round1,
       'player-1',
@@ -66,14 +66,14 @@ describe('calculateMatchPoints', () => {
     ]);
   });
 
-  it('awards +10 to all Gaiatos (alive or eliminated) when Gaiatos win', () => {
-    // 7 players: P1..P4(C), P5..P6(G), P7(A) — use 2 Gaiatos, 0 Aluados for 6 players: P1..P4(C), P5..P6(G)
+  it('awards +10 to all Desenrolados (alive or eliminated) when Desenrolados win', () => {
+    // 6 players: P1..P4(C), P5..P6(D)
     const round1 = startMatchInRound(
       ['Ana', 'Beto', 'Caio', 'Duda', 'Eva', 'Fábio'],
       [0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99],
-      { gaiatos: 2, aluados: 0 },
+      { desenrolados: 2, aluados: 0 },
     );
-    // Eliminate Eva (Gaiato), then eliminate 3 Civis -> 1 Civil + 1 Gaiato -> Gaiatos win
+    // Eliminate Eva (Desenrolado), then eliminate 3 Civis -> 1 Civil + 1 Desenrolado -> Desenrolados win
     let match = eliminatePlayer(round1, 'player-5', createSequenceRandomSource([0.0]));
     match = eliminatePlayer(match, 'player-1', createSequenceRandomSource([0.0]));
     match = eliminatePlayer(match, 'player-2', createSequenceRandomSource([0.0]));
@@ -81,7 +81,7 @@ describe('calculateMatchPoints', () => {
 
     expect(match.phase).toBe('finished');
     if (match.phase !== 'finished') throw new Error('Expected finished phase');
-    expect(match.winner).toBe('gaiato');
+    expect(match.winner).toBe('desenrolado');
     expect(calculateMatchPoints(match)).toEqual([
       { playerId: 'player-1', playerName: 'Ana', pointsEarned: 0 },
       { playerId: 'player-2', playerName: 'Beto', pointsEarned: 0 },
@@ -97,7 +97,7 @@ describe('calculateMatchPoints', () => {
     const round1 = startMatchInRound(
       ['Ana', 'Beto', 'Caio', 'Duda', 'Eva', 'Fábio'],
       [0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99],
-      { gaiatos: 0, aluados: 2 },
+      { desenrolados: 0, aluados: 2 },
     );
     // Eliminate Eva (Aluado) and miss guess, then eliminate 3 Civis -> 1 Civil + 1 Aluado -> Aluados win by survival
     let match = eliminatePlayer(round1, 'player-5', createSequenceRandomSource([0.0]));
@@ -125,7 +125,7 @@ describe('calculateMatchPoints', () => {
     const round1 = startMatchInRound(
       ['Ana', 'Beto', 'Caio', 'Duda', 'Eva', 'Fábio'],
       [0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99],
-      { gaiatos: 0, aluados: 2 },
+      { desenrolados: 0, aluados: 2 },
     );
     // Eliminate Eva (Aluado) and she guesses 'Café' correctly
     const guessPhase = eliminatePlayer(
@@ -153,8 +153,8 @@ describe('calculateMatchPoints', () => {
     ]);
   });
 
-  it('awards +10 to Gaiatos when the Aluado misses in a final duel', () => {
-    // 5 players: Ana(C), Beto(C), Caio(C), Duda(G), Eva(A)
+  it('awards +10 to Desenrolados when the Aluado misses in a final duel', () => {
+    // 5 players: Ana(C), Beto(C), Caio(C), Duda(D), Eva(A)
     const round1 = startMatchInRound(
       ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'],
       [0.0, 0.0, 0.99, 0.99, 0.99, 0.99],
@@ -166,7 +166,7 @@ describe('calculateMatchPoints', () => {
 
     expect(finished.phase).toBe('finished');
     if (finished.phase !== 'finished') throw new Error('Expected finished phase');
-    expect(finished.winner).toBe('gaiato');
+    expect(finished.winner).toBe('desenrolado');
     expect(finished.winReason).toBe('final_duel_guess_wrong');
     expect(calculateMatchPoints(finished)).toEqual([
       { playerId: 'player-1', playerName: 'Ana', pointsEarned: 0 },
@@ -190,7 +190,7 @@ describe('calculateMatchPoints', () => {
 
 describe('applyMatchToScoreboard', () => {
   it('accumulates points across matches and sorts descending with alphabetical tie-breaker', () => {
-    // Match 1: Ana(C), Beto(C), Caio(G) -> Caio wins (+10)
+    // Match 1: Ana(C), Beto(C), Caio(D) -> Caio wins (+10)
     const match1Round1 = startMatchInRound(
       ['Ana', 'Beto', 'Caio'],
       [0.0, 0.0, 0.99, 0.99],
@@ -233,7 +233,7 @@ describe('applyMatchToScoreboard', () => {
     ];
 
     // Match 2: Beto removed, Ana kept (case-insensitively), Caio kept, Duda added
-    // Roles: ana(C), Caio(C), Duda(G) -> eliminate Duda -> Civis win (+2 ana, +2 Caio, +0 Duda)
+    // Roles: ana(C), Caio(C), Duda(D) -> eliminate Duda -> Civis win (+2 ana, +2 Caio, +0 Duda)
     const match2Round1 = startMatchInRound(
       ['ana', 'Caio', 'Duda'],
       [0.0, 0.0, 0.99, 0.99],

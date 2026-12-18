@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ALUADO_WIN_POINTS,
   CIVIL_WIN_POINTS,
-  GAIATO_WIN_POINTS,
+  DESENROLADO_WIN_POINTS,
 } from '../game/scoreboard';
 import { theme } from '../theme/theme';
 import { CompactButton } from './CompactButton';
@@ -57,7 +57,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
             </View>
 
             <View style={styles.roleBlock}>
-              <RoleBadge role="gaiato" size="sm" />
+              <RoleBadge role="desenrolado" size="sm" />
               <Text style={styles.bodyText}>
                 Recebe uma palavra parecida com a dos Civis, sem saber qual é o
                 seu papel. Forma uma facção independente e nunca vence junto com
@@ -69,7 +69,7 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
               <RoleBadge role="aluado" size="sm" />
               <Text style={styles.bodyText}>
                 Não recebe palavra e sabe que é o Aluado desde o início. Forma
-                uma facção independente e nunca vence junto com Gaiatos.
+                uma facção independente e nunca vence junto com Desenrolados.
               </Text>
             </View>
           </View>
@@ -122,23 +122,25 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
             <Text style={styles.sectionTitle}>Condições de vitória</Text>
             <Text style={styles.bodyText}>
               <Text style={styles.bold}>Civis vencem:</Text> quando todos os
-              Gaiatos e Aluados são eliminados (e o último Aluado, se sair por
-              último, erra seu palpite).
+              Desenrolados e Aluados são eliminados (e o último Aluado, se sair
+              por último, erra seu palpite).
             </Text>
             <Text style={styles.bodyText}>
-              <Text style={styles.bold}>Gaiatos vencem:</Text> quando não resta
-              nenhum Aluado vivo e resta no máximo 1 Civil vivo na roda.
+              <Text style={styles.bold}>Desenrolados vencem:</Text> quando não
+              resta nenhum Aluado vivo e resta no máximo 1 Civil vivo na roda.
             </Text>
             <Text style={styles.bodyText}>
               <Text style={styles.bold}>Aluados vencem:</Text> quando qualquer
               Aluado acerta o Palpite do Aluado, ou quando não resta nenhum
-              Gaiato vivo e resta no máximo 1 Civil vivo.
+              Desenrolado vivo e resta no máximo 1 Civil vivo.
             </Text>
             <Text style={styles.bodyText}>
-              <Text style={styles.bold}>Duelo final 1 Gaiato × 1 Aluado:</Text>{' '}
+              <Text style={styles.bold}>
+                Duelo final 1 Desenrolado × 1 Aluado:
+              </Text>{' '}
               sem nenhum Civil vivo, o Aluado recebe automaticamente um Palpite
               do Aluado final pela palavra dos Civis — se acertar, os Aluados
-              vencem; se errar, os Gaiatos vencem.
+              vencem; se errar, os Desenrolados vencem.
             </Text>
           </View>
 
@@ -161,12 +163,14 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
 
             <View style={styles.scoreRow}>
               <View style={styles.scoreInfo}>
-                <Text style={styles.scoreLabel}>Vitória dos Gaiatos</Text>
+                <Text style={styles.scoreLabel}>Vitória dos Desenrolados</Text>
                 <Text style={styles.scoreDetail}>
-                  Todos os Gaiatos da Partida (vivos ou eliminados)
+                  Todos os Desenrolados da Partida (vivos ou eliminados)
                 </Text>
               </View>
-              <Text style={styles.scoreValue}>+{GAIATO_WIN_POINTS} pts</Text>
+              <Text style={styles.scoreValue}>
+                +{DESENROLADO_WIN_POINTS} pts
+              </Text>
             </View>
 
             <View style={styles.scoreRow}>
