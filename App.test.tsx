@@ -52,7 +52,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     const names = ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'];
     addPlayers(names);
 
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     completeWordReveal(names.length);
   }
 
@@ -88,7 +88,14 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Open Nova Sessão and return to Home via ← Início
     fireEvent.press(screen.getByText('Nova Sessão'));
-    expect(screen.getByText('Começar Partida →')).toBeTruthy();
+    expect(screen.getByText('NOVA SESSÃO')).toBeTruthy();
+    expect(screen.getByText('0/16')).toBeTruthy();
+    expect(screen.getByText('JOGADORES NA RODA')).toBeTruthy();
+    expect(screen.getByText('DISTRIBUIÇÃO')).toBeTruthy();
+    expect(screen.getByText('BARALHO DE PALAVRAS')).toBeTruthy();
+    expect(screen.getByText('Todos (1)')).toBeTruthy();
+    expect(screen.getByText('Só Meus Pares (0)')).toBeTruthy();
+    expect(screen.getByText('Começar Partida!')).toBeTruthy();
     fireEvent.press(screen.getByText('← Início'));
     expect(screen.getByText('Nova Sessão')).toBeTruthy();
   });
@@ -96,9 +103,9 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
   it('blocks starting with too few players and blocks empty or duplicate names', () => {
     renderInSetup();
 
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     expect(
-      screen.getByText('Adicione pelo menos 3 jogadores para começar.'),
+      screen.getByText('Cadastre pelo menos 3 jogadores para começar a partida.'),
     ).toBeTruthy();
 
     // Empty name on add
@@ -122,7 +129,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     renderInSetup({ random });
     addPlayers(['Ana', 'Beto', 'Caio', 'Duda']);
 
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
 
     // Secret reveal for all 4 players
     const expectedOrder = [
@@ -187,7 +194,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     renderInSetup({ random });
     addPlayers(['Ana', 'Beto', 'Caio']);
 
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     completeWordReveal(3);
 
     // Eliminate Ana (Civil) -> 1 Civil + 1 Desenrolado remain -> Desenrolados win!
@@ -220,7 +227,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(
       screen.getByText('Escolha pelo menos 1 Desenrolado ou 1 Aluado para a partida.'),
     ).toBeTruthy();
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     expect(screen.queryByText('PASSE O CELULAR PARA')).toBeNull();
 
     // Increase Aluados from 0 to 1 -> 2 Civis, 0 Desenrolados, 1 Aluado -> valid!
@@ -229,7 +236,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       screen.queryByText('Escolha pelo menos 1 Desenrolado ou 1 Aluado para a partida.'),
     ).toBeNull();
 
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
 
     // Ana (Civil) and Beto (Civil) see 'Café', Caio (Aluado) sees explicit Aluado notice
     fireEvent.press(screen.getByText('Revelar minha carta'));
@@ -346,7 +353,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     renderInSetup({ random });
 
     addPlayers(['Ana', 'Beto', 'Caio']);
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     completeWordReveal(3);
 
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
@@ -356,7 +363,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Start Match 2
     fireEvent.press(screen.getByText('Nova Partida →'));
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();
 
     // Trigger abandon modal, cancel first -> stays in match
@@ -384,7 +391,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     renderInSetup({ random });
 
     addPlayers(['Ana', 'Beto', 'Caio']);
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     completeWordReveal(3);
 
     fireEvent.press(screen.getByLabelText('Eliminar Caio'));
@@ -398,7 +405,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('Nova Partida →'));
     addPlayers(['Duda']);
     fireEvent.press(screen.getByLabelText('Remover Beto'));
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     completeWordReveal(3);
 
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
@@ -427,7 +434,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     const firstMount = renderInSetup({ random, store });
 
     addPlayers(['Ana', 'Beto', 'Caio', 'Duda']);
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     completeWordReveal(4);
 
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
@@ -454,10 +461,10 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
   it('creates, validates, edits, deletes, and persists Meus Pares separately from read-only Pares Padrão', async () => {
     const store = createMemoryKeyValueStore();
-    const firstMount = renderInSetup({ store });
+    const firstMount = render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
 
-    // Open word management screen
-    fireEvent.press(screen.getByText('Gerenciar palavras'));
+    // Open word management screen from Home
+    fireEvent.press(screen.getByText('📚 Palavras'));
 
     expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
     expect(screen.getByText('Padrão (1)')).toBeTruthy();
@@ -521,10 +528,12 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     firstMount.unmount();
     renderInSetup({ store });
     await waitFor(() => {
+      expect(screen.getByText('Todos (2)')).toBeTruthy();
       expect(screen.getByText('Só Meus Pares (1)')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText('Gerenciar palavras'));
+    fireEvent.press(screen.getByText('← Início'));
+    fireEvent.press(screen.getByText('📚 Palavras'));
     expect(screen.getByText('Cuscuz × Pamonha')).toBeTruthy();
 
     // Delete the custom pair
@@ -549,11 +558,14 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       ),
     ).toBeTruthy();
 
-    // Enter player names BEFORE navigating to Gerenciar palavras
+    // Enter player names BEFORE navigating back to Home and Palavras
     addPlayers(['Ana', 'Beto', 'Caio']);
+    expect(screen.getByText('3/16')).toBeTruthy();
+    expect(screen.getByText('CIVIS: 2')).toBeTruthy();
 
-    // Add a custom pair and return to setup
-    fireEvent.press(screen.getByText('Gerenciar palavras'));
+    // Add a custom pair via Home -> Palavras and return to setup
+    fireEvent.press(screen.getByText('← Início'));
+    fireEvent.press(screen.getByText('📚 Palavras'));
     fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
     fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Tapioca');
     fireEvent.press(screen.getByText('+ Adicionar Par'));
@@ -561,8 +573,9 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       expect(screen.getByText('Cuscuz × Tapioca')).toBeTruthy();
     });
     fireEvent.press(screen.getByText('← Voltar'));
+    openNewSession();
 
-    // Entered names must be preserved after returning from Gerenciar palavras
+    // Entered names must be preserved after returning from Palavras
     expect(screen.getByText('Ana')).toBeTruthy();
     expect(screen.getByText('Beto')).toBeTruthy();
     expect(screen.getByText('Caio')).toBeTruthy();
@@ -574,7 +587,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(enabledCustomRadio.props.accessibilityState.disabled).toBe(false);
     fireEvent.press(enabledCustomRadio);
 
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
 
     // First player must receive word from Meus Pares ('Cuscuz'), not 'Café'
     fireEvent.press(screen.getByText('Revelar minha carta'));
@@ -600,7 +613,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Match 1 draws pair-1 ('Café')
     addPlayers(['Ana', 'Beto', 'Caio']);
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     fireEvent.press(screen.getByText('Revelar minha carta'));
     expect(screen.getByText('Café')).toBeTruthy();
 
@@ -615,21 +628,22 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     });
 
     // Match 2 draws pair-2 ('Praia') without repeating pair-1
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     fireEvent.press(screen.getByText('Revelar minha carta'));
     expect(screen.getByText('Praia')).toBeTruthy();
 
     // Abandon and start Match 3 -> both pairs used -> auto-resets and draws pair-1 ('Café') again
     fireEvent.press(screen.getByText('Sair'));
     fireEvent.press(screen.getByText('Abandonar'));
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
     fireEvent.press(screen.getByText('Revelar minha carta'));
     expect(screen.getByText('Café')).toBeTruthy();
 
-    // Abandon, open word management screen, and manually reset history
+    // Abandon, open word management screen via Home, and manually reset history
     fireEvent.press(screen.getByText('Sair'));
     fireEvent.press(screen.getByText('Abandonar'));
-    fireEvent.press(screen.getByText('Gerenciar palavras'));
+    fireEvent.press(screen.getByText('← Início'));
+    fireEvent.press(screen.getByText('📚 Palavras'));
 
     expect(screen.getByText('Usados no histórico: 1/2')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Reiniciar histórico'));
@@ -641,12 +655,12 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     secondMount.unmount();
   });
 
-  it('opens and closes Como jogar from the setup screen with all rules while preserving draft names', () => {
+  it('opens and closes Como jogar from Home with all rules while preserving setup draft names', () => {
     renderInSetup();
 
     addPlayers(['Ana']);
-
-    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+    fireEvent.press(screen.getByText('← Início'));
+    fireEvent.press(screen.getByText('❓ Como jogar'));
 
     // Roles
     expect(screen.getByText(/Civil \(\+2 pts\)/)).toBeTruthy();
@@ -671,6 +685,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
 
     expect(screen.queryByText(/nunca começa a 1ª Rodada/i)).toBeNull();
+    openNewSession();
     expect(screen.getByText('Ana')).toBeTruthy();
   });
 
@@ -685,7 +700,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     const names = ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'];
     addPlayers(names);
 
-    fireEvent.press(screen.getByText('Começar Partida →'));
+    fireEvent.press(screen.getByText('Começar Partida!'));
 
     // 1. During word reveal (before Ana reveals her word)
     expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();

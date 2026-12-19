@@ -38,12 +38,10 @@ interface SessionSetupScreenProps {
   readonly defaultPairsCount: number;
   readonly customPairsCount: number;
   readonly onChangeDeckFilter: (filter: WordPairDeckFilter) => void;
-  readonly onOpenWordPairs: (
+  readonly onBackToHome?: (
     draftNames: string[],
     draftRoleCounts: RoleCounts,
   ) => void;
-  readonly onOpenHowToPlay: () => void;
-  readonly onBackToHome?: () => void;
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
 }
 
@@ -55,8 +53,6 @@ export function SessionSetupScreen({
   defaultPairsCount,
   customPairsCount,
   onChangeDeckFilter,
-  onOpenWordPairs,
-  onOpenHowToPlay,
   onBackToHome,
   onStartMatch,
 }: SessionSetupScreenProps) {
@@ -184,9 +180,12 @@ export function SessionSetupScreen({
       <View style={styles.topBar}>
         {onBackToHome ? (
           <Pressable
-            onPress={onBackToHome}
+            onPress={() => onBackToHome(names, roleCounts)}
             accessibilityRole="button"
-            style={styles.backHit}
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && styles.backButtonPressed,
+            ]}
           >
             <Text style={styles.backText}>← Início</Text>
           </Pressable>
@@ -196,17 +195,12 @@ export function SessionSetupScreen({
 
         <Text style={styles.topBarTitle}>NOVA SESSÃO</Text>
 
-        <Pressable
-          onPress={onOpenHowToPlay}
-          accessibilityRole="button"
-          accessibilityLabel="Como jogar"
-          style={({ pressed }) => [
-            styles.helpButton,
-            pressed && styles.helpButtonPressed,
-          ]}
+        <Text
+          style={styles.playerCounter}
+          accessibilityLabel={`${names.length} de ${MAX_PLAYERS} jogadores`}
         >
-          <Text style={styles.helpButtonText}>?</Text>
-        </Pressable>
+          {names.length}/{MAX_PLAYERS}
+        </Text>
       </View>
 
       <ScrollView
@@ -215,14 +209,9 @@ export function SessionSetupScreen({
       >
         <ScoreboardCard scoreboard={scoreboard} />
 
-        {/* Jogadores */}
-        <View style={styles.card}>
-          <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>
-              Jogadores ({names.length}/{MAX_PLAYERS})
-            </Text>
-            <Text style={styles.minHint}>Mín. {MIN_PLAYERS}</Text>
-          </View>
+        {/* Jogadores na roda */}
+        <View style={styles.playersSection}>
+          <Text style={styles.sectionLabel}>JOGADORES NA RODA</Text>
 
           <View style={styles.addRow}>
             <TextInput
@@ -233,7 +222,7 @@ export function SessionSetupScreen({
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder="Nome do jogador..."
-              placeholderTextColor={theme.colors.textSecondary}
+              placeholderTextColor="rgba(31, 22, 41, 0.45)"
               accessibilityLabel="Nome do jogador"
               autoCapitalize="words"
               returnKeyType="done"
@@ -243,7 +232,9 @@ export function SessionSetupScreen({
               style={({ pressed }) => [
                 styles.addButton,
                 names.length >= MAX_PLAYERS && styles.buttonDisabled,
-                pressed && styles.addButtonPressed,
+                pressed &&
+                  names.length < MAX_PLAYERS &&
+                  styles.addButtonPressed,
               ]}
               onPress={handleAddPlayer}
               disabled={names.length >= MAX_PLAYERS}
@@ -258,11 +249,7 @@ export function SessionSetupScreen({
             <Text style={styles.errorText}>{errorMessage}</Text>
           ) : null}
 
-          {names.length === 0 ? (
-            <Text style={styles.emptyPlayersHint}>
-              Adicione pelo menos {MIN_PLAYERS} jogadores para começar.
-            </Text>
-          ) : (
+          {names.length > 0 ? (
             <View style={styles.chipsWrap}>
               {names.map((name, index) => (
                 <View key={`${name}-${index}`} style={styles.playerChip}>
@@ -278,7 +265,7 @@ export function SessionSetupScreen({
                 </View>
               ))}
             </View>
-          )}
+          ) : null}
         </View>
 
         <RoleDistributionCard
@@ -294,13 +281,12 @@ export function SessionSetupScreen({
           defaultPairsCount={defaultPairsCount}
           customPairsCount={customPairsCount}
           onChangeDeckFilter={onChangeDeckFilter}
-          onOpenWordPairs={() => onOpenWordPairs(names, roleCounts)}
         />
       </ScrollView>
 
       <View style={styles.footer}>
         <PrimaryButton
-          label="Começar Partida →"
+          label="Começar Partida!"
           onPress={handleStart}
           disabled={names.length >= MIN_PLAYERS && !roleValidation.valid}
         />
@@ -318,109 +304,96 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    backgroundColor: theme.colors.surface,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: theme.colors.background,
     borderBottomWidth: 2,
-    borderBottomColor: theme.colors.ink,
+    borderBottomColor: 'rgba(31, 22, 41, 0.15)',
   },
-  backHit: {
-    paddingVertical: 4,
-    paddingRight: 8,
+  backButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+  },
+  backButtonPressed: {
+    backgroundColor: theme.colors.surfaceMuted,
   },
   backText: {
-    fontFamily: theme.fonts.sansExtraBold,
-    fontSize: 13,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 12,
     color: theme.colors.ink,
   },
   topBarSpacer: {
-    width: 48,
+    width: 68,
   },
   topBarTitle: {
-    fontFamily: theme.fonts.pixelBold,
+    fontFamily: theme.fonts.pixel,
     fontSize: 13,
     color: theme.colors.ink,
     letterSpacing: 0.4,
   },
-  helpButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    backgroundColor: theme.colors.sol,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  helpButtonPressed: {
-    backgroundColor: theme.colors.solPressed,
-  },
-  helpButtonText: {
-    fontFamily: theme.fonts.sansExtraBold,
-    fontSize: 13,
-    color: theme.colors.ink,
+  playerCounter: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 12,
+    color: theme.colors.primary,
+    minWidth: 36,
+    textAlign: 'right',
   },
   container: {
     flexGrow: 1,
-    padding: theme.spacing.md,
-    gap: theme.spacing.md,
+    padding: 16,
+    gap: 18,
   },
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
-    padding: 14,
-    gap: 10,
+  playersSection: {
+    gap: 8,
   },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  cardTitle: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 16,
-    color: theme.colors.ink,
-  },
-  minHint: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
-    color: 'rgba(31, 22, 41, 0.5)',
+  sectionLabel: {
+    fontFamily: theme.fonts.pixel,
+    fontSize: 10.5,
+    color: 'rgba(31, 22, 41, 0.7)',
+    letterSpacing: 0.3,
   },
   addRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   input: {
     flex: 1,
-    minHeight: 42,
-    backgroundColor: theme.colors.background,
-    borderColor: 'rgba(31, 22, 41, 0.35)',
+    minHeight: 44,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.ink,
     borderWidth: 2,
-    borderRadius: theme.radius.sm,
+    borderRadius: 12,
     paddingHorizontal: 12,
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 14,
+    fontFamily: theme.fonts.sansSemiBold,
+    fontSize: 13,
     color: theme.colors.ink,
   },
   addButton: {
-    minWidth: 44,
-    minHeight: 42,
+    minWidth: 46,
+    minHeight: 44,
     paddingHorizontal: 14,
-    borderRadius: theme.radius.sm,
+    borderRadius: 12,
     backgroundColor: theme.colors.sol,
-    borderWidth: 2,
+    borderWidth: 2.5,
+    borderBottomWidth: 5,
     borderColor: theme.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
   },
   addButtonPressed: {
     backgroundColor: theme.colors.solPressed,
+    borderBottomWidth: 2.5,
+    transform: [{ translateY: 2.5 }],
   },
   addButtonText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 15,
+    fontFamily: theme.fonts.displayBold,
+    fontSize: 18,
+    lineHeight: 20,
     color: theme.colors.ink,
   },
   buttonDisabled: {
@@ -430,12 +403,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.sansBold,
     fontSize: 12,
     color: theme.colors.danger,
-  },
-  emptyPlayersHint: {
-    fontFamily: theme.fonts.sansMedium,
-    fontSize: 12,
-    color: theme.colors.textSecondary,
-    paddingTop: 2,
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -447,12 +414,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     paddingVertical: 6,
-    borderRadius: 10,
-    backgroundColor: theme.colors.background,
-    borderWidth: 1.5,
-    borderColor: 'rgba(31, 22, 41, 0.4)',
+    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
   },
   playerChipName: {
     fontFamily: theme.fonts.sansBold,
@@ -461,16 +428,16 @@ const styles = StyleSheet.create({
   },
   playerChipRemove: {
     fontFamily: theme.fonts.sansExtraBold,
-    fontSize: 16,
-    lineHeight: 18,
+    fontSize: 15,
+    lineHeight: 17,
     color: theme.colors.danger,
   },
   footer: {
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: 8,
-    paddingBottom: theme.spacing.md,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 16,
     backgroundColor: theme.colors.background,
     borderTopWidth: 2,
-    borderTopColor: 'rgba(31, 22, 41, 0.1)',
+    borderTopColor: 'rgba(31, 22, 41, 0.15)',
   },
 });

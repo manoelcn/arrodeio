@@ -47,7 +47,6 @@ export function ArrodeioApp({
   const activeStore = store ?? fallbackStore;
 
   const [preMatchScreen, setPreMatchScreen] = useState<PreMatchScreen>('home');
-  const [wordPairsOrigin, setWordPairsOrigin] = useState<'home' | 'setup'>('home');
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
@@ -64,18 +63,12 @@ export function ArrodeioApp({
     deck.commitDrawnPair(prepared.baseUsedPairIds, nextMatch.wordPairId);
   };
 
-  const handleOpenWordPairsFromHome = () => {
-    setWordPairsOrigin('home');
-    setPreMatchScreen('words');
-  };
-
-  const handleOpenWordPairsFromSetup = (
+  const handleBackToHomeFromSetup = (
     draftNames: string[],
     currentRoleCounts: RoleCounts,
   ) => {
     session.saveDraft(draftNames, currentRoleCounts);
-    setWordPairsOrigin('setup');
-    setPreMatchScreen('words');
+    setPreMatchScreen('home');
   };
 
   const handleConfirmAbandonMatch = () => {
@@ -101,7 +94,7 @@ export function ArrodeioApp({
       return (
         <HomeScreen
           onStartSession={() => setPreMatchScreen('setup')}
-          onOpenWordPairs={handleOpenWordPairsFromHome}
+          onOpenWordPairs={() => setPreMatchScreen('words')}
           onOpenHowToPlay={() => setShowHowToPlay(true)}
         />
       );
@@ -118,7 +111,7 @@ export function ArrodeioApp({
           onUpdatePair={deck.updatePair}
           onDeletePair={deck.deletePair}
           onResetHistory={deck.resetHistory}
-          onBack={() => setPreMatchScreen(wordPairsOrigin)}
+          onBack={() => setPreMatchScreen('home')}
         />
       );
     }
@@ -133,9 +126,7 @@ export function ArrodeioApp({
           defaultPairsCount={wordPairs.length}
           customPairsCount={deck.customPairs.length}
           onChangeDeckFilter={deck.setDeckFilter}
-          onOpenWordPairs={handleOpenWordPairsFromSetup}
-          onOpenHowToPlay={() => setShowHowToPlay(true)}
-          onBackToHome={() => setPreMatchScreen('home')}
+          onBackToHome={handleBackToHomeFromSetup}
           onStartMatch={handleStartMatch}
         />
       );

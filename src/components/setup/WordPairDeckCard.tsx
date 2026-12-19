@@ -8,75 +8,76 @@ interface WordPairDeckCardProps {
   readonly defaultPairsCount: number;
   readonly customPairsCount: number;
   readonly onChangeDeckFilter: (filter: WordPairDeckFilter) => void;
-  readonly onOpenWordPairs: () => void;
 }
 
 export function WordPairDeckCard({
   deckFilter,
+  defaultPairsCount,
   customPairsCount,
   onChangeDeckFilter,
-  onOpenWordPairs,
 }: WordPairDeckCardProps) {
   const noCustom = customPairsCount === 0;
+  const totalPairsCount = defaultPairsCount + customPairsCount;
+  const isAllSelected = deckFilter === 'all';
+  const isCustomSelected = deckFilter === 'custom';
 
   return (
-    <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <Text style={styles.title}>Baralho de Palavras</Text>
-        <Pressable
-          onPress={onOpenWordPairs}
-          accessibilityRole="button"
-          style={styles.manageHit}
-        >
-          <Text style={styles.manageLink}>Gerenciar palavras</Text>
-        </Pressable>
-      </View>
+    <View style={styles.section}>
+      <Text style={styles.sectionLabel}>BARALHO DE PALAVRAS</Text>
 
       <View style={styles.optionsRow}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.option,
-            deckFilter === 'all' && styles.optionSelected,
-            pressed && styles.buttonPressed,
-          ]}
-          onPress={() => onChangeDeckFilter('all')}
-          accessibilityRole="radio"
-          accessibilityState={{ selected: deckFilter === 'all' }}
-        >
-          <Text
-            style={[
-              styles.optionTitle,
-              deckFilter === 'all' && styles.optionTitleSelected,
+        <View style={styles.optionShadowWrapper}>
+          {isAllSelected ? <View style={styles.optionShadow} /> : null}
+          <Pressable
+            style={({ pressed }) => [
+              styles.option,
+              isAllSelected && styles.optionSelected,
+              pressed && styles.buttonPressed,
             ]}
+            onPress={() => onChangeDeckFilter('all')}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: isAllSelected }}
           >
-            Todos os Pares
-          </Text>
-        </Pressable>
+            <Text
+              style={[
+                styles.optionTitle,
+                isAllSelected && styles.optionTitleSelected,
+              ]}
+            >
+              Todos ({totalPairsCount})
+            </Text>
+          </Pressable>
+        </View>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.option,
-            deckFilter === 'custom' && styles.optionSelected,
-            noCustom && styles.buttonDisabled,
-            pressed && !noCustom && styles.buttonPressed,
-          ]}
-          onPress={() => onChangeDeckFilter('custom')}
-          disabled={noCustom}
-          accessibilityRole="radio"
-          accessibilityState={{
-            selected: deckFilter === 'custom',
-            disabled: noCustom,
-          }}
-        >
-          <Text
-            style={[
-              styles.optionTitle,
-              deckFilter === 'custom' && styles.optionTitleSelected,
+        <View style={styles.optionShadowWrapper}>
+          {isCustomSelected && !noCustom ? (
+            <View style={styles.optionShadow} />
+          ) : null}
+          <Pressable
+            style={({ pressed }) => [
+              styles.option,
+              isCustomSelected && !noCustom && styles.optionSelected,
+              noCustom && styles.buttonDisabled,
+              pressed && !noCustom && styles.buttonPressed,
             ]}
+            onPress={() => onChangeDeckFilter('custom')}
+            disabled={noCustom}
+            accessibilityRole="radio"
+            accessibilityState={{
+              selected: isCustomSelected,
+              disabled: noCustom,
+            }}
           >
-            Só Meus Pares ({customPairsCount})
-          </Text>
-        </Pressable>
+            <Text
+              style={[
+                styles.optionTitle,
+                isCustomSelected && !noCustom && styles.optionTitleSelected,
+              ]}
+            >
+              Só Meus Pares ({customPairsCount})
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {noCustom ? (
@@ -89,57 +90,51 @@ export function WordPairDeckCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
-    padding: 14,
-    gap: 10,
+  section: {
+    gap: 8,
   },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  title: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 16,
-    color: theme.colors.ink,
-  },
-  manageHit: {
-    paddingVertical: 2,
-  },
-  manageLink: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 12,
-    color: theme.colors.primary,
-    textDecorationLine: 'underline',
+  sectionLabel: {
+    fontFamily: theme.fonts.pixel,
+    fontSize: 10.5,
+    color: 'rgba(31, 22, 41, 0.7)',
+    letterSpacing: 0.3,
   },
   optionsRow: {
     flexDirection: 'row',
     gap: 8,
   },
-  option: {
+  optionShadowWrapper: {
     flex: 1,
+    position: 'relative',
+    paddingRight: 2,
+    paddingBottom: 2,
+  },
+  optionShadow: {
+    position: 'absolute',
+    top: 2,
+    left: 2,
+    right: 0,
+    bottom: 0,
+    borderRadius: 12,
+    backgroundColor: theme.colors.ink,
+  },
+  option: {
     paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderRadius: theme.radius.sm,
+    paddingHorizontal: 10,
+    borderRadius: 12,
     borderWidth: 2,
-    borderColor: 'rgba(31, 22, 41, 0.2)',
-    backgroundColor: 'rgba(250, 243, 227, 0.5)',
+    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   optionSelected: {
-    borderColor: theme.colors.ink,
     backgroundColor: theme.colors.sol,
   },
   optionTitle: {
     fontFamily: theme.fonts.sansBold,
-    fontSize: 13,
-    color: theme.colors.textSecondary,
+    fontSize: 12,
+    color: 'rgba(31, 22, 41, 0.7)',
     textAlign: 'center',
   },
   optionTitleSelected: {
@@ -155,6 +150,6 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.45,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surfaceMuted,
   },
 });
