@@ -44,21 +44,23 @@ export function WordRevealScreen({
             onPress={onOpenHowToPlay}
             accessibilityRole="button"
             style={({ pressed }) => [
+              styles.topActionButton,
               styles.helpButton,
               pressed && styles.buttonPressed,
             ]}
           >
-            <Text style={styles.helpText}>❓ Ajuda</Text>
+            <Text style={[styles.topActionText, styles.helpText]}>❓ Ajuda</Text>
           </Pressable>
           <Pressable
             onPress={onAbandonMatch}
             accessibilityRole="button"
             style={({ pressed }) => [
+              styles.topActionButton,
               styles.exitButton,
               pressed && styles.buttonPressed,
             ]}
           >
-            <Text style={styles.exitText}>Sair</Text>
+            <Text style={[styles.topActionText, styles.exitText]}>Sair</Text>
           </Pressable>
         </View>
       </View>
@@ -93,7 +95,7 @@ export function WordRevealScreen({
                 <View style={styles.aluadoBadge}>
                   <Text style={styles.aluadoBadgeText}>VOCÊ É O ALUADO!</Text>
                 </View>
-                <View style={styles.aluadoSpriteWrap}>
+                <View style={[styles.spriteWrap, styles.aluadoSpriteWrap]}>
                   <PixelSprite name="aluado" size={96} animate="bob" />
                 </View>
                 <View style={styles.aluadoInfoBox}>
@@ -172,30 +174,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  helpButton: {
-    backgroundColor: theme.colors.sol,
+  topActionButton: {
     borderWidth: 2,
     borderColor: theme.colors.ink,
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  helpText: {
+  topActionText: {
     fontFamily: theme.fonts.sansBold,
     fontSize: 11,
+  },
+  helpButton: {
+    backgroundColor: theme.colors.sol,
+  },
+  helpText: {
     color: theme.colors.ink,
   },
   exitButton: {
     backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
   },
   exitText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
     color: theme.colors.danger,
   },
   buttonPressed: {
@@ -262,8 +261,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   aluadoSpriteWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
     paddingTop: 8,
     paddingBottom: 2,
   },
