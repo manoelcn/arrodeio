@@ -23,6 +23,7 @@ import type { RoleCounts, WordPair } from './game/types';
 import { useSessionMatch } from './hooks/useSessionMatch';
 import { useWordPairs } from './hooks/useWordPairs';
 import { AluadoGuessScreen } from './screens/AluadoGuessScreen';
+import { EliminatedRevealScreen } from './screens/EliminatedRevealScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MatchSummaryScreen } from './screens/MatchSummaryScreen';
 import { RoundScreen } from './screens/RoundScreen';
@@ -48,6 +49,7 @@ export function ArrodeioApp({
   const activeStore = store ?? fallbackStore;
 
   const [preMatchScreen, setPreMatchScreen] = useState<PreMatchScreen>('home');
+  const [showEliminatedReveal, setShowEliminatedReveal] = useState(false);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
@@ -55,6 +57,7 @@ export function ArrodeioApp({
   const session = useSessionMatch(activeStore, random);
 
   const handleStartMatch = (playerNames: string[], roleCounts: RoleCounts) => {
+    setShowEliminatedReveal(false);
     const prepared = deck.prepareDraw();
     const nextMatch = session.beginMatch(
       playerNames,
@@ -62,6 +65,11 @@ export function ArrodeioApp({
       prepared.availablePairs,
     );
     deck.commitDrawnPair(prepared.baseUsedPairIds, nextMatch.wordPairId);
+  };
+
+  const handleEliminatePlayer = (playerId: string) => {
+    session.eliminate(playerId);
+    setShowEliminatedReveal(true);
   };
 
   const handleBackToHomeFromSetup = (
@@ -74,16 +82,19 @@ export function ArrodeioApp({
 
   const handleConfirmAbandonMatch = () => {
     setShowAbandonModal(false);
+    setShowEliminatedReveal(false);
     session.clearMatch();
     setPreMatchScreen('setup');
   };
 
   const handleNewMatch = () => {
+    setShowEliminatedReveal(false);
     session.clearMatch();
     setPreMatchScreen('setup');
   };
 
   const handleEndSession = () => {
+    setShowEliminatedReveal(false);
     session.endSession();
     setPreMatchScreen('home');
   };
@@ -129,6 +140,16 @@ export function ArrodeioApp({
           onChangeDeckFilter={deck.setDeckFilter}
           onBackToHome={handleBackToHomeFromSetup}
           onStartMatch={handleStartMatch}
+        />
+      );
+    }
+
+    if (showEliminatedReveal && match.lastEliminatedPlayer) {
+      return (
+        <EliminatedRevealScreen
+          player={match.lastEliminatedPlayer}
+          nextMatch={match}
+          onContinue={() => setShowEliminatedReveal(false)}
         />
       );
     }
@@ -179,10 +200,8 @@ export function ArrodeioApp({
           roundNumber={match.roundNumber}
           startingPlayer={startingPlayer}
           alivePlayers={alivePlayers}
-          lastEliminatedPlayer={match.lastEliminatedPlayer}
           lastRoundWasTie={match.lastRoundWasTie}
-          lastAluadoGuess={match.lastAluadoGuess}
-          onEliminatePlayer={session.eliminate}
+          onEliminatePlayer={handleEliminatePlayer}
           onRecordTie={session.recordTie}
           onOpenHowToPlay={() => setShowHowToPlay(true)}
           onAbandonMatch={() => setShowAbandonModal(true)}

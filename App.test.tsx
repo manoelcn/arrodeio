@@ -155,8 +155,10 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     }
 
     // Round 1
-    expect(screen.getByText('RODADA 1')).toBeTruthy();
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
     expect(screen.getByText('COMEÇA A DICA (SENTIDO HORÁRIO)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '❓ Ajuda' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
 
     // Tapping a player requires confirmation; canceling does not eliminate
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
@@ -168,17 +170,32 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('Cancelar'));
     expect(screen.getByLabelText('Eliminar Ana')).toBeTruthy();
 
-    // Confirm eliminating Ana (Civil) -> reveals role and advances to Round 2
+    // Confirm eliminating Ana (Civil) -> opens EliminatedRevealScreen and advances to Round 2
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
 
-    expect(screen.getByText('RODADA 2')).toBeTruthy();
-    expect(screen.getByText('Ana saiu da partida — Papel: Civil')).toBeTruthy();
+    expect(screen.getByText('ELIMINADO DA RODADA')).toBeTruthy();
+    expect(screen.getByText('Ana')).toBeTruthy();
+    expect(screen.getByText('ERA CIVIL')).toBeTruthy();
+    expect(screen.getByText('Vixe! A roda eliminou um Civil...')).toBeTruthy();
+    fireEvent.press(screen.getByText('Continuar'));
+
+    expect(screen.getByText('RODADA 02')).toBeTruthy();
+    expect(screen.queryByText('ÚLTIMA ELIMINAÇÃO')).toBeNull();
+    expect(screen.queryByText(/Ana saiu da partida/)).toBeNull();
     expect(screen.queryByLabelText('Eliminar Ana')).toBeNull();
 
-    // Confirm eliminating Duda (Desenrolado) -> Civis win!
+    // Confirm eliminating Duda (Desenrolado) -> EliminatedRevealScreen -> Civis win!
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+
+    expect(screen.getByText('ELIMINADO DA RODADA')).toBeTruthy();
+    expect(screen.getByText('Duda')).toBeTruthy();
+    expect(screen.getByText('ERA DESENROLADO')).toBeTruthy();
+    expect(
+      screen.getByText('A casa caiu! Vocês pegaram um Desenrolado!'),
+    ).toBeTruthy();
+    fireEvent.press(screen.getByText('Ver Resultado Final →'));
 
     expect(screen.getByText('VITÓRIA DOS CIVIS!')).toBeTruthy();
     expect(screen.getByText('Todos os Desenrolados foram eliminados.')).toBeTruthy();
@@ -201,6 +218,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // Eliminate Ana (Civil) -> 1 Civil + 1 Desenrolado remain -> Desenrolados win!
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(screen.getByText('ERA CIVIL')).toBeTruthy();
+    fireEvent.press(screen.getByText('Ver Resultado Final →'));
 
     expect(screen.getByText('VITÓRIA DOS DESENROLADOS!')).toBeTruthy();
     expect(
@@ -254,9 +273,11 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.queryByText('Café')).toBeNull();
     fireEvent.press(screen.getByText('Esconder e começar Rodada 1 →'));
 
-    // Eliminate Caio (Aluado) -> opens Palpite do Aluado
+    // Eliminate Caio (Aluado) -> opens EliminatedRevealScreen -> Palpite do Aluado
     fireEvent.press(screen.getByLabelText('Eliminar Caio'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(screen.getByText('ERA ALUADO')).toBeTruthy();
+    fireEvent.press(screen.getByText('Ir para o Palpite do Aluado →'));
 
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Suco');
@@ -273,9 +294,16 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // 5 players: suggested 3 Civis (Ana, Beto, Caio), 1 Desenrolado (Duda), 1 Aluado (Eva)
     startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0]);
 
-    // Eliminate Eva (Aluado) -> Palpite do Aluado
+    // Eliminate Eva (Aluado) -> EliminatedRevealScreen -> Palpite do Aluado
     fireEvent.press(screen.getByLabelText('Eliminar Eva'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(screen.getByText('ERA ALUADO')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Pegaram o Aluado! Mas ele ainda tem direito a um palpite!',
+      ),
+    ).toBeTruthy();
+    fireEvent.press(screen.getByText('Ir para o Palpite do Aluado →'));
 
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
 
@@ -296,21 +324,25 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Chá');
     fireEvent.press(screen.getByText('Confirmar Palpite'));
 
-    expect(screen.getByText('RODADA 2')).toBeTruthy();
+    expect(screen.getByText('RODADA 02')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
-    expect(
-      screen.getByText(/Palpite de Eva .* incorreto — a partida continua!/),
-    ).toBeTruthy();
+    expect(screen.queryByText('ÚLTIMA ELIMINAÇÃO')).toBeNull();
   });
 
   it('triggers final duel Palpite do Aluado when 1 Desenrolado and 1 Aluado remain with 0 Civis', () => {
     startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0, 0.0]);
 
-    // Eliminate Ana (Civil), Beto (Civil), Caio (Civil) -> 0C, 1D, 1A -> Final Duel!
-    for (const name of ['Ana', 'Beto', 'Caio']) {
+    // Eliminate Ana (Civil), Beto (Civil) -> next round; Caio (Civil) -> 0C, 1D, 1A -> Final Duel!
+    for (const name of ['Ana', 'Beto']) {
       fireEvent.press(screen.getByLabelText(`Eliminar ${name}`));
       fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+      fireEvent.press(screen.getByText('Continuar'));
     }
+
+    fireEvent.press(screen.getByLabelText('Eliminar Caio'));
+    fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(screen.getByText('ERA CIVIL')).toBeTruthy();
+    fireEvent.press(screen.getByText('Ir para o Duelo Final →'));
 
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
     expect(
@@ -330,17 +362,17 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // Round 1 starter: 0.0 -> Ana; after tie 1: 0.99 -> Eva; after tie 2: 0.25 -> Beto
     startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.99, 0.25]);
 
-    expect(screen.getByText('RODADA 1')).toBeTruthy();
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
     expect(screen.getByText(/2º turno rápido/i)).toBeTruthy();
 
     fireEvent.press(screen.getByText('🤝 Empate — ninguém saiu'));
-    expect(screen.getByText('RODADA 2')).toBeTruthy();
+    expect(screen.getByText('RODADA 02')).toBeTruthy();
     expect(screen.getByText('Empate na votação — ninguém saiu.')).toBeTruthy();
     expect(screen.getByLabelText('Eliminar Ana')).toBeTruthy();
     expect(screen.getByLabelText('Eliminar Eva')).toBeTruthy();
 
     fireEvent.press(screen.getByText('🤝 Empate — ninguém saiu'));
-    expect(screen.getByText('RODADA 3')).toBeTruthy();
+    expect(screen.getByText('RODADA 03')).toBeTruthy();
     expect(screen.getByLabelText('Eliminar Duda')).toBeTruthy();
   });
 
@@ -359,6 +391,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.press(screen.getByText('Ver Resultado Final →'));
     expect(screen.getByText('VITÓRIA DOS DESENROLADOS!')).toBeTruthy();
     expect(screen.getByText('10 pts')).toBeTruthy();
 
@@ -397,6 +430,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     fireEvent.press(screen.getByLabelText('Eliminar Caio'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.press(screen.getByText('Ver Resultado Final →'));
 
     expect(screen.getByText('VITÓRIA DOS CIVIS!')).toBeTruthy();
     expect(screen.getByText('PLACAR DA SESSÃO')).toBeTruthy();
@@ -411,6 +445,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.press(screen.getByText('Ver Resultado Final →'));
 
     // Accumulated totals: Ana 4 pts, Caio 2 pts, Duda 0 pts (Beto removed)
     expect(screen.getByText('4 pts')).toBeTruthy();
@@ -440,6 +475,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     fireEvent.press(screen.getByLabelText('Eliminar Duda'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.press(screen.getByText('Ver Resultado Final →'));
     expect(screen.getByText('VITÓRIA DOS CIVIS!')).toBeTruthy();
 
     // Simulate reopening the app with the same persisted KeyValueStore
@@ -718,18 +754,19 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     completeWordReveal(names.length);
 
     // 2. During active Round 1
-    expect(screen.getByText('RODADA 1')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
     expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Entendi, voltar' }));
 
-    expect(screen.getByText('RODADA 1')).toBeTruthy();
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
     expect(screen.getByLabelText('Eliminar Eva')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
 
     // 3. During Palpite do Aluado (eliminate Eva, type partial guess, open/close Como jogar)
     fireEvent.press(screen.getByLabelText('Eliminar Eva'));
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.press(screen.getByText('Ir para o Palpite do Aluado →'));
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
 
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Caf');
@@ -807,6 +844,6 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Last player button starts Round 1
     fireEvent.press(screen.getByText('Esconder e começar Rodada 1 →'));
-    expect(screen.getByText('RODADA 1')).toBeTruthy();
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
   });
 });
