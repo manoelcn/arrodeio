@@ -100,7 +100,6 @@ export function ArrodeioApp({
     if (!match && preMatchScreen === 'home') {
       return (
         <HomeScreen
-          savedPlayerNames={session.sessionNames}
           onStartSession={() => setPreMatchScreen('setup')}
           onOpenWordPairs={handleOpenWordPairsFromHome}
           onOpenHowToPlay={() => setShowHowToPlay(true)}

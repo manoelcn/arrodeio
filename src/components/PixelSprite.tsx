@@ -1,5 +1,11 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Rect } from 'react-native-svg';
+
+const WEB_SVG_STYLE: StyleProp<ViewStyle> =
+  Platform.OS === 'web'
+    ? ({ shapeRendering: 'crispEdges' } as unknown as ViewStyle)
+    : undefined;
 
 export type SpriteName = 'civil' | 'desenrolado' | 'aluado' | 'cactus' | 'mystery';
 
@@ -172,34 +178,27 @@ interface PixelSpriteProps {
 }
 
 export function PixelSprite({ name, size = 64 }: PixelSpriteProps) {
-  const unit = size / 16;
   const runs = useMemo(() => PRECOMPUTED_RUNS[name], [name]);
 
   return (
-    <View
-      style={[styles.canvas, { width: size, height: size }]}
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      style={WEB_SVG_STYLE}
       accessible={false}
       importantForAccessibility="no-hide-descendants"
     >
       {runs.map((run) => (
-        <View
+        <Rect
           key={`${run.y}-${run.x}`}
-          style={{
-            position: 'absolute',
-            left: run.x * unit,
-            top: run.y * unit,
-            width: run.width * unit,
-            height: unit,
-            backgroundColor: run.color,
-          }}
+          x={run.x}
+          y={run.y}
+          width={run.width}
+          height={1}
+          fill={run.color}
         />
       ))}
-    </View>
+    </Svg>
   );
 }
-
-const styles = StyleSheet.create({
-  canvas: {
-    position: 'relative',
-  },
-});
