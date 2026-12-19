@@ -229,13 +229,13 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('Café')).toBeTruthy();
     expect(screen.getByText('Chá')).toBeTruthy();
 
-    fireEvent.press(screen.getByText('Nova Partida →'));
+    fireEvent.press(screen.getByText('Nova partida'));
     expect(screen.getByLabelText('Remover Ana')).toBeTruthy();
     expect(screen.getByLabelText('Remover Beto')).toBeTruthy();
     expect(screen.getByLabelText('Remover Caio')).toBeTruthy();
   });
 
-  it('adjusts roles manually, blocks unbalanced setups, and omits Palavra dos Desenrolados when playing with 0 Desenrolados', () => {
+  it('adjusts roles manually, blocks unbalanced setups, and shows — for Palavra Desenrolados when playing with 0 Desenrolados', () => {
     // 3 players with 0 Desenrolados and 1 Aluado -> [civil, civil, aluado]
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
 
@@ -283,11 +283,12 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Suco');
     fireEvent.press(screen.getByText('Confirmar Palpite'));
 
-    // Civis win and summary shows only PALAVRA CIVIS (no PALAVRA DESENROLADOS)
+    // Civis win and summary shows both word cards with — for PALAVRA DESENROLADOS
     expect(screen.getByText('VITÓRIA DOS CIVIS!')).toBeTruthy();
     expect(screen.getByText('Todos os Aluados foram eliminados.')).toBeTruthy();
     expect(screen.getByText('PALAVRA CIVIS')).toBeTruthy();
-    expect(screen.queryByText('PALAVRA DESENROLADOS')).toBeNull();
+    expect(screen.getByText('PALAVRA DESENROLADOS')).toBeTruthy();
+    expect(screen.getByText('—')).toBeTruthy();
   });
 
   it('handles Palpite do Aluado on elimination (wrong guess keeps word hidden, right guess wins)', () => {
@@ -427,7 +428,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('10 pts')).toBeTruthy();
 
     // Start Match 2
-    fireEvent.press(screen.getByText('Nova Partida →'));
+    fireEvent.press(screen.getByText('Nova partida'));
     fireEvent.press(screen.getByText('Começar Partida!'));
     expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();
 
@@ -468,7 +469,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getAllByText('+2')).toHaveLength(2);
 
     // Nova Partida: add Duda and remove Beto while keeping Ana and Caio
-    fireEvent.press(screen.getByText('Nova Partida →'));
+    fireEvent.press(screen.getByText('Nova partida'));
     addPlayers(['Duda']);
     fireEvent.press(screen.getByLabelText('Remover Beto'));
     fireEvent.press(screen.getByText('Começar Partida!'));
@@ -484,8 +485,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('0 pts')).toBeTruthy();
     expect(screen.queryByText('Beto')).toBeNull();
 
-    // Encerrar Sessão resets scoreboard and returns to HomeScreen
-    fireEvent.press(screen.getByText('Encerrar Sessão'));
+    // Encerrar sessão resets scoreboard and returns to HomeScreen
+    fireEvent.press(screen.getByText('Encerrar sessão'));
     expect(screen.getByText('Nova Sessão')).toBeTruthy();
 
     openNewSession();
