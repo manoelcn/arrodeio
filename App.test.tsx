@@ -320,9 +320,19 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     ).toBeTruthy();
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
 
-    // Wrong guess does not leak civilWord ('Café') and continues to Round 2
+    // Wrong guess keeps the screen with inline feedback without leaking civilWord ('Café')
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Chá');
     fireEvent.press(screen.getByText('Confirmar Palpite'));
+
+    expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
+    expect(
+      screen.getByText('Errou! A palavra dos Civis continua em segredo.'),
+    ).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+    expect(screen.queryByText('RODADA 02')).toBeNull();
+
+    // Tapping "Seguir para próxima rodada" advances to Round 2
+    fireEvent.press(screen.getByText('Seguir para próxima rodada'));
 
     expect(screen.getByText('RODADA 02')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
@@ -344,17 +354,38 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('ERA CIVIL')).toBeTruthy();
     fireEvent.press(screen.getByText('Ir para o Duelo Final →'));
 
-    expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
+    expect(screen.getByText('DUELO FINAL 1×1')).toBeTruthy();
     expect(
       screen.getByText('Duelo Final: 1 Desenrolado × 1 Aluado!'),
     ).toBeTruthy();
 
-    // Correct normalized guess -> Aluados win!
+    // Correct normalized guess -> Aluados win directly!
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), '  cafe! ');
     fireEvent.press(screen.getByText('Confirmar Palpite'));
 
     expect(screen.getByText('VITÓRIA DOS ALUADOS!')).toBeTruthy();
     expect(screen.getByText('O Aluado acertou a palavra dos Civis!')).toBeTruthy();
+  });
+
+  it('goes directly to MatchSummaryScreen when Aluado misses in final duel 1×1', () => {
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0, 0.0]);
+
+    for (const name of ['Ana', 'Beto']) {
+      fireEvent.press(screen.getByLabelText(`Eliminar ${name}`));
+      fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+      fireEvent.press(screen.getByText('Continuar'));
+    }
+
+    fireEvent.press(screen.getByLabelText('Eliminar Caio'));
+    fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.press(screen.getByText('Ir para o Duelo Final →'));
+
+    expect(screen.getByText('DUELO FINAL 1×1')).toBeTruthy();
+    fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Suco');
+    fireEvent.press(screen.getByText('Confirmar Palpite'));
+
+    expect(screen.queryByText('Seguir para próxima rodada')).toBeNull();
+    expect(screen.getByText('VITÓRIA DOS DESENROLADOS!')).toBeTruthy();
   });
 
   it('records round ties without eliminating anyone and shows the second-turn reminder', () => {
@@ -770,13 +801,19 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
 
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Caf');
-    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+    fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
     expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
 
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
     expect(screen.getByDisplayValue('Caf')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
+
+    // Pressing Sair opens abandon modal and canceling preserves typed guess
+    fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    expect(screen.getByText('Abandonar partida?')).toBeTruthy();
+    fireEvent.press(screen.getByText('Continuar'));
+    expect(screen.getByDisplayValue('Caf')).toBeTruthy();
   });
 
   it('guides each player through secret word reveal (neutral, Aluado, help, and abandon)', () => {

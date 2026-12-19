@@ -99,11 +99,13 @@ export function useSessionMatch(store: KeyValueStore, random: RandomSource) {
     setMatch((current) => (current ? recordRoundTie(current, random) : null));
   };
 
-  const submitGuess = (guess: string) => {
+  const submitGuess = (guess: string): MatchState | null => {
     if (!match) {
-      return;
+      return null;
     }
-    applyMatchTransition(submitAluadoGuess(match, guess, random));
+    const nextMatch = submitAluadoGuess(match, guess, random);
+    applyMatchTransition(nextMatch);
+    return nextMatch;
   };
 
   const clearMatch = () => {

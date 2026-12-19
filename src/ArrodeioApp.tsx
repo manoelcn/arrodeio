@@ -19,7 +19,12 @@ import { CordelBackground } from './components/CordelBackground';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { DEFAULT_WORD_PAIRS } from './game/defaultWordPairs';
 import { calculateMatchPoints } from './game/scoreboard';
-import type { RoleCounts, WordPair } from './game/types';
+import type {
+  AluadoGuessReason,
+  MatchPlayer,
+  RoleCounts,
+  WordPair,
+} from './game/types';
 import { useSessionMatch } from './hooks/useSessionMatch';
 import { useWordPairs } from './hooks/useWordPairs';
 import { AluadoGuessScreen } from './screens/AluadoGuessScreen';
@@ -50,6 +55,10 @@ export function ArrodeioApp({
 
   const [preMatchScreen, setPreMatchScreen] = useState<PreMatchScreen>('home');
   const [showEliminatedReveal, setShowEliminatedReveal] = useState(false);
+  const [pendingMissedGuess, setPendingMissedGuess] = useState<{
+    readonly player: MatchPlayer;
+    readonly reason: AluadoGuessReason;
+  } | null>(null);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
@@ -58,6 +67,7 @@ export function ArrodeioApp({
 
   const handleStartMatch = (playerNames: string[], roleCounts: RoleCounts) => {
     setShowEliminatedReveal(false);
+    setPendingMissedGuess(null);
     const prepared = deck.prepareDraw();
     const nextMatch = session.beginMatch(
       playerNames,
@@ -72,6 +82,19 @@ export function ArrodeioApp({
     setShowEliminatedReveal(true);
   };
 
+  const handleSubmitAluadoGuess = (
+    player: MatchPlayer,
+    reason: AluadoGuessReason,
+    guess: string,
+  ) => {
+    const nextMatch = session.submitGuess(guess);
+    if (nextMatch && nextMatch.phase === 'round') {
+      setPendingMissedGuess({ player, reason });
+    } else {
+      setPendingMissedGuess(null);
+    }
+  };
+
   const handleBackToHomeFromSetup = (
     draftNames: string[],
     currentRoleCounts: RoleCounts,
@@ -83,18 +106,21 @@ export function ArrodeioApp({
   const handleConfirmAbandonMatch = () => {
     setShowAbandonModal(false);
     setShowEliminatedReveal(false);
+    setPendingMissedGuess(null);
     session.clearMatch();
     setPreMatchScreen('setup');
   };
 
   const handleNewMatch = () => {
     setShowEliminatedReveal(false);
+    setPendingMissedGuess(null);
     session.clearMatch();
     setPreMatchScreen('setup');
   };
 
   const handleEndSession = () => {
     setShowEliminatedReveal(false);
+    setPendingMissedGuess(null);
     session.endSession();
     setPreMatchScreen('home');
   };
@@ -170,17 +196,35 @@ export function ArrodeioApp({
       );
     }
 
+    if (pendingMissedGuess) {
+      return (
+        <AluadoGuessScreen
+          key={`${pendingMissedGuess.player.id}-${pendingMissedGuess.reason}`}
+          player={pendingMissedGuess.player}
+          reason={pendingMissedGuess.reason}
+          missedGuess
+          onSubmitGuess={() => {}}
+          onContinueAfterMiss={() => setPendingMissedGuess(null)}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
+          onAbandonMatch={() => setShowAbandonModal(true)}
+        />
+      );
+    }
+
     if (match.phase === 'aluado_guess') {
       const guessingPlayer = match.players.find(
         (player) => player.id === match.pendingAluadoGuess.playerId,
       );
       if (guessingPlayer) {
+        const guessReason = match.pendingAluadoGuess.reason;
         return (
           <AluadoGuessScreen
-            key={`${guessingPlayer.id}-${match.pendingAluadoGuess.reason}`}
+            key={`${guessingPlayer.id}-${guessReason}`}
             player={guessingPlayer}
-            reason={match.pendingAluadoGuess.reason}
-            onSubmitGuess={session.submitGuess}
+            reason={guessReason}
+            onSubmitGuess={(guess) =>
+              handleSubmitAluadoGuess(guessingPlayer, guessReason, guess)
+            }
             onOpenHowToPlay={() => setShowHowToPlay(true)}
             onAbandonMatch={() => setShowAbandonModal(true)}
           />
