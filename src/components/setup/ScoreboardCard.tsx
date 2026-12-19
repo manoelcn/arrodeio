@@ -14,18 +14,24 @@ export function ScoreboardCard({ scoreboard }: ScoreboardCardProps) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Placar da sessão em andamento</Text>
-      {scoreboard.map((entry, index) => (
-        <View
-          key={entry.name}
-          style={[styles.row, index === 0 && styles.leaderRow]}
-        >
-          <Text style={styles.name}>
-            {index + 1}º {entry.name}
-          </Text>
-          <Text style={styles.points}>{entry.points} pts</Text>
-        </View>
-      ))}
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>PLACAR DA SESSÃO</Text>
+        <Text style={styles.subtitle}>Em andamento</Text>
+      </View>
+      <View style={styles.list}>
+        {scoreboard.map((entry, index) => (
+          <View
+            key={entry.name}
+            style={[styles.row, index === 0 && styles.leaderRow]}
+          >
+            <View style={styles.rankName}>
+              <Text style={styles.rank}>{index + 1}º</Text>
+              <Text style={styles.name}>{entry.name}</Text>
+            </View>
+            <Text style={styles.points}>{entry.points} pts</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -33,39 +39,61 @@ export function ScoreboardCard({ scoreboard }: ScoreboardCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
-    ...theme.cardFrame,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
+    padding: 14,
+    gap: 8,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   title: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.subtitle,
-    color: theme.colors.text,
-    marginBottom: 2,
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: 11,
+    color: theme.colors.ink,
+  },
+  subtitle: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    color: theme.colors.textSecondary,
+  },
+  list: {
+    gap: 6,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.sm,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.background,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    backgroundColor: 'rgba(250, 243, 227, 0.55)',
   },
   leaderRow: {
     backgroundColor: theme.colors.solSoft,
-    borderWidth: 1.5,
-    borderColor: theme.colors.ink,
+  },
+  rankName: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  rank: {
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: 11,
+    color: theme.colors.ink,
+    minWidth: 22,
   },
   name: {
     fontFamily: theme.fonts.sansBold,
-    fontSize: theme.fontSize.body,
-    color: theme.colors.text,
+    fontSize: 13,
+    color: theme.colors.ink,
   },
   points: {
     fontFamily: theme.fonts.pixelBold,
-    fontSize: theme.fontSize.caption,
-    color: theme.colors.primary,
+    fontSize: 12,
+    color: theme.colors.ink,
   },
 });

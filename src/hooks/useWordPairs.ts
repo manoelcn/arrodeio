@@ -120,6 +120,7 @@ export function useWordPairs(
   return {
     customPairs,
     effectiveDeckFilter,
+    usedPairIds,
     usedPairCount,
     setDeckFilter,
     prepareDraw,

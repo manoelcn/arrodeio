@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arrodeio — Guia de Design & Identidade Visual</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Silkscreen (Pixel Display), Fredoka (Friendly Rounded), Plus Jakarta Sans (UI Clean) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Custom Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cordel: '#FAF3E3',
+            cordelDark: '#EFE4CC',
+            tinta: '#1F1629',
+            noite: '#191322',
+            noiteCard: '#261D34',
+            barro: '#D95B38',
+            sol: '#F4A926',
+            mandacaru: '#2D936C',
+            desenrolado: '#E63946',
+            aluado: '#7C5CFF',
+          },
+          fontFamily: {
+            pixel: ['"Silkscreen"', 'monospace'],
+            display: ['"Fredoka"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base & Tactile Pixel-Cordel Styling */
+    body {
+      background-color: #FAF3E3;
+      color: #1F1629;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image: radial-gradient(#DFD1B5 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Hard neo-retro / xilogravura shadows */
+    .pixel-card {
+      border: 3px solid #1F1629;
+      box-shadow: 6px 6px 0px #1F1629;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pixel-card-sm {
+      border: 2.5px solid #1F1629;
+      box-shadow: 4px 4px 0px #1F1629;
+    }
+
+    /* Tactile chunky mobile buttons */
+    .btn-pixel {
+      border: 3px solid #1F1629;
+      box-shadow: 0px 5px 0px #1F1629;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-pixel:hover {
+      transform: translateY(-1px);
+      box-shadow: 0px 6px 0px #1F1629;
+    }
+    .btn-pixel:active {
+      transform: translateY(4px);
+      box-shadow: 0px 1px 0px #1F1629;
+    }
+
+    /* Pixel art crisp rendering & subtle idle animation */
+    .pixel-svg {
+      shape-rendering: crispEdges;
+      image-rendering: pixelated;
+    }
+    @keyframes pixelBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-bob {
+      animation: pixelBob 1.8s steps(2, end) infinite;
+    }
+    .animate-bob-slow {
+      animation: pixelBob 2.4s steps(3, end) infinite;
+    }
+
+    /* Optional pixel grid overlay for sprite inspection */
+    .sprite-grid-overlay {
+      background-image:
+        linear-gradient(to right, rgba(31, 22, 41, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(31, 22, 41, 0.16) 1px, transparent 1px);
+      background-size: calc(100% / 16) calc(100% / 16);
+    }
+
+    /* Phone mockup frame */
+    .phone-frame {
+      border: 8px solid #1F1629;
+      box-shadow: 12px 12px 0px rgba(31, 22, 41, 0.25);
+    }
+
+    /* Smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sol selection:text-tinta">
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-tinta text-cordel px-5 py-3 rounded-xl border-2 border-sol shadow-lg flex items-center gap-3">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-sol"></span>
+      <span id="toast-msg" class="text-sm font-semibold">Copiado!</span>
+    </div>
+  </div>
+
+  <!-- Top Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-cordel/95 backdrop-blur-md border-b-4 border-tinta">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Mini Cactus Pixel Badge -->
+        <div id="logo-cactus" class="w-10 h-10 bg-sol rounded-xl border-2 border-tinta flex items-center justify-center p-1 shadow-[3px_3px_0px_#1F1629]"></div>
+        <div>
+          <span class="font-pixel text-lg sm:text-xl tracking-tight text-tinta block leading-none">ARRODEIO</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-barro">Design System v1.0 • RN</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-2 text-sm font-bold">
+        <a href="#conceito" class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition">Conceito</a>
+        <a href="#cores" class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition">Cores</a>
+        <a href="#tipografia" class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition">Tipografia</a>
+        <a href="#personagens" class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition">Pixel Art</a>
+        <a href="#prototipo" class="px-3 py-1.5 rounded-lg bg-barro text-white border-2 border-tinta shadow-[2px_2px_0px_#1F1629] hover:brightness-105 transition">Testar App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-16">
+
+    <!-- ==================== HERO & CONCEITO ==================== -->
+    <section id="conceito" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sol/25 border-2 border-tinta text-xs font-extrabold uppercase tracking-wider">
+          <span>🌵</span> Estética "Cordel Pixelado" • Rio Grande do Norte
+        </div>
+
+        <h1 class="font-pixel text-3xl sm:text-5xl leading-tight text-tinta">
+          Identidade Visual do <span class="text-barro underline decoration-4 decoration-sol underline-offset-4">ARRODEIO</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-tinta/85 leading-relaxed max-w-2xl">
+          Um guia visual pensado para o celular: mistura o calor das dunas, do barro e da xilogravura nordestina com o carisma nostálgico da <strong>pixel art moderna</strong>. Sem cara de app genérico cheio de anúncio — aqui o jogo tem alma, humor e cara de roda de amigos no RN.
+        </p>
+
+        <!-- 3 Design Pillars -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="bg-white p-4 rounded-2xl pixel-card-sm">
+            <div class="font-pixel text-xs text-barro mb-1">01. CALOROSO</div>
+            <p class="text-xs font-medium text-tinta/80">Fundo papel de cordel e noite de sertão em vez de cinza frio.</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl pixel-card-sm">
+            <div class="font-pixel text-xs text-mandacaru mb-1">02. TÁTIL</div>
+            <p class="text-xs font-medium text-tinta/80">Botões gordinhos com sombra dura que dão vontade de apertar.</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl pixel-card-sm">
+            <div class="font-pixel text-xs text-aluado mb-1">03. EXPRESSIVO</div>
+            <p class="text-xs font-medium text-tinta/80">Personagens 16×16 cheios de personalidade para cada papel.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual Showcase Card -->
+      <div class="lg:col-span-5">
+        <div class="bg-noite text-cordel rounded-3xl p-6 sm:p-8 pixel-card relative overflow-hidden">
+          <!-- Decorative pixel stars -->
+          <div class="absolute top-4 right-5 text-sol font-pixel text-xs opacity-80">✦ ★ ✦</div>
+
+          <div class="text-center space-y-5">
+            <div class="inline-block px-3 py-1 rounded-lg bg-noiteCard border border-sol/40 font-pixel text-[11px] text-sol">
+              ELENCO PRINCIPAL • 16×16 PX
+            </div>
+
+            <!-- Trio Preview -->
+            <div class="grid grid-cols-3 gap-3 items-end pt-2">
+              <div class="flex flex-col items-center gap-2">
+                <div id="hero-civil" class="w-20 h-20 sm:w-24 sm:h-24 animate-bob"></div>
+                <span class="px-2.5 py-0.5 rounded-md bg-mandacaru text-white font-pixel text-[10px] border border-tinta">CIVIL</span>
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <div id="hero-desenrolado" class="w-20 h-20 sm:w-24 sm:h-24 animate-bob-slow"></div>
+                <span class="px-2.5 py-0.5 rounded-md bg-desenrolado text-white font-pixel text-[10px] border border-tinta">DESENROLADO</span>
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <div id="hero-aluado" class="w-20 h-20 sm:w-24 sm:h-24 animate-bob"></div>
+                <span class="px-2.5 py-0.5 rounded-md bg-aluado text-white font-pixel text-[10px] border border-tinta">ALUADO</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-cordel/75 pt-2 border-t border-white/10">
+              "Quem tá falando a verdade e quem tá só arrodeando?"
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PALETA DE CORES ==================== -->
+    <section id="cores" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-pixel text-xs text-barro uppercase">01 • Paleta de Cores</span>
+          <h2 class="font-display text-3xl font-bold text-tinta">Cores do Rio Grande do Norte</h2>
+        </div>
+        <p class="text-sm text-tinta/70 font-medium">Toque em qualquer cor para copiar o código HEX</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="palette-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Contrast & Single Warm Light Theme Tip (US 41) -->
+      <div class="bg-white rounded-2xl p-5 pixel-card-sm flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="w-12 h-12 shrink-0 rounded-xl bg-sol text-tinta flex items-center justify-center font-pixel text-lg border-2 border-tinta">
+          ☀️
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-display font-bold text-base">Tema Único Claro em Tons Quentes (Especificação v1):</h3>
+          <p class="text-sm text-tinta/80 leading-relaxed">
+            Seguindo a especificação do Arrodeio v1, todo o app usa um <strong>tema único claro quente</strong> baseado em <strong>Papel de Cordel (#FAF3E3)</strong> e <strong>Tinta Xilo (#1F1629)</strong>, com fontes grandes e alto contraste para leitura rápida na roda — sem modo escuro nem complexidade extra.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TIPOGRAFIA ==================== -->
+    <section id="tipografia" class="space-y-6">
+      <div>
+        <span class="font-pixel text-xs text-barro uppercase">02 • Tipografia</span>
+        <h2 class="font-display text-3xl font-bold text-tinta">Trio Tipográfico (Pixel + Legibilidade)</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Font 1 -->
+        <div class="bg-white rounded-3xl p-6 pixel-card space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-barro/15 text-barro font-bold text-xs">Títulos & Badges</span>
+            <span class="text-xs font-mono text-tinta/60">Google Fonts</span>
+          </div>
+          <div class="font-pixel text-3xl text-tinta">Silkscreen</div>
+          <p class="text-sm text-tinta/80">
+            Fonte pixelada super nítida até em telas pequenas. Ideal para o logo <strong>ARRODEIO</strong>, nomes dos papéis (CIVIL, DESENROLADO, ALUADO) e placar.
+          </p>
+          <div class="p-3 bg-cordel rounded-xl border-2 border-tinta/20 font-pixel text-xs space-y-1">
+            <div>RODADA 03 • 04 VIVOS</div>
+            <div class="text-barro">VOTAÇÃO ABERTA!</div>
+          </div>
+        </div>
+
+        <!-- Font 2 -->
+        <div class="bg-white rounded-3xl p-6 pixel-card space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-sol/25 text-tinta font-bold text-xs">Subtítulos & Botões</span>
+            <span class="text-xs font-mono text-tinta/60">Google Fonts</span>
+          </div>
+          <div class="font-display text-3xl font-bold text-tinta">Fredoka</div>
+          <p class="text-sm text-tinta/80">
+            Arredondada, simpática e descontraída. Dá um toque amigável aos botões, palavras secretas e nomes dos jogadores sem cansar a vista.
+          </p>
+          <div class="p-3 bg-cordel rounded-xl border-2 border-tinta/20 font-display font-bold text-lg text-center">
+            Sua palavra: <span class="text-mandacaru">CUSCUZ</span>
+          </div>
+        </div>
+
+        <!-- Font 3 -->
+        <div class="bg-white rounded-3xl p-6 pixel-card space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-aluado/15 text-aluado font-bold text-xs">Regras & Interface</span>
+            <span class="text-xs font-mono text-tinta/60">Google Fonts</span>
+          </div>
+          <div class="font-sans text-3xl font-extrabold text-tinta">Plus Jakarta</div>
+          <p class="text-sm text-tinta/80">
+            Limpa e moderna para textos corridos, regras do jogo, configurações e dicas. Evita que o excesso de fonte pixelada atrapalhe a leitura rápida.
+          </p>
+          <div class="p-3 bg-cordel rounded-xl border-2 border-tinta/20 text-xs leading-relaxed">
+            Passe o celular para <strong>Maria</strong> e peça para ela segurar o cartão sem ninguém ver.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PERSONAGENS PIXEL ART ==================== -->
+    <section id="personagens" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="font-pixel text-xs text-barro uppercase">03 • Direção de Arte & Sprites</span>
+          <h2 class="font-display text-3xl font-bold text-tinta">Personagens em Pixel Art (16×16)</h2>
+        </div>
+
+        <!-- Toggle Grid Inspection -->
+        <button id="toggle-grid-btn" onclick="toggleSpriteGrid()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white btn-pixel text-xs font-bold flex items-center gap-2">
+          <span id="grid-status-dot" class="w-2.5 h-2.5 rounded-full bg-tinta/30"></span>
+          Mostrar Grade 16×16
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- CIVIL -->
+        <div class="bg-white rounded-3xl overflow-hidden pixel-card flex flex-col">
+          <div class="bg-mandacaru/15 p-6 flex flex-col items-center justify-center border-b-3 border-tinta relative">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-mandacaru text-white font-pixel text-[10px] border-2 border-tinta">CIVIL</span>
+            <div id="card-civil" class="sprite-box w-36 h-36 p-2 rounded-2xl bg-cordel border-2 border-tinta flex items-center justify-center"></div>
+          </div>
+          <div class="p-6 space-y-3 flex-1 flex flex-col justify-between">
+            <div class="space-y-2">
+              <h3 class="font-display text-xl font-bold text-tinta">Rosa do Sertão</h3>
+              <p class="text-sm text-tinta/80 leading-relaxed">
+                Mulher negra de cabelo black power com flor do sol, brincos dourados e sorriso aberto. Tem olhar ligeiro e percebe rapidinho quem tá tentando enganar a roda.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-tinta/10 space-y-1.5 text-xs">
+              <div><strong>Cor assinatura:</strong> <span class="text-mandacaru font-bold">Verde Mandacaru</span></div>
+              <div><strong>Fala na tela:</strong> <em>"Fique esperto! Ache quem tá arrodeando."</em></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESENROLADO -->
+        <div class="bg-white rounded-3xl overflow-hidden pixel-card flex flex-col">
+          <div class="bg-desenrolado/15 p-6 flex flex-col items-center justify-center border-b-3 border-tinta relative">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-desenrolado text-white font-pixel text-[10px] border-2 border-tinta">DESENROLADO</span>
+            <div id="card-desenrolado" class="sprite-box w-36 h-36 p-2 rounded-2xl bg-cordel border-2 border-tinta flex items-center justify-center"></div>
+          </div>
+          <div class="p-6 space-y-3 flex-1 flex flex-col justify-between">
+            <div class="space-y-2">
+              <h3 class="font-display text-xl font-bold text-tinta">Léo Desenrolado</h3>
+              <p class="text-sm text-tinta/80 leading-relaxed">
+                Nordestino estiloso de topete, óculos escuros e camisa aberta sobre regata. A cara de quem tem lábia, entra na conversa sem dar bandeira e se vira nos 30.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-tinta/10 space-y-1.5 text-xs">
+              <div><strong>Cor assinatura:</strong> <span class="text-desenrolado font-bold">Vermelho Pimenta</span></div>
+              <div><strong>Fala na tela:</strong> <em>"Disfarce bem e desenrole sua dica!"</em></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALUADO -->
+        <div class="bg-white rounded-3xl overflow-hidden pixel-card flex flex-col">
+          <div class="bg-aluado/15 p-6 flex flex-col items-center justify-center border-b-3 border-tinta relative">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-aluado text-white font-pixel text-[10px] border-2 border-tinta">ALUADO</span>
+            <div id="card-aluado" class="sprite-box w-36 h-36 p-2 rounded-2xl bg-noite border-2 border-tinta flex items-center justify-center"></div>
+          </div>
+          <div class="p-6 space-y-3 flex-1 flex flex-col justify-between">
+            <div class="space-y-2">
+              <h3 class="font-display text-xl font-bold text-tinta">Ninha da Lua</h3>
+              <p class="text-sm text-tinta/80 leading-relaxed">
+                Jovem de franja acobreada sob capuz estrelado, bochechas rosadas, olhão arregalado e luazinha flutuando. Tá no mundo da lua, mas basta um palpite certo pra virar o jogo!
+              </p>
+            </div>
+            <div class="pt-3 border-t border-tinta/10 space-y-1.5 text-xs">
+              <div><strong>Cor assinatura:</strong> <span class="text-aluado font-bold">Roxo Luar do Sertão</span></div>
+              <div><strong>Fala na tela:</strong> <em>"Eita! Você tá sem palavra. Escute bem e blefe!"</em></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Future Expansion Ideas for Avatars -->
+      <div class="bg-sol/20 rounded-2xl p-5 pixel-card-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-display font-bold text-base text-tinta">💡 Ideia para Avatares dos Jogadores (Grátis & Desbloqueáveis por Partidas)</h4>
+            <p class="text-xs sm:text-sm text-tinta/80 mt-1">
+              Em vez de cobrar por pacotes, você pode liberar avatares regionais em pixel art conforme a galera joga: <strong>Bugueiro de Genipabu</strong>, <strong>Cangaceira</strong>, <strong>Vendedor de Tapioca</strong>, <strong>Caju de Óculos</strong>, <strong>Calango</strong> e <strong>Sanfoneiro</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROTÓTIPO INTERATIVO MOBILE ==================== -->
+    <section id="prototipo" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-pixel text-xs text-barro uppercase">04 • Protótipo Completo v1</span>
+          <h2 class="font-display text-3xl font-bold text-tinta">Todas as Telas da Especificação</h2>
+        </div>
+        <p class="text-sm text-tinta/70 font-medium">Clique nas telas à esquerda ou navegue direto pelo celular</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Panel: Full Screen Map + Spec Rules -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-3xl p-5 pixel-card space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg font-bold">Mapa de Telas (v1)</h3>
+              <span class="px-2 py-0.5 rounded-md bg-sol/30 font-pixel text-[10px] text-tinta border border-tinta">9 TELAS</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2" id="screen-nav-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Dynamic Spec Notes for the Currently Selected Screen -->
+          <div id="screen-spec-box" class="bg-white rounded-3xl p-5 pixel-card space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right Panel: Interactive Smartphone Mockup -->
+        <div class="lg:col-span-7 flex flex-col items-center gap-4">
+          <div class="w-full max-w-[360px] bg-cordel rounded-[42px] phone-frame overflow-hidden flex flex-col h-[690px] relative">
+            <!-- Phone Status Bar / Notch -->
+            <div class="bg-tinta text-cordel px-6 py-2.5 flex items-center justify-between text-[11px] font-bold shrink-0">
+              <span>20:30</span>
+              <div class="w-20 h-4 bg-black rounded-full"></div>
+              <span>Offline ✓</span>
+            </div>
+
+            <!-- Dynamic Phone Screen Container -->
+            <div id="phone-content" class="flex-1 flex flex-col overflow-hidden relative bg-cordel">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- In-Phone Modal Overlay (Confirmations & Como Jogar without losing state) -->
+            <div id="phone-modal" class="hidden absolute inset-0 top-[36px] z-30 bg-tinta/60 backdrop-blur-[2px] p-4 flex items-center justify-center">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Phone Home Indicator -->
+            <div class="bg-cordel py-2 flex justify-center border-t border-tinta/10 shrink-0">
+              <div class="w-28 h-1.5 bg-tinta/30 rounded-full"></div>
+            </div>
+          </div>
+
+          <p class="text-xs text-tinta/65 text-center max-w-sm">
+            Dica: teste interações reais dentro do celular — adicione jogadores, revele palavras, simule um empate, abra <strong>Como jogar</strong> no meio da rodada ou cadastre um par em <strong>Meus Pares</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KIT DE COMPONENTES UI ==================== -->
+    <section class="space-y-6">
+      <div>
+        <span class="font-pixel text-xs text-barro uppercase">05 • Componentes Mobile</span>
+        <h2 class="font-display text-3xl font-bold text-tinta">Botões, Badges e Estados</h2>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 sm:p-8 pixel-card space-y-8">
+        <!-- Buttons -->
+        <div class="space-y-3">
+          <h3 class="font-pixel text-xs text-tinta/60 uppercase">Botões Táteis (Altura mín. 48px para polegar)</h3>
+          <div class="flex flex-wrap gap-4 items-center">
+            <button onclick="showToast('Botão Primário pressionado!')" class="px-6 py-3.5 rounded-2xl bg-barro text-white font-display font-bold text-base btn-pixel">
+              Bota pra moer!
+            </button>
+            <button onclick="showToast('Botão Destaque pressionado!')" class="px-6 py-3.5 rounded-2xl bg-sol text-tinta font-display font-bold text-base btn-pixel">
+              Ver Palavra
+            </button>
+            <button onclick="showToast('Botão Secundário pressionado!')" class="px-6 py-3.5 rounded-2xl bg-cordel text-tinta font-display font-bold text-base btn-pixel">
+              Configurações
+            </button>
+            <button onclick="showToast('Botão Perigo pressionado!')" class="px-6 py-3.5 rounded-2xl bg-desenrolado text-white font-display font-bold text-base btn-pixel">
+              Eliminar Jogador
+            </button>
+          </div>
+        </div>
+
+        <!-- Badges & Chips -->
+        <div class="space-y-3 pt-4 border-t border-tinta/10">
+          <h3 class="font-pixel text-xs text-tinta/60 uppercase">Badges de Papéis & Categorias de Palavras</h3>
+          <div class="flex flex-wrap gap-2.5">
+            <span class="px-3 py-1.5 rounded-xl bg-mandacaru text-white font-pixel text-xs border-2 border-tinta shadow-[2px_2px_0px_#1F1629]">CIVIL × 4</span>
+            <span class="px-3 py-1.5 rounded-xl bg-desenrolado text-white font-pixel text-xs border-2 border-tinta shadow-[2px_2px_0px_#1F1629]">DESENROLADO × 1</span>
+            <span class="px-3 py-1.5 rounded-xl bg-aluado text-white font-pixel text-xs border-2 border-tinta shadow-[2px_2px_0px_#1F1629]">ALUADO × 1</span>
+            <span class="px-3 py-1.5 rounded-xl bg-sol/30 text-tinta font-bold text-xs border-2 border-tinta">🍽️ Comidas do Nordeste</span>
+            <span class="px-3 py-1.5 rounded-xl bg-cordelDark text-tinta font-bold text-xs border-2 border-tinta">🏖️ Praias & Lugares</span>
+            <span class="px-3 py-1.5 rounded-xl bg-cordelDark text-tinta font-bold text-xs border-2 border-tinta">🎬 Filmes & Séries</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t-4 border-tinta bg-noite text-cordel mt-16 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="font-pixel text-lg text-sol">ARRODEIO</div>
+        <p class="text-xs text-cordel/70 mt-1">Guia Visual Interativo • Feito para desenvolvimento mobile (React Native / Flutter)</p>
+      </div>
+      <div class="text-xs text-cordel/70">
+        Dica: todos os sprites acima são SVGs 16×16 puros — leves e nítidos em qualquer tela.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC & PIXEL ART ENGINE ==================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. PIXEL ART COLOR MAP & 16x16 MATRICES
+    // ---------------------------------------------------------
+    const PIXEL_COLORS = {
+      'K': '#1F1629', // Tinta / Outline / Cabelo escuro
+      'k': '#3E2D52', // Brilho cabelo escuro
+      'B': '#6E3F28', // Pele negra retinta
+      'b': '#4E2A19', // Pele negra sombra
+      'M': '#C68652', // Pele parda / morena
+      'm': '#9E6337', // Pele parda sombra
+      'S': '#F4C29F', // Pele clara
+      's': '#D89B73', // Pele clara sombra
+      'o': '#F472B6', // Bochecha rosada
+      'W': '#FFFFFF', // Branco
+      'H': '#C97B36', // Cabelo castanho-acobreado / Couro claro
+      'h': '#8F4D1E', // Couro escuro
+      'G': '#2D936C', // Verde Mandacaru (Civil)
+      'g': '#1E6B4D', // Verde sombra
+      'Y': '#F4A926', // Ouro / Sol
+      'R': '#E63946', // Vermelho Pimenta (Desenrolado)
+      'r': '#A82032', // Vermelho sombra
+      'C': '#38BDF8', // Brilho óculos
+      'D': '#334155', // Jeans escuro
+      'P': '#7C5CFF', // Roxo Luar (Aluado)
+      'p': '#4C35A8', // Roxo sombra
+      'L': '#FDE047', // Lua / Estrela amarela
+      'F': '#F43F5E', // Flor
+    };
+
+    const SPRITES = {
+      // CIVIL: Rosa do Sertão (Mulher negra, black power com flor do sol e brincos dourados)
+      civil: [
+        '....KKKKKKKK....',
+        '..KKkKKKKKKkKK..',
+        '.KKkKKKKKKKYYFK.',
+        '.KKKKKKKKKKKYYK.',
+        '.KKKBBBBBBBBKKK.',
+        '.KKBBBBBBBBBBKK.',
+        '.KYBBKBBBBKBBYK.',
+        '.KKBBbBBBBbBBKK.',
+        '..KBBBWWWWBBBK..',
+        '...KBBBBBBBBK...',
+        '..KGGYYYYYYGGK..',
+        '.KGGGGGGGGGGGGK.',
+        '.KBKGGGGGGGGKBK.',
+        '.KKKggggggggKKK.',
+        '...KDDDKKDDDK...',
+        '...KKKK..KKKK...'
+      ],
+      // DESENROLADO: Léo Desenrolado (Homem moreno, topete estiloso, óculos escuros e camisa aberta)
+      desenrolado: [
+        '....KKKKKKKK....',
+        '...KKkKKKKkKK...',
+        '..KKkKKKKKKkKK..',
+        '..KKKKKKKKKKKK..',
+        '..KMMMMMMMMMMK..',
+        '..KKKKKKKKKKKK..',
+        '..KKCKKMMKKCKK..',
+        '..KKKKKKKKKKKK..',
+        '..KMMMMMMWWMmK..',
+        '...KMMMMMMMMK...',
+        '..KRRWYYYYWRRK..',
+        '.KRRRRWWWWRRRRK.',
+        '.KMKRRWWWWRRKMK.',
+        '.KKKrrWWWWrrKKK.',
+        '...KDDDKKDDDK...',
+        '...KKKK..KKKK...'
+      ],
+      // ALUADO: Ninha da Lua (Jovem mulher de franja sob capuz estrelado, bochechas rosadas e luazinha)
+      aluado: [
+        '......LL....L...',
+        '.....LL.........',
+        '......LL........',
+        '....KKKKKKKK....',
+        '...KPPPPPPPPK...',
+        '..KPPHHHHHHPPK..',
+        '..KPHWKSSKWHPK..',
+        '..KPHWWSSWWHPK..',
+        '..KPPSoKKoSPPK..',
+        '...KPPSSSSPPK...',
+        '..KPPPPYYPPPPK..',
+        '.KPPPPPPPPPPPPK.',
+        '.KSKPLPPPPLPKSK.',
+        '.KKKppppppppKKK.',
+        '...KpppKKpppK...',
+        '...KKKK..KKKK...'
+      ],
+      // LOGO ICON: Mini Mandacaru com flor
+      cactus: [
+        '................',
+        '.......FF.......',
+        '......FYYF......',
+        '......KKKK......',
+        '.....KGGGGK.....',
+        '..KK.KGGGGK.KK..',
+        '.KGGKKGGGGKKGGK.',
+        '.KGGGKGGGGKGGGK.',
+        '.KGGGKGGGGKGGGK.',
+        '.KGGGGGGGGGGGGK.',
+        '..KKKKGGGGKKKK..',
+        '.....KGGGGK.....',
+        '.....KGGGGK.....',
+        '....KggggggK....',
+        '...KKKKKKKKKK...',
+        '................'
+      ],
+      // NEUTRO / MISTÉRIO (Para entrega secreta de Civil/Desenrolado sem revelar o papel!)
+      mystery: [
+        '....KKKKKKKK....',
+        '...KYYYYYYYYK...',
+        '..KYYKKKKKKYYK..',
+        '..KYKWWWWWKYK...',
+        '..KYKWKKKKWKYK..',
+        '..KYKKKKKKWKYK..',
+        '..KYYYYKKKWKYK..',
+        '...KKKKYYKWKYK..',
+        '......KYKWKYK...',
+        '......KYKKYK....',
+        '......KYYYYK....',
+        '......KKKKKK....',
+        '......KYYYYK....',
+        '......KYWWYK....',
+        '......KYYYYK....',
+        '.......KKKK.....'
+      ]
+    };
+
+    // ---------------------------------------------------------
+    // 2. RENDER PIXEL ART MATRIX TO CRISP SVG
+    // ---------------------------------------------------------
+    function renderPixelSVG(matrix) {
+      let rects = '';
+      for (let y = 0; y < matrix.length; y++) {
+        const row = matrix[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch !== '.' && PIXEL_COLORS[ch]) {
+            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PIXEL_COLORS[ch]}" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    // ---------------------------------------------------------
+    // 3. COLOR PALETTE DATA & RENDERER
+    // ---------------------------------------------------------
+    const PALETTE = [
+      { name: 'Papel de Cordel', role: 'Fundo Principal (Claro)', hex: '#FAF3E3', textDark: true },
+      { name: 'Tinta Xilo', role: 'Texto & Contornos', hex: '#1F1629', textDark: false },
+      { name: 'Barro Potiguar', role: 'Ação Primária / Botões', hex: '#D95B38', textDark: false },
+      { name: 'Sol de Natal', role: 'Destaque / Badges', hex: '#F4A926', textDark: true },
+      { name: 'Verde Mandacaru', role: 'Papel: Civil / Sucesso', hex: '#2D936C', textDark: false },
+      { name: 'Vermelho Pimenta', role: 'Papel: Desenrolado / Alerta', hex: '#E63946', textDark: false },
+      { name: 'Luar do Sertão', role: 'Papel: Aluado / Mistério', hex: '#7C5CFF', textDark: false },
+      { name: 'Noite do Sertão', role: 'Destaque / Contraste', hex: '#191322', textDark: false },
+    ];
+
+    function renderPalette() {
+      const grid = document.getElementById('palette-grid');
+      if (!grid) return;
+      grid.innerHTML = PALETTE.map(c => `
+        <button onclick="copyHex('${c.hex}', '${c.name}')" class="group text-left bg-white rounded-2xl overflow-hidden pixel-card-sm hover:-translate-y-1 transition focus:outline-none">
+          <div class="h-20 sm:h-24 p-3 flex items-end justify-between border-b-2 border-tinta" style="background-color: ${c.hex};">
+            <span class="font-pixel text-[11px] px-2 py-0.5 rounded-md ${c.textDark ? 'bg-tinta/10 text-tinta' : 'bg-white/20 text-white'}">${c.hex}</span>
+            <span class="text-xs opacity-0 group-hover:opacity-100 transition ${c.textDark ? 'text-tinta' : 'text-white'}">📋</span>
+          </div>
+          <div class="p-3">
+            <div class="font-display font-bold text-sm text-tinta leading-tight">${c.name}</div>
+            <div class="text-[11px] font-semibold text-tinta/65 mt-0.5">${c.role}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 4. UTILITIES: CLIPBOARD, TOAST & SPRITE GRID TOGGLE
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2400);
+    }
+
+    function copyHex(hex, name) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = hex;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'absolute';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`${name} (${hex}) copiado!`);
+      } catch (err) {
+        showToast(`Cor: ${hex}`);
+      }
+    }
+
+    let gridVisible = false;
+    function toggleSpriteGrid() {
+      gridVisible = !gridVisible;
+      document.querySelectorAll('.sprite-box').forEach(el => {
+        el.classList.toggle('sprite-grid-overlay', gridVisible);
+      });
+      const dot = document.getElementById('grid-status-dot');
+      if (dot) {
+        dot.classList.toggle('bg-mandacaru', gridVisible);
+        dot.classList.toggle('bg-tinta/30', !gridVisible);
+      }
+      showToast(gridVisible ? 'Grade 16×16 ativada' : 'Grade 16×16 desativada');
+    }
+
+    // ---------------------------------------------------------
+    // 5. INTERACTIVE MOBILE PROTOTYPE STATE (FULL v1 SPEC)
+    // ---------------------------------------------------------
+    const SCREEN_META = [
+      {
+        id: 'home',
+        num: '01',
+        title: 'Início',
+        badge: 'Entrada',
+        rules: [
+          'Acesso direto a Nova Sessão, Palavras e Como jogar.',
+          'Tema único claro quente, 100% offline, sem login ou anúncios.',
+          'Mostra aviso rápido quando há nomes salvos da última sessão.'
+        ]
+      },
+      {
+        id: 'setup',
+        num: '02',
+        title: 'Configurar Sessão',
+        badge: 'US 1–9',
+        rules: [
+          '3 a 16 jogadores, pré-preenchidos da última sessão; bloqueia vazios e duplicados.',
+          'Sugestão automática de papéis + ajuste manual respeitando civis ≥ 2 e civis > desenrolados + aluados.',
+          'Filtro "Todos" vs "Apenas Meus Pares" (bloqueado com aviso se Meus Pares estiver vazio).'
+        ]
+      },
+      {
+        id: 'reveal',
+        num: '03',
+        title: 'Entrega de Palavras',
+        badge: 'US 10–15',
+        rules: [
+          'Tela intermediária "Passe o celular para [Nome]" antes de revelar.',
+          'Civil e Desenrolado veem APENAS a palavra (sem saber qual dos dois papéis são!).',
+          'Aluado vê claramente o aviso + sprite do Aluado e que não recebeu palavra. Sem reconsulta.'
+        ]
+      },
+      {
+        id: 'round',
+        num: '04',
+        title: 'Rodada & Votação',
+        badge: 'US 16–23',
+        rules: [
+          'Destaca quem começa a dar a dica (Aluado nunca começa a 1ª rodada).',
+          'Toque em um jogador vivo abre confirmação antes de eliminar e revelar papel.',
+          'Botão "Empate — ninguém saiu" com lembrete de 2º turno, botão "Como jogar" sem perder estado e "Abandonar".'
+        ]
+      },
+      {
+        id: 'eliminated',
+        num: '05',
+        title: 'Revelação do Eliminado',
+        badge: 'US 21',
+        rules: [
+          'Revela imediatamente o papel real (Civil, Desenrolado ou Aluado) após confirmação.',
+          'Se for Aluado, encaminha direto para a tela de Palpite do Aluado.',
+          'Mantém a palavra secreta protegida enquanto a partida continuar.'
+        ]
+      },
+      {
+        id: 'guess',
+        num: '06',
+        title: 'Palpite do Aluado',
+        badge: 'US 24–26, 31',
+        rules: [
+          'Acionado ao eliminar um Aluado ou no duelo final 1 Desenrolado × 1 Aluado (0 Civis).',
+          'Normalização exata: ignora maiúsculas, acentos (NFD), pontuação e espaços extras — sem tolerar erro de letra.',
+          'Se errar e o jogo continuar, a palavra dos Civis NÃO é revelada.'
+        ]
+      },
+      {
+        id: 'summary',
+        num: '07',
+        title: 'Resumo & Placar',
+        badge: 'US 32–34',
+        rules: [
+          'Mostra facção vencedora, motivo, palavra dos Civis e dos Desenrolados, papéis reais e pontos da partida.',
+          'Pontuação: Civis +2, Desenrolados +10, Aluados +6 (só quem acertou ganha +6 no palpite).',
+          'Placar acumulado ordenado da Sessão com "Nova partida" e "Encerrar sessão".'
+        ]
+      },
+      {
+        id: 'words',
+        num: '08',
+        title: 'Palavras & Histórico',
+        badge: 'US 35–39',
+        rules: [
+          'Separação clara entre "Meus Pares" (criar, editar, excluir com validações) e "Pares Padrão" (somente leitura).',
+          'Histórico persistido evita repetir pares até esgotar o filtro ativo.',
+          'Botão manual "Reiniciar histórico" disponível a qualquer momento.'
+        ]
+      },
+      {
+        id: 'howto',
+        num: '09',
+        title: 'Como Jogar',
+        badge: 'US 40',
+        rules: [
+          'Guia curto e legível sobre Civis, Desenrolados, Aluados, empate e condições de vitória.',
+          'Acessível da tela inicial ou como modal durante uma partida sem perder o estado.'
+        ]
+      }
+    ];
+
+    // Default sample pairs (pt-BR)
+    const DEFAULT_PAIRS = [
+      { id: 'd1', a: 'Cuscuz', b: 'Tapioca' },
+      { id: 'd2', a: 'Praia', b: 'Piscina' },
+      { id: 'd3', a: 'Café', b: 'Chá' },
+      { id: 'd4', a: 'Violão', b: 'Guitarra' },
+      { id: 'd5', a: 'Rede', b: 'Sofá' },
+      { id: 'd6', a: 'Caju', b: 'Manga' },
+      { id: 'd7', a: 'Forró', b: 'Samba' },
+      { id: 'd8', a: 'Ônibus', b: 'Metrô' },
+    ];
+
+    // Helper: suggested distribution per spec table
+    function getSuggestedRoles(count) {
+      if (count <= 4) return { desenrolados: 1, aluados: 0 };
+      if (count <= 6) return { desenrolados: 1, aluados: 1 };
+      if (count <= 8) return { desenrolados: 2, aluados: 1 };
+      if (count <= 11) return { desenrolados: 2, aluados: 2 };
+      if (count <= 14) return { desenrolados: 3, aluados: 2 };
+      return { desenrolados: 3, aluados: 3 };
+    }
+
+    // Helper: Aluado guess normalization (exact NFD spec)
+    function normalizeGuess(str) {
+      return str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}\s]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const appState = {
+      screen: 'home',
+      // Session & Setup
+      players: [
+        { id: 1, name: 'João', score: 12, role: 'civil', alive: true },
+        { id: 2, name: 'Maria', score: 10, role: 'desenrolado', alive: true },
+        { id: 3, name: 'Pedro', score: 6, role: 'aluado', alive: true },
+        { id: 4, name: 'Ana', score: 4, role: 'civil', alive: true },
+        { id: 5, name: 'Lucas', score: 2, role: 'civil', alive: true },
+        { id: 6, name: 'Bia', score: 2, role: 'civil', alive: true },
+      ],
+      nextPlayerId: 7,
+      newPlayerInput: '',
+      setupError: '',
+      desenrolados: 1,
+      aluados: 1,
+      deckFilter: 'all', // 'all' | 'custom'
+      // Reveal flow
+      revealIndex: 0,
+      revealStep: 'pass', // 'pass' | 'show'
+      civilWord: 'Cuscuz',
+      desenroladoWord: 'Tapioca',
+      // Round flow
+      roundNumber: 1,
+      starterIndex: 0,
+      lastEliminatedId: 3, // Pedro (aluado) for quick preview
+      // Guess flow
+      guessMode: 'eliminated', // 'eliminated' | 'duel'
+      guessInput: '',
+      guessFeedback: null, // null | 'wrong' | 'right'
+      // Summary
+      winnerFaction: 'civis', // 'civis' | 'desenrolados' | 'aluados'
+      winReason: 'Todos os Desenrolados e Aluados foram eliminados!',
+      // Words management
+      wordsTab: 'custom', // 'custom' | 'default'
+      customPairs: [
+        { id: 'c1', a: 'Ponta Negra', b: 'Genipabu' },
+        { id: 'c2', a: 'Ginga com Tapioca', b: 'Carne de Sol' },
+      ],
+      usedPairIds: ['d1', 'd3', 'c1'],
+      pairInputA: '',
+      pairInputB: '',
+      editingPairId: null,
+      wordError: '',
+      // Modal
+      modal: null // null | { type: 'confirmEliminate', playerId } | { type: 'confirmAbandon' } | { type: 'howto' }
+    };
+
+    function setPhoneScreen(screen) {
+      appState.screen = screen;
+      appState.modal = null;
+      appState.setupError = '';
+      appState.wordError = '';
+      appState.guessFeedback = null;
+      if (screen === 'reveal') {
+        appState.revealStep = 'pass';
+      }
+      renderAll();
+    }
+
+    function openModal(modalObj) {
+      appState.modal = modalObj;
+      renderModal();
+    }
+
+    function closeModal() {
+      appState.modal = null;
+      renderModal();
+    }
+
+    // --- Setup Actions ---
+    function addPlayer() {
+      const input = document.getElementById('setup-player-input');
+      const name = (input ? input.value : '').trim();
+      if (!name) {
+        appState.setupError = 'Digite um nome antes de adicionar.';
+        renderPhone();
+        return;
+      }
+      if (appState.players.length >= 16) {
+        appState.setupError = 'Máximo de 16 jogadores atingido.';
+        renderPhone();
+        return;
+      }
+      if (appState.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        appState.setupError = 'Já existe um jogador com esse nome.';
+        renderPhone();
+        return;
+      }
+      appState.players.push({ id: appState.nextPlayerId++, name, score: 0, role: 'civil', alive: true });
+      appState.setupError = '';
+      const sug = getSuggestedRoles(appState.players.length);
+      appState.desenrolados = sug.desenrolados;
+      appState.aluados = sug.aluados;
+      renderPhone();
+    }
+
+    function removePlayer(id) {
+      if (appState.players.length <= 3) {
+        appState.setupError = 'É preciso ter pelo menos 3 jogadores.';
+        renderPhone();
+        return;
+      }
+      appState.players = appState.players.filter(p => p.id !== id);
+      appState.setupError = '';
+      const sug = getSuggestedRoles(appState.players.length);
+      appState.desenrolados = sug.desenrolados;
+      appState.aluados = sug.aluados;
+      renderPhone();
+    }
+
+    function adjustRole(type, delta) {
+      const total = appState.players.length;
+      const nextD = type === 'desenrolados' ? appState.desenrolados + delta : appState.desenrolados;
+      const nextA = type === 'aluados' ? appState.aluados + delta : appState.aluados;
+      const nextC = total - nextD - nextA;
+      if (nextD < 0 || nextA < 0) return;
+      if (nextD + nextA < 1) {
+        showToast('É preciso ter pelo menos 1 Desenrolado ou 1 Aluado.');
+        return;
+      }
+      if (nextC < 2 || nextC <= nextD + nextA) {
+        showToast('Os Civis precisam ser maioria (mínimo 2).');
+        return;
+      }
+      appState.desenrolados = nextD;
+      appState.aluados = nextA;
+      renderPhone();
+    }
+
+    function setDeckFilter(filter) {
+      if (filter === 'custom' && appState.customPairs.length === 0) {
+        showToast('Cadastre ao menos 1 par em "Meus Pares" primeiro.');
+        return;
+      }
+      appState.deckFilter = filter;
+      renderPhone();
+    }
+
+    function startMatchFromSetup() {
+      // Assign roles according to current counts
+      const roles = [
+        ...Array(appState.desenrolados).fill('desenrolado'),
+        ...Array(appState.aluados).fill('aluado'),
+        ...Array(appState.players.length - appState.desenrolados - appState.aluados).fill('civil')
+      ];
+      appState.players.forEach((p, idx) => {
+        p.role = roles[idx] || 'civil';
+        p.alive = true;
+      });
+      appState.revealIndex = 0;
+      appState.revealStep = 'pass';
+      appState.roundNumber = 1;
+      // Ensure starter in round 1 is never an Aluado (US 17)
+      const nonAluadoIdx = appState.players.findIndex(p => p.role !== 'aluado');
+      appState.starterIndex = nonAluadoIdx >= 0 ? nonAluadoIdx : 0;
+      setPhoneScreen('reveal');
+      showToast('Partida iniciada! Passe o celular.');
+    }
+
+    // --- Reveal Actions ---
+    function nextRevealStep() {
+      if (appState.revealStep === 'pass') {
+        appState.revealStep = 'show';
+        renderPhone();
+      } else {
+        if (appState.revealIndex < appState.players.length - 1) {
+          appState.revealIndex++;
+          appState.revealStep = 'pass';
+          renderPhone();
+        } else {
+          setPhoneScreen('round');
+        }
+      }
+    }
+
+    function jumpRevealRole(role) {
+      const idx = appState.players.findIndex(p => p.role === role);
+      if (idx >= 0) {
+        appState.revealIndex = idx;
+        appState.revealStep = 'show';
+        renderPhone();
+      } else {
+        showToast(`Não há ${role} configurado nesta partida.`);
+      }
+    }
+
+    // --- Round & Elimination Actions ---
+    function confirmEliminatePlayer(playerId) {
+      const p = appState.players.find(pl => pl.id === playerId);
+      if (!p) return;
+      p.alive = false;
+      appState.lastEliminatedId = playerId;
+      closeModal();
+      setPhoneScreen('eliminated');
+    }
+
+    function triggerTieRound() {
+      appState.roundNumber++;
+      const alivePlayers = appState.players.filter(p => p.alive);
+      if (alivePlayers.length > 0) {
+        const nextStarter = alivePlayers[appState.roundNumber % alivePlayers.length];
+        appState.starterIndex = appState.players.findIndex(p => p.id === nextStarter.id);
+      }
+      renderPhone();
+      showToast(`Empate! Ninguém saiu. Iniciando Rodada ${appState.roundNumber}.`);
+    }
+
+    // --- Aluado Guess Actions ---
+    function submitAluadoGuess() {
+      const input = document.getElementById('aluado-guess-input');
+      const val = input ? input.value : '';
+      if (!val.trim()) {
+        showToast('Digite um palpite antes de confirmar.');
+        return;
+      }
+      const normGuess = normalizeGuess(val);
+      const normTarget = normalizeGuess(appState.civilWord);
+      if (normGuess === normTarget) {
+        appState.guessFeedback = 'right';
+        appState.winnerFaction = 'aluados';
+        appState.winReason = `O Aluado acertou a palavra dos Civis ("${appState.civilWord}")!`;
+        renderPhone();
+        showToast('Acertou na mosca! Vitória do Aluado!');
+      } else {
+        appState.guessFeedback = 'wrong';
+        renderPhone();
+        showToast('Errou o palpite! A palavra dos Civis continua secreta.');
+      }
+    }
+
+    // --- Words Management Actions ---
+    function saveCustomPair() {
+      const a = (document.getElementById('pair-a-input')?.value || '').trim();
+      const b = (document.getElementById('pair-b-input')?.value || '').trim();
+      if (!a || !b) {
+        appState.wordError = 'Preencha as duas palavras do par.';
+        renderPhone();
+        return;
+      }
+      if (normalizeGuess(a) === normalizeGuess(b)) {
+        appState.wordError = 'As duas palavras do par precisam ser diferentes.';
+        renderPhone();
+        return;
+      }
+      const isDup = appState.customPairs.some(p =>
+        p.id !== appState.editingPairId &&
+        ((normalizeGuess(p.a) === normalizeGuess(a) && normalizeGuess(p.b) === normalizeGuess(b)) ||
+         (normalizeGuess(p.a) === normalizeGuess(b) && normalizeGuess(p.b) === normalizeGuess(a)))
+      );
+      if (isDup) {
+        appState.wordError = 'Esse par já existe em Meus Pares.';
+        renderPhone();
+        return;
+      }
+      if (appState.editingPairId) {
+        const target = appState.customPairs.find(p => p.id === appState.editingPairId);
+        if (target) { target.a = a; target.b = b; }
+        appState.editingPairId = null;
+        showToast('Par atualizado!');
+      } else {
+        appState.customPairs.unshift({ id: 'c' + Date.now(), a, b });
+        showToast('Par salvo em Meus Pares!');
+      }
+      appState.wordError = '';
+      appState.pairInputA = '';
+      appState.pairInputB = '';
+      renderPhone();
+    }
+
+    function editCustomPair(id) {
+      const p = appState.customPairs.find(x => x.id === id);
+      if (!p) return;
+      appState.editingPairId = id;
+      appState.pairInputA = p.a;
+      appState.pairInputB = p.b;
+      appState.wordError = '';
+      renderPhone();
+    }
+
+    function deleteCustomPair(id) {
+      appState.customPairs = appState.customPairs.filter(x => x.id !== id);
+      if (appState.customPairs.length === 0 && appState.deckFilter === 'custom') {
+        appState.deckFilter = 'all';
+      }
+      renderPhone();
+      showToast('Par removido.');
+    }
+
+    function resetHistory() {
+      appState.usedPairIds = [];
+      renderPhone();
+      showToast('Histórico de pares usados reiniciado!');
+    }
+
+    // ---------------------------------------------------------
+    // 6. RENDER NAVIGATION, SPEC BOX, PHONE SCREENS & MODALS
+    // ---------------------------------------------------------
+    function renderScreenNav() {
+      const nav = document.getElementById('screen-nav-list');
+      nav.innerHTML = SCREEN_META.map(s => {
+        const active = appState.screen === s.id;
+        return `
+          <button onclick="setPhoneScreen('${s.id}')" class="text-left px-3.5 py-2.5 rounded-xl border-2 font-bold text-xs sm:text-sm flex items-center justify-between transition ${active ? 'bg-sol text-tinta border-tinta shadow-[3px_3px_0px_#1F1629]' : 'bg-cordel/60 hover:bg-cordel text-tinta/85 border-tinta/20'}">
+            <span class="flex items-center gap-2.5">
+              <span class="font-pixel text-[10px] px-1.5 py-0.5 rounded ${active ? 'bg-tinta text-sol' : 'bg-tinta/10 text-tinta'}">${s.num}</span>
+              <span>${s.title}</span>
+            </span>
+            <span class="text-[10px] font-mono opacity-75">${s.badge}</span>
+          </button>
+        `;
+      }).join('');
+
+      const current = SCREEN_META.find(s => s.id === appState.screen) || SCREEN_META[0];
+      document.getElementById('screen-spec-box').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-pixel text-xs text-barro">REGRAS DA TELA ${current.num}</span>
+          <span class="px-2 py-0.5 rounded bg-cordelDark text-[10px] font-bold text-tinta">${current.badge}</span>
+        </div>
+        <h4 class="font-display text-lg font-bold text-tinta">${current.title}</h4>
+        <ul class="space-y-2 text-xs sm:text-sm text-tinta/85 leading-relaxed">
+          ${current.rules.map(r => `<li class="flex gap-2"><span class="text-barro font-bold">•</span><span>${r}</span></li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function renderModal() {
+      const overlay = document.getElementById('phone-modal');
+      if (!appState.modal) {
+        overlay.classList.add('hidden');
+        overlay.innerHTML = '';
+        return;
+      }
+      overlay.classList.remove('hidden');
+
+      if (appState.modal.type === 'confirmEliminate') {
+        const p = appState.players.find(pl => pl.id === appState.modal.playerId);
+        overlay.innerHTML = `
+          <div class="bg-white w-full rounded-3xl p-5 border-3 border-tinta shadow-[6px_6px_0px_#1F1629] space-y-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-desenrolado/15 border-2 border-desenrolado flex items-center justify-center text-2xl">⚠️</div>
+            <div class="space-y-1">
+              <h4 class="font-display text-lg font-bold text-tinta">Eliminar ${p ? p.name : ''}?</h4>
+              <p class="text-xs text-tinta/75 leading-relaxed">
+                O papel real de <strong>${p ? p.name : ''}</strong> será revelado imediatamente para toda a roda.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button onclick="closeModal()" class="py-2.5 rounded-xl bg-cordel text-tinta font-bold text-xs border-2 border-tinta">Cancelar</button>
+              <button onclick="confirmEliminatePlayer(${p.id})" class="py-2.5 rounded-xl bg-desenrolado text-white font-bold text-xs border-2 border-tinta shadow-[0px_3px_0px_#1F1629]">Eliminar</button>
+            </div>
+          </div>
+        `;
+      } else if (appState.modal.type === 'confirmAbandon') {
+        overlay.innerHTML = `
+          <div class="bg-white w-full rounded-3xl p-5 border-3 border-tinta shadow-[6px_6px_0px_#1F1629] space-y-4 text-center">
+            <div class="space-y-1">
+              <h4 class="font-display text-lg font-bold text-tinta">Abandonar partida?</h4>
+              <p class="text-xs text-tinta/75 leading-relaxed">
+                A partida atual será encerrada sem alterar o Placar acumulado da Sessão.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="closeModal()" class="py-2.5 rounded-xl bg-cordel text-tinta font-bold text-xs border-2 border-tinta">Continuar</button>
+              <button onclick="setPhoneScreen('setup'); showToast('Partida abandonada. Placar mantido!');" class="py-2.5 rounded-xl bg-barro text-white font-bold text-xs border-2 border-tinta">Abandonar</button>
+            </div>
+          </div>
+        `;
+      } else if (appState.modal.type === 'howto') {
+        overlay.innerHTML = `
+          <div class="bg-cordel w-full max-h-[540px] rounded-3xl border-3 border-tinta shadow-[6px_6px_0px_#1F1629] flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-sol border-b-2 border-tinta flex items-center justify-between">
+              <span class="font-pixel text-xs text-tinta">COMO JOGAR</span>
+              <button onclick="closeModal()" class="px-2.5 py-1 rounded-lg bg-white border-2 border-tinta text-xs font-bold">Fechar ✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-xs text-tinta">
+              <div class="p-2.5 rounded-xl bg-mandacaru/15 border border-mandacaru/40">
+                <strong class="text-mandacaru">CIVIL (+2 pts):</strong> Todos recebem a mesma palavra. Vencem quando eliminam todos os Desenrolados e Aluados.
+              </div>
+              <div class="p-2.5 rounded-xl bg-desenrolado/15 border border-desenrolado/40">
+                <strong class="text-desenrolado">DESENROLADO (+10 pts):</strong> Recebe uma palavra parecida (sem saber que é Desenrolado!). Vence quando não há Aluados e resta no máximo 1 Civil.
+              </div>
+              <div class="p-2.5 rounded-xl bg-aluado/15 border border-aluado/40">
+                <strong class="text-aluado">ALUADO (+6 pts):</strong> Não recebe palavra! Vence na hora se acertar a palavra dos Civis ao ser eliminado, ou sobrevivendo sem Desenrolados e com no máx. 1 Civil.
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-tinta/20">
+                <strong>Empate & Duelo 1×1:</strong> Em caso de empate, façam um 2º turno rápido; se persistir, ninguém sai. Se sobrar 1 Desenrolado × 1 Aluado, o Aluado tem um palpite final pela palavra dos Civis!
+              </div>
+              <p class="text-[11px] text-tinta/60 text-center">O estado da sua partida continua salvo atrás desta janela.</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderPhone() {
+      const container = document.getElementById('phone-content');
+
+      // ==================== 01. INÍCIO ====================
+      if (appState.screen === 'home') {
+        container.innerHTML = `
+          <div class="flex-1 p-5 flex flex-col justify-between overflow-y-auto">
+            <div class="text-center space-y-3 pt-6">
+              <div class="w-20 h-20 mx-auto bg-sol rounded-3xl border-3 border-tinta p-2.5 shadow-[5px_5px_0px_#1F1629]">
+                ${renderPixelSVG(SPRITES.cactus)}
+              </div>
+              <div>
+                <h3 class="font-pixel text-3xl text-tinta tracking-tight">ARRODEIO</h3>
+                <p class="text-xs font-bold text-barro mt-1">Dedução e palavras na roda</p>
+              </div>
+              <div class="flex justify-center gap-3 pt-2">
+                <div class="w-11 h-11 p-1 rounded-xl bg-white border-2 border-tinta">${renderPixelSVG(SPRITES.civil)}</div>
+                <div class="w-11 h-11 p-1 rounded-xl bg-white border-2 border-tinta">${renderPixelSVG(SPRITES.desenrolado)}</div>
+                <div class="w-11 h-11 p-1 rounded-xl bg-white border-2 border-tinta">${renderPixelSVG(SPRITES.aluado)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-3 pb-2">
+              <div class="px-3 py-2 rounded-xl bg-white/80 border-2 border-tinta/15 text-center text-[11px] font-semibold text-tinta/75">
+                Último grupo salvo: <strong>${appState.players.length} jogadores</strong> (${appState.players.slice(0,3).map(p=>p.name).join(', ')}...)
+              </div>
+              <button onclick="setPhoneScreen('setup')" class="w-full py-4 rounded-2xl bg-barro text-white font-display font-bold text-lg btn-pixel">
+                Nova Sessão
+              </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="setPhoneScreen('words')" class="py-3 rounded-2xl bg-white text-tinta font-display font-bold text-sm btn-pixel">
+                  📚 Palavras
+                </button>
+                <button onclick="setPhoneScreen('howto')" class="py-3 rounded-2xl bg-sol text-tinta font-display font-bold text-sm btn-pixel">
+                  ❓ Como jogar
+                </button>
+              </div>
+              <p class="text-[10px] text-center font-bold text-tinta/50 pt-1">
+                100% Offline • Sem anúncios • Open Source (MIT)
+              </p>
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 02. CONFIGURAR SESSÃO ====================
+      else if (appState.screen === 'setup') {
+        const civis = appState.players.length - appState.desenrolados - appState.aluados;
+        const noCustom = appState.customPairs.length === 0;
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-white border-b-2 border-tinta flex items-center justify-between shrink-0">
+              <button onclick="setPhoneScreen('home')" class="text-xs font-extrabold text-tinta">← Início</button>
+              <span class="font-pixel text-xs text-tinta">NOVA SESSÃO</span>
+              <button onclick="openModal({type:'howto'})" class="w-7 h-7 rounded-lg bg-sol border-2 border-tinta font-bold text-xs">?</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+              <!-- Players -->
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-tinta space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-display font-bold text-sm">Jogadores (${appState.players.length}/16)</span>
+                  <span class="text-[10px] font-bold text-tinta/50">Mín. 3</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="setup-player-input" type="text" placeholder="Nome do jogador..." class="flex-1 px-3 py-2 rounded-xl bg-cordel border-2 border-tinta/30 text-xs font-bold focus:outline-none focus:border-tinta" onkeydown="if(event.key==='Enter') addPlayer()" />
+                  <button onclick="addPlayer()" class="px-3.5 py-2 rounded-xl bg-sol text-tinta font-pixel text-xs border-2 border-tinta">+</button>
+                </div>
+                ${appState.setupError ? `<div class="text-[11px] font-bold text-desenrolado">${appState.setupError}</div>` : ''}
+                <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-1">
+                  ${appState.players.map(p => `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cordel border border-tinta/40 text-xs font-bold">
+                      ${p.name}
+                      <button onclick="removePlayer(${p.id})" class="text-desenrolado font-extrabold hover:scale-110">×</button>
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Roles Distribution -->
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-tinta space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-display font-bold text-sm">Papéis da Partida</span>
+                  <span class="px-2 py-0.5 rounded bg-mandacaru/15 text-mandacaru font-pixel text-[10px]">${civis} CIVIS</span>
+                </div>
+                <div class="flex items-center justify-between py-1">
+                  <span class="text-xs font-bold text-desenrolado">Desenrolados</span>
+                  <div class="flex items-center gap-2.5">
+                    <button onclick="adjustRole('desenrolados', -1)" class="w-7 h-7 rounded-lg bg-cordel border-2 border-tinta font-pixel text-xs">-</button>
+                    <span class="font-pixel text-sm w-4 text-center">${appState.desenrolados}</span>
+                    <button onclick="adjustRole('desenrolados', 1)" class="w-7 h-7 rounded-lg bg-cordel border-2 border-tinta font-pixel text-xs">+</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between py-1 border-t border-tinta/10">
+                  <span class="text-xs font-bold text-aluado">Aluados</span>
+                  <div class="flex items-center gap-2.5">
+                    <button onclick="adjustRole('aluados', -1)" class="w-7 h-7 rounded-lg bg-cordel border-2 border-tinta font-pixel text-xs">-</button>
+                    <span class="font-pixel text-sm w-4 text-center">${appState.aluados}</span>
+                    <button onclick="adjustRole('aluados', 1)" class="w-7 h-7 rounded-lg bg-cordel border-2 border-tinta font-pixel text-xs">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Deck Filter -->
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-tinta space-y-2">
+                <span class="font-display font-bold text-sm block">Baralho de Palavras</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="setDeckFilter('all')" class="py-2 px-2 rounded-xl border-2 text-xs font-bold ${appState.deckFilter === 'all' ? 'bg-sol border-tinta text-tinta' : 'bg-cordel/50 border-tinta/20 text-tinta/70'}">
+                    Todos os Pares
+                  </button>
+                  <button onclick="setDeckFilter('custom')" class="py-2 px-2 rounded-xl border-2 text-xs font-bold ${noCustom ? 'opacity-45 bg-cordel border-tinta/20' : appState.deckFilter === 'custom' ? 'bg-sol border-tinta text-tinta' : 'bg-cordel/50 border-tinta/20 text-tinta/70'}">
+                    Só Meus Pares (${appState.customPairs.length})
+                  </button>
+                </div>
+                ${noCustom ? `<p class="text-[10px] font-semibold text-barro">Cadastre pares em "Palavras" para jogar só com Meus Pares.</p>` : ''}
+              </div>
+            </div>
+
+            <div class="p-4 bg-cordel border-t-2 border-tinta/10 shrink-0">
+              <button onclick="startMatchFromSetup()" class="w-full py-3.5 rounded-2xl bg-barro text-white font-display font-bold text-base btn-pixel">
+                Começar Partida →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 03. ENTREGA SECRETA DE PALAVRAS ====================
+      else if (appState.screen === 'reveal') {
+        const player = appState.players[appState.revealIndex] || appState.players[0];
+        const isAluado = player.role === 'aluado';
+        const wordToShow = player.role === 'desenrolado' ? appState.desenroladoWord : appState.civilWord;
+
+        container.innerHTML = `
+          <div class="flex-1 p-4 flex flex-col justify-between overflow-y-auto">
+            <!-- Top Progress & Quick Role Preview Bar -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="px-2.5 py-0.5 rounded-lg bg-white border-2 border-tinta font-pixel text-[10px]">
+                  JOGADOR ${appState.revealIndex + 1}/${appState.players.length}
+                </span>
+                <button onclick="openModal({type:'howto'})" class="px-2 py-0.5 rounded-lg bg-sol border border-tinta text-[10px]">Como jogar</button>
+              </div>
+              <div class="flex items-center gap-1 text-[10px] font-bold">
+                <span class="text-tinta/60">Testar:</span>
+                <button onclick="jumpRevealRole('civil')" class="px-2 py-0.5 rounded bg-white border border-tinta/30">Civil</button>
+                <button onclick="jumpRevealRole('desenrolado')" class="px-2 py-0.5 rounded bg-white border border-tinta/30">Desenrolado</button>
+                <button onclick="jumpRevealRole('aluado')" class="px-2 py-0.5 rounded bg-aluado/20 border border-aluado text-aluado">Aluado</button>
+              </div>
+            </div>
+
+            <!-- Main Card -->
+            ${appState.revealStep === 'pass' ? `
+              <div class="bg-white border-3 border-tinta rounded-3xl p-6 text-center space-y-4 shadow-[6px_6px_0px_#1F1629] my-auto">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-sol/30 border-2 border-tinta flex items-center justify-center text-3xl">
+                  🤝
+                </div>
+                <div class="space-y-1">
+                  <div class="font-pixel text-[11px] text-barro">PASSE O CELULAR PARA</div>
+                  <h4 class="font-display text-3xl font-bold text-tinta">${player.name}</h4>
+                </div>
+                <p class="text-xs font-semibold text-tinta/70 leading-relaxed">
+                  Só <strong>${player.name}</strong> pode olhar a tela agora. Quando estiver pronto, toque abaixo.
+                </p>
+              </div>
+            ` : isAluado ? `
+              <div class="bg-white border-3 border-aluado rounded-3xl p-5 text-center space-y-3 shadow-[6px_6px_0px_#7C5CFF] my-auto">
+                <span class="inline-block px-3 py-1 rounded-lg bg-aluado text-white font-pixel text-xs border-2 border-tinta">
+                  VOCÊ É O ALUADO!
+                </span>
+                <div class="w-24 h-24 mx-auto animate-bob">
+                  ${renderPixelSVG(SPRITES.aluado)}
+                </div>
+                <div class="p-3 rounded-2xl bg-aluado/10 border-2 border-aluado/30">
+                  <div class="font-display text-lg font-bold text-aluado">Sem palavra secreta</div>
+                  <p class="text-xs font-semibold text-tinta/80 mt-1">
+                    Escute bem as dicas da roda, disfarce e tente descobrir a palavra dos Civis!
+                  </p>
+                </div>
+              </div>
+            ` : `
+              <div class="bg-white border-3 border-tinta rounded-3xl p-5 text-center space-y-3 shadow-[6px_6px_0px_#1F1629] my-auto">
+                <span class="inline-block px-3 py-1 rounded-lg bg-sol text-tinta font-pixel text-[10px] border-2 border-tinta">
+                  SUA PALAVRA SECRETA
+                </span>
+                <div class="w-20 h-20 mx-auto animate-bob">
+                  ${renderPixelSVG(SPRITES.mystery)}
+                </div>
+                <div class="py-3 px-4 rounded-2xl bg-cordel border-2 border-tinta">
+                  <div class="font-display text-3xl font-bold tracking-wide text-tinta">${wordToShow}</div>
+                </div>
+                <p class="text-[11px] font-semibold text-tinta/70 leading-snug">
+                  Memorize sua palavra! Você não sabe se é Civil ou Desenrolado — fique atento às dicas.
+                </p>
+              </div>
+            `}
+
+            <button onclick="nextRevealStep()" class="w-full py-3.5 rounded-2xl ${appState.revealStep === 'pass' ? 'bg-barro text-white' : 'bg-sol text-tinta'} font-display font-bold text-base btn-pixel">
+              ${appState.revealStep === 'pass' ? 'Revelar minha carta' : (appState.revealIndex < appState.players.length - 1 ? 'Esconder e passar →' : 'Esconder e começar Rodada 1 →')}
+            </button>
+          </div>
+        `;
+      }
+
+      // ==================== 04. RODADA & VOTAÇÃO ====================
+      else if (appState.screen === 'round') {
+        const starter = appState.players[appState.starterIndex] || appState.players.find(p => p.alive) || appState.players[0];
+        const alivePlayers = appState.players.filter(p => p.alive);
+
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-white border-b-2 border-tinta flex items-center justify-between shrink-0">
+              <span class="px-2.5 py-0.5 rounded-lg bg-barro text-white font-pixel text-[10px] border border-tinta">RODADA ${appState.roundNumber}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openModal({type:'howto'})" class="px-2.5 py-1 rounded-lg bg-sol border-2 border-tinta font-bold text-[11px]">Como jogar</button>
+                <button onclick="openModal({type:'confirmAbandon'})" class="px-2 py-1 rounded-lg bg-cordel border-2 border-tinta font-bold text-[11px] text-desenrolado">Sair</button>
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+              <!-- Starter Highlight -->
+              <div class="bg-sol/35 rounded-2xl p-3.5 border-2 border-tinta flex items-center justify-between">
+                <div>
+                  <div class="font-pixel text-[10px] text-tinta/70">COMEÇA A DICA (SENTIDO HORÁRIO)</div>
+                  <div class="font-display text-xl font-bold text-tinta">${starter.name}</div>
+                </div>
+                <span class="text-2xl">🗣️</span>
+              </div>
+
+              <!-- Alive Players to Eliminate -->
+              <div class="space-y-1.5">
+                <div class="text-xs font-extrabold text-tinta">Quem a roda decidiu eliminar?</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${alivePlayers.map(p => `
+                    <button onclick="openModal({type:'confirmEliminate', playerId:${p.id}})" class="p-3 rounded-2xl bg-white border-2 border-tinta text-left hover:bg-desenrolado/10 active:translate-y-0.5 transition shadow-[3px_3px_0px_#1F1629]">
+                      <div class="font-display font-bold text-sm text-tinta truncate">${p.name}</div>
+                      <div class="text-[10px] font-bold text-barro mt-0.5">Toque para eliminar</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Tie Button + Reminder (US 22) -->
+              <div class="bg-white rounded-2xl p-3 border-2 border-tinta/30 space-y-2">
+                <p class="text-[10px] font-semibold text-tinta/70 leading-snug">
+                  <strong>Deu empate?</strong> Façam um 2º turno rápido só entre os empatados. Se continuar empatado:
+                </p>
+                <button onclick="triggerTieRound()" class="w-full py-2.5 rounded-xl bg-cordel text-tinta font-display font-bold text-xs border-2 border-tinta hover:bg-cordelDark">
+                  🤝 Empate — ninguém saiu
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 05. REVELAÇÃO DO ELIMINADO ====================
+      else if (appState.screen === 'eliminated') {
+        const elim = appState.players.find(p => p.id === appState.lastEliminatedId) || appState.players[2];
+        const roleInfo = {
+          civil: { label: 'CIVIL', color: 'bg-mandacaru', border: 'border-mandacaru', sprite: SPRITES.civil, msg: 'Vixe! A roda eliminou um Civil...' },
+          desenrolado: { label: 'DESENROLADO', color: 'bg-desenrolado', border: 'border-desenrolado', sprite: SPRITES.desenrolado, msg: 'A casa caiu! Vocês pegaram um Desenrolado!' },
+          aluado: { label: 'ALUADO', color: 'bg-aluado', border: 'border-aluado', sprite: SPRITES.aluado, msg: 'Pegaram o Aluado! Mas ele ainda tem direito a um palpite!' }
+        }[elim.role];
+
+        container.innerHTML = `
+          <div class="flex-1 p-5 flex flex-col justify-between text-center">
+            <div class="pt-2">
+              <span class="font-pixel text-[11px] text-tinta/60">ELIMINADO DA RODADA</span>
+              <h3 class="font-display text-3xl font-bold text-tinta mt-1">${elim.name}</h3>
+            </div>
+
+            <div class="bg-white border-3 ${roleInfo.border} rounded-3xl p-6 space-y-4 shadow-[6px_6px_0px_#1F1629]">
+              <span class="inline-block px-3.5 py-1 rounded-xl ${roleInfo.color} text-white font-pixel text-xs border-2 border-tinta">
+                ERA ${roleInfo.label}!
+              </span>
+              <div class="w-28 h-28 mx-auto animate-bob">
+                ${renderPixelSVG(roleInfo.sprite)}
+              </div>
+              <p class="text-sm font-bold text-tinta/85 leading-snug">
+                ${roleInfo.msg}
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              ${elim.role === 'aluado' ? `
+                <button onclick="setPhoneScreen('guess')" class="w-full py-3.5 rounded-2xl bg-aluado text-white font-display font-bold text-base btn-pixel">
+                  Ir para Palpite do Aluado →
+                </button>
+              ` : `
+                <button onclick="appState.roundNumber++; setPhoneScreen('round');" class="w-full py-3.5 rounded-2xl bg-barro text-white font-display font-bold text-base btn-pixel">
+                  Ir para Próxima Rodada →
+                </button>
+                <button onclick="setPhoneScreen('summary')" class="w-full py-2.5 rounded-xl bg-white text-tinta font-bold text-xs border-2 border-tinta">
+                  Ver Resumo de Fim de Partida
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 06. PALPITE DO ALUADO ====================
+      else if (appState.screen === 'guess') {
+        container.innerHTML = `
+          <div class="flex-1 p-5 flex flex-col justify-between overflow-y-auto">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-aluado text-white font-pixel text-[10px] border border-tinta">PALPITE DO ALUADO</span>
+              <button onclick="appState.guessMode = appState.guessMode === 'eliminated' ? 'duel' : 'eliminated'; appState.guessFeedback = null; renderPhone();" class="text-[10px] font-bold underline text-aluado">
+                Alternar: ${appState.guessMode === 'eliminated' ? 'Eliminação' : 'Duelo 1×1'}
+              </button>
+            </div>
+
+            <div class="bg-white border-3 border-aluado rounded-3xl p-5 text-center space-y-3 shadow-[6px_6px_0px_#7C5CFF] my-3">
+              <div class="w-20 h-20 mx-auto animate-bob">
+                ${renderPixelSVG(SPRITES.aluado)}
+              </div>
+              <h3 class="font-display text-xl font-bold text-tinta">
+                ${appState.guessMode === 'duel' ? 'Duelo Final: 1 Desenrolado × 1 Aluado!' : 'Última chance do Aluado!'}
+              </h3>
+              <p class="text-xs font-semibold text-tinta/75 leading-relaxed">
+                Qual é a palavra secreta dos <strong>Civis</strong>? (Acentos e maiúsculas são ignorados, mas a grafia precisa ser exata.)
+              </p>
+
+              <input id="aluado-guess-input" type="text" placeholder="Digite a palavra (ex: cuscuz)" class="w-full px-3.5 py-3 rounded-xl bg-cordel border-2 border-tinta font-display font-bold text-center text-base focus:outline-none" onkeydown="if(event.key==='Enter') submitAluadoGuess()" />
+
+              ${appState.guessFeedback === 'right' ? `
+                <div class="p-2.5 rounded-xl bg-mandacaru/15 border border-mandacaru text-xs font-bold text-mandacaru">
+                  🎯 Na mosca! Vitória imediata do Aluado (+6 pts)!
+                </div>
+              ` : appState.guessFeedback === 'wrong' ? `
+                <div class="p-2.5 rounded-xl bg-desenrolado/15 border border-desenrolado text-xs font-bold text-desenrolado">
+                  ❌ Errou! A palavra dos Civis permanece escondida.
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="space-y-2">
+              ${appState.guessFeedback === 'right' ? `
+                <button onclick="setPhoneScreen('summary')" class="w-full py-3.5 rounded-2xl bg-aluado text-white font-display font-bold text-base btn-pixel">
+                  Ver Resumo & Placar →
+                </button>
+              ` : appState.guessFeedback === 'wrong' ? `
+                <button onclick="setPhoneScreen(appState.guessMode === 'duel' ? 'summary' : 'round')" class="w-full py-3.5 rounded-2xl bg-barro text-white font-display font-bold text-base btn-pixel">
+                  ${appState.guessMode === 'duel' ? 'Vitória dos Desenrolados →' : 'Continuar Partida →'}
+                </button>
+              ` : `
+                <button onclick="submitAluadoGuess()" class="w-full py-3.5 rounded-2xl bg-aluado text-white font-display font-bold text-base btn-pixel">
+                  Confirmar Palpite
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 07. RESUMO & PLACAR DA SESSÃO ====================
+      else if (appState.screen === 'summary') {
+        const sorted = [...appState.players].sort((a, b) => b.score - a.score);
+        const bannerColor = appState.winnerFaction === 'civis' ? 'bg-mandacaru' : appState.winnerFaction === 'desenrolados' ? 'bg-desenrolado' : 'bg-aluado';
+        const bannerTitle = appState.winnerFaction === 'civis' ? 'VITÓRIA DOS CIVIS!' : appState.winnerFaction === 'desenrolados' ? 'VITÓRIA DOS DESENROLADOS!' : 'VITÓRIA DOS ALUADOS!';
+
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="${bannerColor} text-white p-4 text-center border-b-3 border-tinta shrink-0">
+              <div class="font-pixel text-sm">${bannerTitle}</div>
+              <p class="text-xs font-semibold opacity-95 mt-1">${appState.winReason}</p>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+              <!-- Words Revealed -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-white p-2.5 rounded-2xl border-2 border-tinta text-center">
+                  <div class="text-[10px] font-bold text-mandacaru uppercase">Palavra Civis</div>
+                  <div class="font-display font-bold text-base text-tinta">${appState.civilWord}</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl border-2 border-tinta text-center">
+                  <div class="text-[10px] font-bold text-desenrolado uppercase">Palavra Desenrolados</div>
+                  <div class="font-display font-bold text-base text-tinta">${appState.desenroladoWord}</div>
+                </div>
+              </div>
+
+              <!-- Session Scoreboard -->
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-tinta space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-pixel text-[11px] text-tinta">PLACAR DA SESSÃO</span>
+                  <span class="text-[10px] font-bold text-tinta/60">Pontos + Papel</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${sorted.map((p, idx) => {
+                    const roleBadge = p.role === 'civil' ? 'bg-mandacaru/15 text-mandacaru' : p.role === 'desenrolado' ? 'bg-desenrolado/15 text-desenrolado' : 'bg-aluado/15 text-aluado';
+                    const ptsAdded = (appState.winnerFaction === 'civis' && p.role === 'civil') ? '+2' : (appState.winnerFaction === 'desenrolados' && p.role === 'desenrolado') ? '+10' : (appState.winnerFaction === 'aluados' && p.role === 'aluado') ? '+6' : '';
+                    return `
+                      <div class="flex items-center justify-between py-1.5 px-2 rounded-xl ${idx === 0 ? 'bg-sol/25' : 'bg-cordel/50'} text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="font-pixel text-[10px] w-4">${idx + 1}º</span>
+                          <span class="font-bold truncate">${p.name}</span>
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${roleBadge}">${p.role}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${ptsAdded ? `<span class="text-[10px] font-extrabold text-mandacaru">${ptsAdded}</span>` : ''}
+                          <span class="font-pixel text-xs">${p.score} pts</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-cordel border-t-2 border-tinta/10 grid grid-cols-2 gap-2 shrink-0">
+              <button onclick="setPhoneScreen('home'); showToast('Sessão encerrada e placar zerado.');" class="py-3 rounded-xl bg-white text-tinta font-display font-bold text-xs border-2 border-tinta">
+                Encerrar Sessão
+              </button>
+              <button onclick="setPhoneScreen('setup'); showToast('Placar mantido para nova partida!');" class="py-3 rounded-xl bg-barro text-white font-display font-bold text-xs btn-pixel">
+                Nova Partida →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 08. PALAVRAS & HISTÓRICO ====================
+      else if (appState.screen === 'words') {
+        const totalAvailable = DEFAULT_PAIRS.length + appState.customPairs.length;
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-white border-b-2 border-tinta flex items-center justify-between shrink-0">
+              <button onclick="setPhoneScreen('home')" class="text-xs font-extrabold text-tinta">← Início</button>
+              <span class="font-pixel text-xs text-tinta">PALAVRAS</span>
+              <button onclick="resetHistory()" class="text-[10px] font-bold text-barro underline">Reiniciar hist.</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 p-3 pb-0 gap-2 shrink-0">
+              <button onclick="appState.wordsTab='custom'; renderPhone();" class="py-2 rounded-xl border-2 text-xs font-bold ${appState.wordsTab==='custom' ? 'bg-sol border-tinta text-tinta' : 'bg-white border-tinta/20 text-tinta/60'}">
+                Meus Pares (${appState.customPairs.length})
+              </button>
+              <button onclick="appState.wordsTab='default'; renderPhone();" class="py-2 rounded-xl border-2 text-xs font-bold ${appState.wordsTab==='default' ? 'bg-sol border-tinta text-tinta' : 'bg-white border-tinta/20 text-tinta/60'}">
+                Padrão (${DEFAULT_PAIRS.length}/90)
+              </button>
+            </div>
+
+            <div class="px-3 pt-2 text-[10px] font-bold text-tinta/65 flex justify-between">
+              <span>Usados no histórico: ${appState.usedPairIds.length}/${totalAvailable}</span>
+              <span>Não repetem até esgotar</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 space-y-3">
+              ${appState.wordsTab === 'custom' ? `
+                <!-- Add / Edit Form -->
+                <div class="bg-white rounded-2xl p-3 border-2 border-tinta space-y-2">
+                  <div class="text-[11px] font-extrabold text-tinta">${appState.editingPairId ? 'Editando par:' : 'Novo par personalizado:'}</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input id="pair-a-input" value="${appState.pairInputA}" placeholder="Palavra 1" class="px-2.5 py-2 rounded-xl bg-cordel border border-tinta/40 text-xs font-bold" />
+                    <input id="pair-b-input" value="${appState.pairInputB}" placeholder="Palavra 2" class="px-2.5 py-2 rounded-xl bg-cordel border border-tinta/40 text-xs font-bold" />
+                  </div>
+                  ${appState.wordError ? `<div class="text-[10px] font-bold text-desenrolado">${appState.wordError}</div>` : ''}
+                  <button onclick="saveCustomPair()" class="w-full py-2 rounded-xl bg-barro text-white font-display font-bold text-xs border-2 border-tinta">
+                    ${appState.editingPairId ? 'Salvar alteração' : '+ Adicionar Par'}
+                  </button>
+                </div>
+
+                <!-- Custom List -->
+                <div class="space-y-1.5">
+                  ${appState.customPairs.length === 0 ? `
+                    <div class="p-4 text-center text-xs font-semibold text-tinta/60 bg-white/60 rounded-2xl border border-dashed border-tinta/30">
+                      Nenhum par cadastrado ainda. Crie o primeiro acima!
+                    </div>
+                  ` : appState.customPairs.map(p => `
+                    <div class="bg-white px-3 py-2.5 rounded-xl border-2 border-tinta/80 flex items-center justify-between gap-2 text-xs">
+                      <div class="font-bold truncate">${p.a} <span class="text-barro">×</span> ${p.b}</div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="editCustomPair('${p.id}')" class="px-2 py-1 rounded bg-cordel text-[10px] font-bold">Editar</button>
+                        <button onclick="deleteCustomPair('${p.id}')" class="px-2 py-1 rounded bg-desenrolado/15 text-desenrolado text-[10px] font-bold">Excluir</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="text-[11px] font-semibold text-tinta/70 px-1">
+                  Baralho oficial curado em pt-BR (somente leitura):
+                </div>
+                <div class="space-y-1.5">
+                  ${DEFAULT_PAIRS.map(p => {
+                    const used = appState.usedPairIds.includes(p.id);
+                    return `
+                      <div class="bg-white/90 px-3 py-2.5 rounded-xl border border-tinta/25 flex items-center justify-between text-xs">
+                        <span class="font-bold">${p.a} <span class="text-tinta/40">×</span> ${p.b}</span>
+                        <span class="text-[10px] font-bold ${used ? 'text-tinta/40' : 'text-mandacaru'}">${used ? 'Já jogado' : 'Disponível'}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== 09. COMO JOGAR ====================
+      else if (appState.screen === 'howto') {
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-sol border-b-2 border-tinta flex items-center justify-between shrink-0">
+              <button onclick="setPhoneScreen('home')" class="text-xs font-extrabold text-tinta">← Voltar</button>
+              <span class="font-pixel text-xs text-tinta">COMO JOGAR</span>
+              <span class="w-10"></span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs text-tinta">
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-tinta space-y-1.5">
+                <div class="font-pixel text-[11px] text-barro">1. OS 3 PAPÉIS</div>
+                <p><strong>Civil (+2 pts):</strong> Todos recebem a mesma palavra.</p>
+                <p><strong>Desenrolado (+10 pts):</strong> Recebe uma palavra parecida, sem saber que é Desenrolado.</p>
+                <p><strong>Aluado (+6 pts):</strong> Não recebe palavra e tenta descobrir ouvindo a roda.</p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-tinta space-y-1.5">
+                <div class="font-pixel text-[11px] text-mandacaru">2. RODADAS E EMPATE</div>
+                <p>O app sorteia quem começa (o Aluado nunca começa a 1ª rodada). Cada um dá 1 dica no sentido horário e a roda vota em quem sai.</p>
+                <p>Em empate, façam um 2º turno rápido; se persistir, toque em <strong>Empate — ninguém saiu</strong>.</p>
+              </div>
+
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-tinta space-y-1.5">
+                <div class="font-pixel text-[11px] text-aluado">3. CONDIÇÕES DE VITÓRIA</div>
+                <p>• <strong>Civis:</strong> eliminam todos os Desenrolados e Aluados.</p>
+                <p>• <strong>Desenrolados:</strong> 0 Aluados vivos e no máximo 1 Civil vivo.</p>
+                <p>• <strong>Aluados:</strong> acertam o Palpite do Aluado ou ficam sem Desenrolados e com no máx. 1 Civil.</p>
+                <p>• <strong>Duelo 1×1 (Desenrolado × Aluado):</strong> Palpite final do Aluado decide tudo!</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderAll() {
+      renderScreenNav();
+      renderPhone();
+      renderModal();
+    }
+
+    // ---------------------------------------------------------
+    // 7. INITIALIZE ON LOAD
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      // Logo & Hero Sprites
+      document.getElementById('logo-cactus').innerHTML = renderPixelSVG(SPRITES.cactus);
+      document.getElementById('hero-civil').innerHTML = renderPixelSVG(SPRITES.civil);
+      document.getElementById('hero-desenrolado').innerHTML = renderPixelSVG(SPRITES.desenrolado);
+      document.getElementById('hero-aluado').innerHTML = renderPixelSVG(SPRITES.aluado);
+
+      // Character Cards
+      document.getElementById('card-civil').innerHTML = renderPixelSVG(SPRITES.civil);
+      document.getElementById('card-desenrolado').innerHTML = renderPixelSVG(SPRITES.desenrolado);
+      document.getElementById('card-aluado').innerHTML = renderPixelSVG(SPRITES.aluado);
+
+      // Palette & Full Interactive Prototype
+      renderPalette();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -7,10 +7,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { CompactButton } from '../components/CompactButton';
-import { ErrorBanner } from '../components/ErrorBanner';
-import { PrimaryButton } from '../components/PrimaryButton';
-import { SecondaryButton } from '../components/SecondaryButton';
 import { WORD_PAIR_VALIDATION_ERROR_TEXT } from '../game/labels';
 import type { WordPair, WordPairValidationError } from '../game/types';
 import { theme } from '../theme/theme';
@@ -29,6 +25,7 @@ const WORD_PAIR_ACTION_ERROR_TEXT: Record<WordPairActionError, string> = {
 interface WordPairsScreenProps {
   readonly defaultPairs: readonly WordPair[];
   readonly customPairs: readonly WordPair[];
+  readonly usedPairIds?: readonly string[];
   readonly usedPairCount: number;
   readonly onAddPair: (
     words: readonly [string, string],
@@ -45,6 +42,7 @@ interface WordPairsScreenProps {
 export function WordPairsScreen({
   defaultPairs,
   customPairs,
+  usedPairIds = [],
   usedPairCount,
   onAddPair,
   onUpdatePair,
@@ -52,6 +50,7 @@ export function WordPairsScreen({
   onResetHistory,
   onBack,
 }: WordPairsScreenProps) {
+  const [activeTab, setActiveTab] = useState<'custom' | 'default'>('custom');
   const [firstWord, setFirstWord] = useState('');
   const [secondWord, setSecondWord] = useState('');
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
@@ -59,6 +58,7 @@ export function WordPairsScreen({
   const [historyMessage, setHistoryMessage] = useState<string | null>(null);
 
   const totalPairsCount = defaultPairs.length + customPairs.length;
+  const usedIdSet = useMemo(() => new Set(usedPairIds), [usedPairIds]);
 
   const clearForm = () => {
     setFirstWord('');
@@ -81,6 +81,7 @@ export function WordPairsScreen({
   };
 
   const handleStartEdit = (pair: WordPair) => {
+    setActiveTab('custom');
     setEditingPairId(pair.id);
     setFirstWord(pair.words[0]);
     setSecondWord(pair.words[1]);
@@ -100,369 +101,475 @@ export function WordPairsScreen({
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.container}
-      keyboardShouldPersistTaps="handled"
-    >
-      <View style={styles.topRow}>
-        <CompactButton label="← Voltar" onPress={onBack} tone="neutral" />
-      </View>
+    <View style={styles.screen}>
+      <View style={styles.topBar}>
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          style={styles.backHit}
+        >
+          <Text style={styles.backText}>← Voltar</Text>
+        </Pressable>
 
-      <View style={styles.header}>
-        <Text style={styles.title}>Pares de Palavras</Text>
-        <Text style={styles.subtitle}>
-          Gerencie Meus Pares e consulte os Pares Padrão do jogo.
-        </Text>
-      </View>
+        <Text style={styles.topBarTitle}>PALAVRAS</Text>
 
-      <View style={styles.historyCard}>
-        <View style={styles.historyHeader}>
-          <View style={styles.historyInfo}>
-            <Text style={styles.sectionTitle}>Histórico de uso</Text>
-            <Text style={styles.sectionHint}>
-              {usedPairCount} de {totalPairsCount} pares já jogados sem repetição
-            </Text>
-          </View>
-        </View>
-        <SecondaryButton
-          label="Reiniciar histórico"
+        <Pressable
           onPress={() => void handleResetHistory()}
-        />
-        {historyMessage ? (
-          <Text style={styles.historyFeedback}>{historyMessage}</Text>
-        ) : null}
+          accessibilityRole="button"
+          accessibilityLabel="Reiniciar histórico"
+          style={styles.resetHit}
+        >
+          <Text style={styles.resetText}>Reiniciar hist.</Text>
+        </Pressable>
       </View>
 
-      <View style={styles.customSectionCard}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>
+      <View style={styles.tabsRow}>
+        <Pressable
+          style={[styles.tabButton, activeTab === 'custom' && styles.tabActive]}
+          onPress={() => setActiveTab('custom')}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: activeTab === 'custom' }}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === 'custom' && styles.tabTextActive,
+            ]}
+          >
             Meus Pares ({customPairs.length})
           </Text>
-          <View style={styles.editableBadge}>
-            <Text style={styles.editableBadgeText}>Editável</Text>
-          </View>
-        </View>
+        </Pressable>
 
-        <View style={styles.form}>
-          <Text style={styles.formTitle}>
-            {editingPairId ? 'Editando par' : 'Novo par em Meus Pares'}
+        <Pressable
+          style={[styles.tabButton, activeTab === 'default' && styles.tabActive]}
+          onPress={() => setActiveTab('default')}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: activeTab === 'default' }}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === 'default' && styles.tabTextActive,
+            ]}
+          >
+            Padrão ({defaultPairs.length})
           </Text>
-          <TextInput
-            style={styles.input}
-            value={firstWord}
-            onChangeText={(value) => {
-              setFirstWord(value);
-              if (errorMessage) setErrorMessage(null);
-            }}
-            placeholder="Primeira palavra (ex.: Cuscuz)"
-            placeholderTextColor={theme.colors.textSecondary}
-            accessibilityLabel="Primeira palavra"
-            autoCapitalize="sentences"
-            returnKeyType="next"
-          />
-          <TextInput
-            style={styles.input}
-            value={secondWord}
-            onChangeText={(value) => {
-              setSecondWord(value);
-              if (errorMessage) setErrorMessage(null);
-            }}
-            placeholder="Segunda palavra (ex.: Tapioca)"
-            placeholderTextColor={theme.colors.textSecondary}
-            accessibilityLabel="Segunda palavra"
-            autoCapitalize="sentences"
-            returnKeyType="done"
-          />
-
-          {errorMessage ? <ErrorBanner message={errorMessage} compact /> : null}
-
-          <PrimaryButton
-            label={editingPairId ? 'Salvar alterações' : 'Adicionar par'}
-            onPress={() => void handleSubmit()}
-          />
-
-          {editingPairId ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.cancelEditButton,
-                pressed && styles.buttonPressed,
-              ]}
-              onPress={clearForm}
-              accessibilityRole="button"
-            >
-              <Text style={styles.cancelEditButtonText}>Cancelar edição</Text>
-            </Pressable>
-          ) : null}
-        </View>
-
-        {customPairs.length === 0 ? (
-          <Text style={styles.emptyText}>
-            Você ainda não cadastrou nenhum par em Meus Pares.
-          </Text>
-        ) : (
-          <View style={styles.pairList}>
-            {customPairs.map((pair) => (
-              <View key={pair.id} style={styles.customPairRow}>
-                <Text style={styles.pairText}>
-                  {pair.words[0]} • {pair.words[1]}
-                </Text>
-                <View style={styles.pairActions}>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.smallActionButton,
-                      pressed && styles.buttonPressed,
-                    ]}
-                    onPress={() => handleStartEdit(pair)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Editar par ${pair.words[0]} e ${pair.words[1]}`}
-                  >
-                    <Text style={styles.editActionText}>Editar</Text>
-                  </Pressable>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.smallActionButton,
-                      styles.deleteSmallButton,
-                      pressed && styles.buttonPressed,
-                    ]}
-                    onPress={() => void handleDelete(pair.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Excluir par ${pair.words[0]} e ${pair.words[1]}`}
-                  >
-                    <Text style={styles.deleteActionText}>Excluir</Text>
-                  </Pressable>
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
+        </Pressable>
       </View>
 
-      <View style={styles.defaultSectionCard}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>
-            Pares Padrão ({defaultPairs.length})
-          </Text>
-          <View style={styles.readOnlyBadge}>
-            <Text style={styles.readOnlyBadgeText}>Somente leitura</Text>
-          </View>
-        </View>
-        <Text style={styles.sectionHint}>
-          Conjunto curado de Pares Padrão embutido no aplicativo para jogar a qualquer hora.
+      <View style={styles.historyStrip}>
+        <Text style={styles.historyText}>
+          Usados no histórico: {usedPairCount}/{totalPairsCount}
         </Text>
-
-        <View style={styles.pairList}>
-          {defaultPairs.map((pair) => (
-            <View key={pair.id} style={styles.defaultPairRow}>
-              <Text style={styles.pairText}>
-                {pair.words[0]} • {pair.words[1]}
-              </Text>
-            </View>
-          ))}
-        </View>
+        <Text style={styles.historyText}>Não repetem até esgotar</Text>
       </View>
-    </ScrollView>
+
+      {historyMessage ? (
+        <View style={styles.historyFeedbackWrap}>
+          <Text style={styles.historyFeedback}>{historyMessage}</Text>
+        </View>
+      ) : null}
+
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        {activeTab === 'custom' ? (
+          <>
+            <View style={styles.formCard}>
+              <Text style={styles.formTitle}>
+                {editingPairId ? 'Editando par:' : 'Novo par personalizado:'}
+              </Text>
+
+              <View style={styles.inputsRow}>
+                <TextInput
+                  style={styles.input}
+                  value={firstWord}
+                  onChangeText={(value) => {
+                    setFirstWord(value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  placeholder="Palavra 1"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  accessibilityLabel="Primeira palavra"
+                  autoCapitalize="sentences"
+                  returnKeyType="next"
+                />
+                <TextInput
+                  style={styles.input}
+                  value={secondWord}
+                  onChangeText={(value) => {
+                    setSecondWord(value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  placeholder="Palavra 2"
+                  placeholderTextColor={theme.colors.textSecondary}
+                  accessibilityLabel="Segunda palavra"
+                  autoCapitalize="sentences"
+                  returnKeyType="done"
+                  onSubmitEditing={() => void handleSubmit()}
+                />
+              </View>
+
+              {errorMessage ? (
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              ) : null}
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.submitButton,
+                  pressed && styles.submitButtonPressed,
+                ]}
+                onPress={() => void handleSubmit()}
+                accessibilityRole="button"
+              >
+                <Text style={styles.submitButtonText}>
+                  {editingPairId ? 'Salvar alteração' : '+ Adicionar Par'}
+                </Text>
+              </Pressable>
+
+              {editingPairId ? (
+                <Pressable
+                  style={styles.cancelEditButton}
+                  onPress={clearForm}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.cancelEditText}>Cancelar edição</Text>
+                </Pressable>
+              ) : null}
+            </View>
+
+            {customPairs.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyText}>
+                  Nenhum par cadastrado ainda. Crie o primeiro acima!
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.pairList}>
+                {customPairs.map((pair) => (
+                  <View key={pair.id} style={styles.customPairRow}>
+                    <Text style={styles.pairText} numberOfLines={1}>
+                      {pair.words[0]} <Text style={styles.pairCross}>×</Text>{' '}
+                      {pair.words[1]}
+                    </Text>
+                    <View style={styles.pairActions}>
+                      <Pressable
+                        style={({ pressed }) => [
+                          styles.editActionButton,
+                          pressed && styles.buttonPressed,
+                        ]}
+                        onPress={() => handleStartEdit(pair)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Editar par ${pair.words[0]} e ${pair.words[1]}`}
+                      >
+                        <Text style={styles.editActionText}>Editar</Text>
+                      </Pressable>
+                      <Pressable
+                        style={({ pressed }) => [
+                          styles.deleteActionButton,
+                          pressed && styles.buttonPressed,
+                        ]}
+                        onPress={() => void handleDelete(pair.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Excluir par ${pair.words[0]} e ${pair.words[1]}`}
+                      >
+                        <Text style={styles.deleteActionText}>Excluir</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
+        ) : (
+          <>
+            <Text style={styles.defaultHint}>
+              Baralho oficial curado em pt-BR (somente leitura):
+            </Text>
+
+            <View style={styles.pairList}>
+              {defaultPairs.map((pair) => {
+                const isUsed = usedIdSet.has(pair.id);
+                return (
+                  <View key={pair.id} style={styles.defaultPairRow}>
+                    <Text style={styles.pairText} numberOfLines={1}>
+                      {pair.words[0]}{' '}
+                      <Text style={styles.defaultCross}>×</Text>{' '}
+                      {pair.words[1]}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.statusText,
+                        isUsed ? styles.statusUsed : styles.statusAvailable,
+                      ]}
+                    >
+                      {isUsed ? 'Já jogado' : 'Disponível'}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.md,
+  screen: {
+    flex: 1,
     backgroundColor: theme.colors.background,
   },
-  topRow: {
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    backgroundColor: theme.colors.surface,
+    borderBottomWidth: 2,
+    borderBottomColor: theme.colors.ink,
   },
-  header: {
-    gap: theme.spacing.xs,
+  backHit: {
+    paddingVertical: 4,
+    paddingRight: 8,
   },
-  title: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 22,
+  backText: {
+    fontFamily: theme.fonts.sansExtraBold,
+    fontSize: 13,
     color: theme.colors.ink,
   },
-  subtitle: {
-    fontFamily: theme.fonts.sansMedium,
-    fontSize: theme.fontSize.body,
+  topBarTitle: {
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: 13,
+    color: theme.colors.ink,
+  },
+  resetHit: {
+    paddingVertical: 4,
+    paddingLeft: 8,
+  },
+  resetText: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    color: theme.colors.primary,
+    textDecorationLine: 'underline',
+  },
+  tabsRow: {
+    flexDirection: 'row',
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
+    gap: 8,
+  },
+  tabButton: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
+    borderColor: 'rgba(31, 22, 41, 0.2)',
+    backgroundColor: theme.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabActive: {
+    backgroundColor: theme.colors.sol,
+    borderColor: theme.colors.ink,
+  },
+  tabText: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 13,
     color: theme.colors.textSecondary,
   },
-  historyCard: {
-    backgroundColor: theme.colors.surface,
-    ...theme.cardFrame,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
+  tabTextActive: {
+    color: theme.colors.ink,
   },
-  historyHeader: {
+  historyStrip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: 8,
+    paddingBottom: 2,
   },
-  historyInfo: {
-    flex: 1,
-    gap: 2,
+  historyText: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    color: theme.colors.textSecondary,
+  },
+  historyFeedbackWrap: {
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: 4,
   },
   historyFeedback: {
     fontFamily: theme.fonts.sansExtraBold,
-    fontSize: theme.fontSize.caption,
+    fontSize: 12,
     color: theme.colors.mandacaru,
   },
-  customSectionCard: {
+  container: {
+    flexGrow: 1,
+    padding: theme.spacing.md,
+    gap: 12,
+  },
+  formCard: {
     backgroundColor: theme.colors.surface,
-    ...theme.cardFrame,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.md,
-  },
-  defaultSectionCard: {
-    backgroundColor: theme.colors.surfaceMuted,
-    ...theme.cardFrame,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  sectionTitle: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.subtitle,
-    color: theme.colors.ink,
-  },
-  sectionHint: {
-    fontFamily: theme.fonts.sansMedium,
-    fontSize: theme.fontSize.caption,
-    color: theme.colors.textSecondary,
-  },
-  editableBadge: {
-    backgroundColor: theme.colors.mandacaru,
-    borderWidth: 1.5,
-    borderColor: theme.colors.ink,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 4,
-    borderRadius: theme.radius.sm,
-  },
-  editableBadgeText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 10,
-    color: theme.colors.primaryText,
-  },
-  readOnlyBadge: {
-    backgroundColor: theme.colors.solSoft,
-    borderColor: theme.colors.ink,
-    borderWidth: 1.5,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 4,
-    borderRadius: theme.radius.sm,
-  },
-  readOnlyBadgeText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 10,
-    color: theme.colors.ink,
-  },
-  form: {
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.background,
     borderWidth: 2,
     borderColor: theme.colors.ink,
-    borderRadius: theme.radius.sm,
-    padding: theme.spacing.sm,
+    borderRadius: theme.radius.md,
+    padding: 12,
+    gap: 10,
   },
   formTitle: {
     fontFamily: theme.fonts.sansExtraBold,
-    fontSize: theme.fontSize.body,
+    fontSize: 12,
     color: theme.colors.ink,
   },
-  input: {
-    minHeight: 50,
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.ink,
-    borderWidth: 2,
-    borderRadius: theme.radius.sm,
-    paddingHorizontal: theme.spacing.md,
-    fontFamily: theme.fonts.sansBold,
-    fontSize: theme.fontSize.body,
-    color: theme.colors.text,
+  inputsRow: {
+    flexDirection: 'row',
+    gap: 8,
   },
-  cancelEditButton: {
-    minHeight: 44,
+  input: {
+    flex: 1,
+    minHeight: 40,
+    backgroundColor: theme.colors.background,
+    borderColor: 'rgba(31, 22, 41, 0.4)',
+    borderWidth: 1.5,
     borderRadius: theme.radius.sm,
+    paddingHorizontal: 10,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 13,
+    color: theme.colors.ink,
+  },
+  errorText: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    color: theme.colors.danger,
+  },
+  submitButton: {
+    minHeight: 40,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.primary,
     borderWidth: 2,
     borderColor: theme.colors.ink,
-    backgroundColor: theme.colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  cancelEditButtonText: {
+  submitButtonPressed: {
+    backgroundColor: theme.colors.primaryPressed,
+  },
+  submitButtonText: {
+    fontFamily: theme.fonts.displayBold,
+    fontSize: 13,
+    color: theme.colors.primaryText,
+  },
+  cancelEditButton: {
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  cancelEditText: {
     fontFamily: theme.fonts.sansBold,
-    fontSize: theme.fontSize.body,
+    fontSize: 12,
     color: theme.colors.textSecondary,
+    textDecorationLine: 'underline',
+  },
+  emptyCard: {
+    padding: 18,
+    borderRadius: theme.radius.md,
+    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(31, 22, 41, 0.3)',
+    alignItems: 'center',
   },
   emptyText: {
-    fontFamily: theme.fonts.sansMedium,
-    fontSize: theme.fontSize.body,
+    fontFamily: theme.fonts.sansSemiBold,
+    fontSize: 13,
     color: theme.colors.textSecondary,
-    fontStyle: 'italic',
+    textAlign: 'center',
+  },
+  defaultHint: {
+    fontFamily: theme.fonts.sansSemiBold,
+    fontSize: 12,
+    color: theme.colors.textSecondary,
+    paddingHorizontal: 2,
   },
   pairList: {
-    gap: theme.spacing.xs,
+    gap: 8,
   },
   customPairRow: {
-    backgroundColor: theme.colors.background,
-    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.surface,
+    borderColor: 'rgba(31, 22, 41, 0.8)',
     borderWidth: 2,
     borderRadius: theme.radius.sm,
-    padding: theme.spacing.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: theme.spacing.sm,
+    gap: 8,
   },
   defaultPairRow: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.borderSubtle,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(31, 22, 41, 0.25)',
     borderWidth: 1.5,
     borderRadius: theme.radius.sm,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
   },
   pairText: {
     flex: 1,
     fontFamily: theme.fonts.sansBold,
-    fontSize: theme.fontSize.body,
-    color: theme.colors.text,
+    fontSize: 13,
+    color: theme.colors.ink,
+  },
+  pairCross: {
+    color: theme.colors.primary,
+  },
+  defaultCross: {
+    color: 'rgba(31, 22, 41, 0.4)',
   },
   pairActions: {
     flexDirection: 'row',
-    gap: theme.spacing.xs,
+    gap: 6,
+    flexShrink: 0,
   },
-  smallActionButton: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.sm,
-    borderWidth: 1.5,
-    borderColor: theme.colors.ink,
-    backgroundColor: theme.colors.surface,
+  editActionButton: {
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: theme.colors.background,
   },
-  deleteSmallButton: {
+  deleteActionButton: {
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 6,
     backgroundColor: theme.colors.dangerBg,
   },
   editActionText: {
-    fontFamily: theme.fonts.sansExtraBold,
-    fontSize: theme.fontSize.caption,
-    color: theme.colors.primary,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    color: theme.colors.ink,
   },
   deleteActionText: {
-    fontFamily: theme.fonts.sansExtraBold,
-    fontSize: theme.fontSize.caption,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
     color: theme.colors.danger,
   },
+  statusText: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    flexShrink: 0,
+  },
+  statusUsed: {
+    color: 'rgba(31, 22, 41, 0.4)',
+  },
+  statusAvailable: {
+    color: theme.colors.mandacaru,
+  },
   buttonPressed: {
-    opacity: 0.8,
+    opacity: 0.75,
   },
 });

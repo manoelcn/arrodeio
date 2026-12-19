@@ -11,3 +11,7 @@ Default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-f
 ### Domain docs
 
 Single-context (`GLOSSARY.md` + `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+### Design guide
+
+Visual identity, palette ("Cordel Pixelado"), typography, 16×16 pixel art sprites, and screen prototypes live in `docs/design-guide.html`. Always consult it when creating or modifying UI screens and components.

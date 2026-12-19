@@ -8,6 +8,8 @@ interface ConfirmModalProps {
   readonly body: string;
   readonly cancelLabel: string;
   readonly confirmLabel: string;
+  readonly tone?: 'danger' | 'barro';
+  readonly showWarningIcon?: boolean;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
 }
@@ -18,6 +20,8 @@ export function ConfirmModal({
   body,
   cancelLabel,
   confirmLabel,
+  tone = 'danger',
+  showWarningIcon = false,
   onCancel,
   onConfirm,
 }: ConfirmModalProps) {
@@ -30,13 +34,23 @@ export function ConfirmModal({
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalCard}>
-          <Text style={styles.modalTitle}>{title}</Text>
-          <Text style={styles.modalBody}>{body}</Text>
+          {showWarningIcon ? (
+            <View style={styles.iconBox}>
+              <Text style={styles.iconText}>⚠️</Text>
+            </View>
+          ) : null}
+
+          <View style={styles.textBlock}>
+            <Text style={styles.modalTitle}>{title}</Text>
+            <Text style={styles.modalBody}>{body}</Text>
+          </View>
+
           <View style={styles.modalActions}>
             <Pressable
               style={({ pressed }) => [
+                styles.actionButton,
                 styles.cancelButton,
-                pressed && styles.buttonPressed,
+                pressed && styles.cancelButtonPressed,
               ]}
               onPress={onCancel}
               accessibilityRole="button"
@@ -45,8 +59,10 @@ export function ConfirmModal({
             </Pressable>
             <Pressable
               style={({ pressed }) => [
+                styles.actionButton,
                 styles.confirmButton,
-                pressed && styles.buttonPressed,
+                tone === 'barro' && styles.confirmButtonBarro,
+                pressed && styles.confirmButtonPressed,
               ]}
               onPress={onConfirm}
               accessibilityRole="button"
@@ -65,61 +81,95 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.overlay,
     justifyContent: 'center',
+    alignItems: 'center',
     padding: theme.spacing.lg,
   },
   modalCard: {
+    width: '100%',
+    maxWidth: 360,
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.lg,
-    ...theme.cardFrame,
+    borderWidth: 3,
+    borderColor: theme.colors.ink,
+    borderRightWidth: 6,
+    borderBottomWidth: 6,
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
+    alignItems: 'center',
+  },
+  iconBox: {
+    width: 52,
+    height: 52,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.dangerBg,
+    borderWidth: 2,
+    borderColor: theme.colors.danger,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  iconText: {
+    fontSize: 24,
+  },
+  textBlock: {
+    alignItems: 'center',
+    gap: 6,
   },
   modalTitle: {
     fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.subtitle,
-    color: theme.colors.text,
+    color: theme.colors.ink,
+    textAlign: 'center',
   },
   modalBody: {
     fontFamily: theme.fonts.sansMedium,
-    fontSize: theme.fontSize.body,
+    fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
-    lineHeight: 24,
+    lineHeight: 20,
+    textAlign: 'center',
   },
   modalActions: {
+    width: '100%',
+    flexDirection: 'row',
     gap: theme.spacing.sm,
+    paddingTop: 4,
+  },
+  actionButton: {
+    flex: 1,
+    minHeight: 46,
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.sm,
   },
   cancelButton: {
-    minHeight: 50,
-    borderRadius: theme.radius.md,
-    borderWidth: 2.5,
-    borderColor: theme.colors.ink,
-    borderBottomWidth: 4.5,
     backgroundColor: theme.colors.background,
-    justifyContent: 'center',
-    alignItems: 'center',
+  },
+  cancelButtonPressed: {
+    backgroundColor: theme.colors.surfaceMuted,
   },
   cancelButtonText: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.body,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: theme.fontSize.caption,
     color: theme.colors.ink,
+    textAlign: 'center',
   },
   confirmButton: {
-    minHeight: 54,
-    borderRadius: theme.radius.md,
-    borderWidth: 2.5,
-    borderColor: theme.colors.ink,
-    borderBottomWidth: 5,
     backgroundColor: theme.colors.danger,
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderBottomWidth: 4,
+  },
+  confirmButtonBarro: {
+    backgroundColor: theme.colors.primary,
+  },
+  confirmButtonPressed: {
+    borderBottomWidth: 2,
+    transform: [{ translateY: 2 }],
   },
   confirmButtonText: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.body,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: theme.fontSize.caption,
     color: theme.colors.primaryText,
-  },
-  buttonPressed: {
-    borderBottomWidth: 2.5,
-    transform: [{ translateY: 2 }],
+    textAlign: 'center',
   },
 });

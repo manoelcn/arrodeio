@@ -2,11 +2,6 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { WordPairDeckFilter } from '../../game/types';
 import { theme } from '../../theme/theme';
-import { CompactButton } from '../CompactButton';
-
-function formatAvailableCount(count: number): string {
-  return count === 1 ? '1 disponível' : `${count} disponíveis`;
-}
 
 interface WordPairDeckCardProps {
   readonly deckFilter: WordPairDeckFilter;
@@ -18,16 +13,23 @@ interface WordPairDeckCardProps {
 
 export function WordPairDeckCard({
   deckFilter,
-  defaultPairsCount,
   customPairsCount,
   onChangeDeckFilter,
   onOpenWordPairs,
 }: WordPairDeckCardProps) {
+  const noCustom = customPairsCount === 0;
+
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>Pares de Palavras</Text>
-        <CompactButton label="Gerenciar palavras" onPress={onOpenWordPairs} />
+        <Text style={styles.title}>Baralho de Palavras</Text>
+        <Pressable
+          onPress={onOpenWordPairs}
+          accessibilityRole="button"
+          style={styles.manageHit}
+        >
+          <Text style={styles.manageLink}>Gerenciar palavras</Text>
+        </Pressable>
       </View>
 
       <View style={styles.optionsRow}>
@@ -47,10 +49,7 @@ export function WordPairDeckCard({
               deckFilter === 'all' && styles.optionTitleSelected,
             ]}
           >
-            Todos os pares
-          </Text>
-          <Text style={styles.optionCount}>
-            {formatAvailableCount(defaultPairsCount + customPairsCount)}
+            Todos os Pares
           </Text>
         </Pressable>
 
@@ -58,15 +57,15 @@ export function WordPairDeckCard({
           style={({ pressed }) => [
             styles.option,
             deckFilter === 'custom' && styles.optionSelected,
-            customPairsCount === 0 && styles.buttonDisabled,
-            pressed && customPairsCount > 0 && styles.buttonPressed,
+            noCustom && styles.buttonDisabled,
+            pressed && !noCustom && styles.buttonPressed,
           ]}
           onPress={() => onChangeDeckFilter('custom')}
-          disabled={customPairsCount === 0}
+          disabled={noCustom}
           accessibilityRole="radio"
           accessibilityState={{
             selected: deckFilter === 'custom',
-            disabled: customPairsCount === 0,
+            disabled: noCustom,
           }}
         >
           <Text
@@ -75,17 +74,14 @@ export function WordPairDeckCard({
               deckFilter === 'custom' && styles.optionTitleSelected,
             ]}
           >
-            Só Meus Pares
-          </Text>
-          <Text style={styles.optionCount}>
-            {formatAvailableCount(customPairsCount)}
+            Só Meus Pares ({customPairsCount})
           </Text>
         </Pressable>
       </View>
 
-      {customPairsCount === 0 ? (
+      {noCustom ? (
         <Text style={styles.emptyNotice}>
-          Cadastre pelo menos 1 par em Meus Pares para jogar só com seus pares.
+          Cadastre pares em &quot;Palavras&quot; para jogar só com Meus Pares.
         </Text>
       ) : null}
     </View>
@@ -95,10 +91,11 @@ export function WordPairDeckCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
-    ...theme.cardFrame,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
+    padding: 14,
+    gap: 10,
   },
   headerRow: {
     flexDirection: 'row',
@@ -108,50 +105,56 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.subtitle,
-    color: theme.colors.text,
+    fontSize: 16,
+    color: theme.colors.ink,
+  },
+  manageHit: {
+    paddingVertical: 2,
+  },
+  manageLink: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 12,
+    color: theme.colors.primary,
+    textDecorationLine: 'underline',
   },
   optionsRow: {
     flexDirection: 'row',
-    gap: theme.spacing.sm,
+    gap: 8,
   },
   option: {
     flex: 1,
-    padding: theme.spacing.sm,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
     borderRadius: theme.radius.sm,
     borderWidth: 2,
-    borderColor: theme.colors.borderSubtle,
-    backgroundColor: theme.colors.background,
-    gap: 2,
+    borderColor: 'rgba(31, 22, 41, 0.2)',
+    backgroundColor: 'rgba(250, 243, 227, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   optionSelected: {
     borderColor: theme.colors.ink,
-    borderRightWidth: 3.5,
-    borderBottomWidth: 4,
     backgroundColor: theme.colors.sol,
   },
   optionTitle: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.body,
-    color: theme.colors.text,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 13,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
   },
   optionTitleSelected: {
     color: theme.colors.ink,
   },
-  optionCount: {
-    fontFamily: theme.fonts.sansSemiBold,
-    fontSize: theme.fontSize.caption,
-    color: theme.colors.textSecondary,
-  },
   emptyNotice: {
     fontFamily: theme.fonts.sansSemiBold,
-    fontSize: theme.fontSize.caption,
+    fontSize: 11,
     color: theme.colors.primary,
   },
   buttonPressed: {
-    opacity: 0.9,
+    opacity: 0.85,
   },
   buttonDisabled: {
     opacity: 0.45,
+    backgroundColor: theme.colors.background,
   },
 });
