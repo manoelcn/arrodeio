@@ -31,7 +31,7 @@ const ROLE_PRESENTATION: Record<
     badgeLabel: 'ERA CIVIL',
     badgeBg: theme.colors.mandacaru,
     spriteBg: theme.colors.background,
-    message: 'Vixe! A roda eliminou um Civil...',
+    message: 'Vixe! A galera eliminou um Civil...',
   },
   desenrolado: {
     badgeLabel: 'ERA DESENROLADO',

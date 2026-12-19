@@ -86,7 +86,7 @@ export function HowToPlayScreen({ onBack }: HowToPlayScreenProps) {
               </Text>
             </View>
             <Text style={styles.bodyText}>
-              Não recebe palavra e precisa disfarçar ouvindo a roda. Forma uma
+              Não recebe palavra e precisa disfarçar ouvindo a galera. Forma uma
               facção independente e nunca vence junto com Desenrolados.
             </Text>
           </View>
@@ -102,7 +102,7 @@ export function HowToPlayScreen({ onBack }: HowToPlayScreenProps) {
             falar a própria palavra.
           </Text>
           <Text style={styles.bodyText}>
-            Depois das dicas, a roda debate e vota abertamente em quem sai. Em
+            Depois das dicas, a galera debate e vota abertamente em quem sai. Em
             caso de empate, façam um segundo turno rápido só entre os empatados;
             se persistir, toque em{' '}
             <Text style={styles.bold}>Empate — ninguém saiu</Text>.

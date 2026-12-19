@@ -63,7 +63,8 @@ export function WordRevealScreen({
                 </View>
                 <Text style={styles.helperText}>
                   Só <Text style={styles.helperBold}>{player.name}</Text> pode
-                  olhar a tela agora. Quando estiver pronto, toque abaixo.
+                  olhar a tela agora. Quando estiver pronto, toque no botão
+                  abaixo.
                 </Text>
               </>
             ) : player.role === 'aluado' ? (
@@ -77,7 +78,7 @@ export function WordRevealScreen({
                 <View style={styles.aluadoInfoBox}>
                   <Text style={styles.aluadoSubtitle}>Sem palavra!</Text>
                   <Text style={styles.aluadoHelper}>
-                    Escute bem as dicas da roda, disfarce e tente descobrir a
+                    Escute bem as dicas da galera, disfarce e tente descobrir a
                     palavra dos Civis!
                   </Text>
                 </View>
@@ -94,8 +95,7 @@ export function WordRevealScreen({
                   <Text style={styles.secretWord}>{player.word}</Text>
                 </View>
                 <Text style={styles.helperText}>
-                  Memorize sua palavra — não é possível consultar depois! Você
-                  não sabe se é Civil ou Desenrolado.
+                  Memorize sua palavra — não é possível consultar depois!
                 </Text>
               </>
             )}

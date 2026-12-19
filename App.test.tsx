@@ -16,7 +16,7 @@ const TEST_WORD_PAIRS: readonly WordPair[] = [
 
 describe('ArrodeioApp — fluxo completo de Partida', () => {
   function openNewSession() {
-    fireEvent.press(screen.getByText('Nova Sessão'));
+    fireEvent.press(screen.getByText('Bora Jogar'));
   }
 
   function renderInSetup(props: React.ComponentProps<typeof ArrodeioApp> = {}) {
@@ -60,7 +60,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
 
     expect(screen.getByText('ARRODEIO')).toBeTruthy();
-    expect(screen.getByText('O jogo de dedução do nosso jeito')).toBeTruthy();
+    expect(screen.getByText('Sem arrodeio: quem é o infiltrado?')).toBeTruthy();
     expect(screen.queryByText(/impostor/i)).toBeNull();
     expect(screen.getByText('CIVIL')).toBeTruthy();
     expect(screen.getByText('DESENROLADO')).toBeTruthy();
@@ -68,10 +68,10 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('Descubra quem tá só arrodeando!')).toBeTruthy();
     expect(
       screen.getByText(
-        'Dê sua dica sem entregar o ouro e pegue quem tá só arrodeando.',
+        'Dê sua dica sem entregar o ouro e pegue quem tá só inventando.',
       ),
     ).toBeTruthy();
-    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+    expect(screen.getByText('Bora Jogar')).toBeTruthy();
     expect(screen.getByText('📚 Palavras')).toBeTruthy();
     expect(screen.getByText('❓ Como jogar')).toBeTruthy();
 
@@ -81,7 +81,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('↻ Hist.')).toBeTruthy();
     expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
     fireEvent.press(screen.getByText('← Início'));
-    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+    expect(screen.getByText('Bora Jogar')).toBeTruthy();
 
     // Open Como jogar full screen from Home and return via ← Início
     fireEvent.press(screen.getByText('❓ Como jogar'));
@@ -89,20 +89,20 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('1. PASSA-CELULAR E PAPÉIS')).toBeTruthy();
     expect(screen.queryByText('Voltar pra partida')).toBeNull();
     fireEvent.press(screen.getByText('← Início'));
-    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+    expect(screen.getByText('Bora Jogar')).toBeTruthy();
 
     // Open Nova Sessão and return to Home via ← Início
-    fireEvent.press(screen.getByText('Nova Sessão'));
+    fireEvent.press(screen.getByText('Bora Jogar'));
     expect(screen.getByText('NOVA SESSÃO')).toBeTruthy();
     expect(screen.getByText('0/16')).toBeTruthy();
-    expect(screen.getByText('JOGADORES NA RODA')).toBeTruthy();
+    expect(screen.getByText('JOGADORES NA GALERA')).toBeTruthy();
     expect(screen.getByText('DISTRIBUIÇÃO')).toBeTruthy();
     expect(screen.getByText('BARALHO DE PALAVRAS')).toBeTruthy();
     expect(screen.getByText('Todos (1)')).toBeTruthy();
     expect(screen.getByText('Só Meus Pares (0)')).toBeTruthy();
     expect(screen.getByText('Começar Partida!')).toBeTruthy();
     fireEvent.press(screen.getByText('← Início'));
-    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+    expect(screen.getByText('Bora Jogar')).toBeTruthy();
   });
 
   it('blocks starting with too few players and blocks empty or duplicate names', () => {
@@ -168,7 +168,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByLabelText('Eliminar Ana'));
     expect(
       screen.getByText(
-        'O papel real de Ana será revelado imediatamente para toda a roda.',
+        'O papel real de Ana será revelado imediatamente para toda a galera.',
       ),
     ).toBeTruthy();
     fireEvent.press(screen.getByText('Cancelar'));
@@ -181,7 +181,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('ELIMINADO DA RODADA')).toBeTruthy();
     expect(screen.getByText('Ana')).toBeTruthy();
     expect(screen.getByText('ERA CIVIL')).toBeTruthy();
-    expect(screen.getByText('Vixe! A roda eliminou um Civil...')).toBeTruthy();
+    expect(screen.getByText('Vixe! A galera eliminou um Civil...')).toBeTruthy();
     fireEvent.press(screen.getByText('Continuar'));
 
     expect(screen.getByText('RODADA 02')).toBeTruthy();
@@ -227,7 +227,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     expect(screen.getByText('VITÓRIA DOS DESENROLADOS!')).toBeTruthy();
     expect(
-      screen.getByText('Restou no máximo 1 Civil vivo na roda.'),
+      screen.getByText('Restou no máximo 1 Civil vivo na galera.'),
     ).toBeTruthy();
     expect(screen.getByText('PALAVRA DESENROLADOS')).toBeTruthy();
     expect(screen.getByText('Café')).toBeTruthy();
@@ -498,7 +498,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Encerrar sessão resets scoreboard and returns to HomeScreen
     fireEvent.press(screen.getByText('Encerrar sessão'));
-    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+    expect(screen.getByText('Bora Jogar')).toBeTruthy();
 
     openNewSession();
     expect(screen.queryByText('PLACAR DA SESSÃO')).toBeNull();

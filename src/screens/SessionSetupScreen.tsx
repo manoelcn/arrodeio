@@ -209,9 +209,9 @@ export function SessionSetupScreen({
       >
         <ScoreboardCard scoreboard={scoreboard} />
 
-        {/* Jogadores na roda */}
+        {/* Jogadores na galera */}
         <View style={styles.playersSection}>
-          <Text style={styles.sectionLabel}>JOGADORES NA RODA</Text>
+          <Text style={styles.sectionLabel}>JOGADORES NA GALERA</Text>
 
           <View style={styles.addRow}>
             <TextInput

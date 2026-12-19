@@ -82,7 +82,7 @@ export function RoundScreen({
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
-            Quem a roda decidiu eliminar?
+            Quem a galera decidiu eliminar?
           </Text>
 
           <View style={styles.playerGrid}>
@@ -129,7 +129,7 @@ export function RoundScreen({
       <ConfirmModal
         visible={pendingPlayer !== null}
         title={`Eliminar ${pendingPlayer?.name ?? ''}?`}
-        body={`O papel real de ${pendingPlayer?.name ?? ''} será revelado imediatamente para toda a roda.`}
+        body={`O papel real de ${pendingPlayer?.name ?? ''} será revelado imediatamente para toda a galera.`}
         cancelLabel="Cancelar"
         confirmLabel="Eliminar"
         showWarningIcon

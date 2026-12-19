@@ -94,8 +94,7 @@ export function AluadoGuessScreen(props: AluadoGuessScreenProps) {
 
             <Text style={styles.description}>
               Qual é a palavra secreta dos{' '}
-              <Text style={styles.highlight}>Civis</Text>? (Acentos e maiúsculas
-              são ignorados, mas a grafia precisa ser exata.)
+              <Text style={styles.highlight}>Civis</Text>?
             </Text>
 
             <TextInput

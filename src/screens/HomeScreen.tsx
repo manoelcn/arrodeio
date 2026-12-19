@@ -60,7 +60,7 @@ export function HomeScreen({
           </View>
           <Text style={styles.brandTitle}>ARRODEIO</Text>
         </CordelCard>
-        <Text style={styles.tagline}>O jogo de dedução do nosso jeito</Text>
+        <Text style={styles.tagline}>Sem arrodeio: quem é o infiltrado?</Text>
       </View>
 
       {/* Centro: Palco do Elenco + Chamada */}
@@ -88,7 +88,7 @@ export function HomeScreen({
             Descubra quem tá só arrodeando!
           </Text>
           <Text style={styles.calloutBody}>
-            Dê sua dica sem entregar o ouro e pegue quem tá só arrodeando.
+            Dê sua dica sem entregar o ouro e pegue quem tá só inventando.
           </Text>
         </View>
       </CordelCard>
@@ -96,7 +96,7 @@ export function HomeScreen({
       {/* Base: Ações Principais */}
       <View style={styles.actions}>
         <PrimaryButton
-          label="Nova Sessão"
+          label="Bora Jogar"
           tone="barro"
           onPress={onStartSession}
         />

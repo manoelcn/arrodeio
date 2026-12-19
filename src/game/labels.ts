@@ -24,7 +24,7 @@ export const WIN_REASON_TEXT: Record<WinReason, string> = {
   all_aluados_eliminated: 'Todos os Aluados foram eliminados.',
   all_desenrolados_and_aluados_eliminated:
     'Todos os Desenrolados e Aluados foram eliminados.',
-  civils_outnumbered: 'Restou no máximo 1 Civil vivo na roda.',
+  civils_outnumbered: 'Restou no máximo 1 Civil vivo na galera.',
   aluado_guess_correct: 'O Aluado acertou a palavra dos Civis!',
   final_duel_guess_wrong: 'O Aluado errou o palpite no duelo final.',
 };
