@@ -10,6 +10,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.manoelcn.arrodeio",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#F4A926",
         "foregroundImage": "./assets/android-icon-foreground.png",
