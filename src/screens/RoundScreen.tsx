@@ -63,9 +63,7 @@ export function RoundScreen({
           contentStyle={styles.starterCard}
         >
           <View style={styles.starterInfo}>
-            <Text style={styles.starterLabel}>
-              COMEÇA A DICA (SENTIDO HORÁRIO)
-            </Text>
+            <Text style={styles.starterLabel}>COMEÇA A DICA</Text>
             <Text style={styles.starterName}>{startingPlayer.name}</Text>
           </View>
           <Text style={styles.starterEmoji}>🗣️</Text>
