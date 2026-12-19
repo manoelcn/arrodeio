@@ -83,10 +83,12 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('← Início'));
     expect(screen.getByText('Nova Sessão')).toBeTruthy();
 
-    // Open Como jogar from Home and close back to Home
+    // Open Como jogar full screen from Home and return via ← Início
     fireEvent.press(screen.getByText('❓ Como jogar'));
-    expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.getByText('COMO JOGAR')).toBeTruthy();
+    expect(screen.getByText('1. PASSA-CELULAR E PAPÉIS')).toBeTruthy();
+    expect(screen.queryByText('Voltar pra partida')).toBeNull();
+    fireEvent.press(screen.getByText('← Início'));
     expect(screen.getByText('Nova Sessão')).toBeTruthy();
 
     // Open Nova Sessão and return to Home via ← Início
@@ -731,12 +733,18 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     secondMount.unmount();
   });
 
-  it('opens and closes Como jogar from Home with all rules while preserving setup draft names', () => {
+  it('opens and closes full-screen Como jogar from Home with all rules while preserving setup draft names', () => {
     renderInSetup();
 
     addPlayers(['Ana']);
     fireEvent.press(screen.getByText('← Início'));
     fireEvent.press(screen.getByText('❓ Como jogar'));
+
+    expect(screen.getByText('COMO JOGAR')).toBeTruthy();
+    expect(screen.getByText('1. PASSA-CELULAR E PAPÉIS')).toBeTruthy();
+    expect(screen.getByText('2. DICAS, VOTAÇÃO E EMPATE')).toBeTruthy();
+    expect(screen.getByText('3. VITÓRIA, PALPITE E PLACAR')).toBeTruthy();
+    expect(screen.queryByText('Voltar pra partida')).toBeNull();
 
     // Roles
     expect(screen.getByText(/Civil \(\+2 pts\)/)).toBeTruthy();
@@ -753,19 +761,15 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getAllByText(/Palpite do Aluado/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/1 Desenrolado × 1 Aluado/)).toBeTruthy();
 
-    // Scoreboard table
-    expect(screen.getByText('+2 pts')).toBeTruthy();
-    expect(screen.getByText('+10 pts')).toBeTruthy();
-    expect(screen.getAllByText('+6 pts').length).toBeGreaterThanOrEqual(2);
-
-    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    // Return to Home via ← Início
+    fireEvent.press(screen.getByText('← Início'));
 
     expect(screen.queryByText(/nunca começa a 1ª Rodada/i)).toBeNull();
     openNewSession();
     expect(screen.getByText('Ana')).toBeTruthy();
   });
 
-  it('opens and closes Como jogar during reveal, round, and Palpite do Aluado without losing state or leaking secrets', () => {
+  it('opens and closes compact Como jogar modal during reveal, round, and Palpite do Aluado without losing state or leaking secrets', () => {
     // 5 players: [civil, civil, civil, desenrolado, aluado]
     // 0.99 keeps roles in order: Ana/Beto/Caio=Civil, Duda=Desenrolado, Eva=Aluado
     const random = createSequenceRandomSource([
@@ -782,7 +786,10 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();
     expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(1);
     fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
-    expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
+    expect(screen.getByText('COMO JOGAR')).toBeTruthy();
+    expect(screen.getByText('Voltar pra partida')).toBeTruthy();
+    expect(screen.queryByText('← Início')).toBeNull();
+    expect(screen.queryByText('← Voltar')).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
 
     expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();
@@ -795,8 +802,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // 2. During active Round 1
     expect(screen.getByText('RODADA 01')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
-    expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Entendi, voltar' }));
+    expect(screen.getByText('Voltar pra partida')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Voltar pra partida' }));
 
     expect(screen.getByText('RODADA 01')).toBeTruthy();
     expect(screen.getByLabelText('Eliminar Eva')).toBeTruthy();
@@ -810,7 +817,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     fireEvent.changeText(screen.getByLabelText('Palpite do Aluado'), 'Caf');
     fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
-    expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
+    expect(screen.getByText('Voltar pra partida')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
 
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
@@ -851,7 +858,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Opening ❓ Ajuda while revealed preserves the revealed state
     fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
-    expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
+    expect(screen.getByText('Voltar pra partida')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
     expect(screen.getByText('Café')).toBeTruthy();
     expect(screen.getByText('JOGADOR 1/5')).toBeTruthy();

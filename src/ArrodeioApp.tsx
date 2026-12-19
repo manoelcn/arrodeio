@@ -30,6 +30,7 @@ import { useWordPairs } from './hooks/useWordPairs';
 import { AluadoGuessScreen } from './screens/AluadoGuessScreen';
 import { EliminatedRevealScreen } from './screens/EliminatedRevealScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { HowToPlayScreen } from './screens/HowToPlayScreen';
 import { MatchSummaryScreen } from './screens/MatchSummaryScreen';
 import { RoundScreen } from './screens/RoundScreen';
 import { SessionSetupScreen } from './screens/SessionSetupScreen';
@@ -37,7 +38,7 @@ import { WordPairsScreen } from './screens/WordPairsScreen';
 import { WordRevealScreen } from './screens/WordRevealScreen';
 import { theme } from './theme/theme';
 
-type PreMatchScreen = 'home' | 'setup' | 'words';
+type PreMatchScreen = 'home' | 'setup' | 'words' | 'howto';
 
 export interface ArrodeioAppProps {
   readonly random?: RandomSource;
@@ -133,9 +134,13 @@ export function ArrodeioApp({
         <HomeScreen
           onStartSession={() => setPreMatchScreen('setup')}
           onOpenWordPairs={() => setPreMatchScreen('words')}
-          onOpenHowToPlay={() => setShowHowToPlay(true)}
+          onOpenHowToPlay={() => setPreMatchScreen('howto')}
         />
       );
+    }
+
+    if (!match && preMatchScreen === 'howto') {
+      return <HowToPlayScreen onBack={() => setPreMatchScreen('home')} />;
     }
 
     if (!match && preMatchScreen === 'words') {

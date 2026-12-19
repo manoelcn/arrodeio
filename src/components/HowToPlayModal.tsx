@@ -7,14 +7,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ALUADO_WIN_POINTS,
   CIVIL_WIN_POINTS,
   DESENROLADO_WIN_POINTS,
 } from '../game/scoreboard';
 import { theme } from '../theme/theme';
-import { PixelSprite } from './PixelSprite';
+import { CordelCard } from './CordelCard';
 import { PrimaryButton } from './PrimaryButton';
 
 interface HowToPlayModalProps {
@@ -30,177 +29,118 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
   return (
     <Modal
       visible={visible}
-      animationType="slide"
+      transparent
+      animationType="fade"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.topBar}>
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-            style={styles.backHit}
-          >
-            <Text style={styles.backText}>← Voltar</Text>
-          </Pressable>
-          <Text style={styles.headerTitle}>COMO JOGAR</Text>
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel="Fechar"
-            style={({ pressed }) => [
-              styles.closeButton,
-              pressed && styles.closeButtonPressed,
-            ]}
-          >
-            <Text style={styles.closeButtonText}>Fechar ✕</Text>
-          </Pressable>
-        </View>
+      <View style={styles.overlay}>
+        <CordelCard
+          size="md"
+          backgroundColor={theme.colors.background}
+          style={styles.modalWrapper}
+          contentStyle={styles.modalCard}
+        >
+          <View style={styles.topBar}>
+            <Text style={styles.headerTitle}>COMO JOGAR</Text>
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar"
+              style={({ pressed }) => [
+                styles.closeButton,
+                pressed && styles.closeButtonPressed,
+              ]}
+            >
+              <Text style={styles.closeButtonText}>✕</Text>
+            </Pressable>
+          </View>
 
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.card}>
-            <Text style={[styles.sectionTag, { color: theme.colors.primary }]}>
-              1. OS 3 PAPÉIS
-            </Text>
-
-            <View style={[styles.roleBlock, styles.civilBlock]}>
-              <View style={styles.roleHeader}>
-                <View style={styles.spriteThumb}>
-                  <PixelSprite name="civil" size={32} />
-                </View>
-                <Text style={[styles.roleTitle, { color: theme.colors.mandacaru }]}>
-                  Civil (+{CIVIL_WIN_POINTS} pts)
-                </Text>
-              </View>
+          <ScrollView contentContainerStyle={styles.content}>
+            <View style={[styles.roleBox, styles.civilBox]}>
               <Text style={styles.bodyText}>
-                Todos recebem a mesma palavra principal, sem saber qual é o seu
-                papel. Vencem quando eliminam todos os Desenrolados e Aluados.
+                <Text style={[styles.roleLabel, { color: theme.colors.mandacaru }]}>
+                  CIVIL (+{CIVIL_WIN_POINTS} pts):
+                </Text>{' '}
+                Todos recebem a mesma palavra. Vencem quando eliminam todos os
+                Desenrolados e Aluados.
               </Text>
             </View>
 
-            <View style={[styles.roleBlock, styles.desenroladoBlock]}>
-              <View style={styles.roleHeader}>
-                <View style={styles.spriteThumb}>
-                  <PixelSprite name="desenrolado" size={32} />
-                </View>
-                <Text style={[styles.roleTitle, { color: theme.colors.desenrolado }]}>
-                  Desenrolado (+{DESENROLADO_WIN_POINTS} pts)
-                </Text>
-              </View>
+            <View style={[styles.roleBox, styles.desenroladoBox]}>
               <Text style={styles.bodyText}>
-                Recebe uma palavra parecida com a dos Civis, sem saber que é
-                Desenrolado. Forma uma facção própria e nunca vence junto com
-                Aluados.
+                <Text
+                  style={[styles.roleLabel, { color: theme.colors.desenrolado }]}
+                >
+                  DESENROLADO (+{DESENROLADO_WIN_POINTS} pts):
+                </Text>{' '}
+                Recebe uma palavra parecida sem saber. Vence com 0 Aluados e no
+                máximo 1 Civil vivo.
               </Text>
             </View>
 
-            <View style={[styles.roleBlock, styles.aluadoBlock]}>
-              <View style={styles.roleHeader}>
-                <View style={[styles.spriteThumb, styles.spriteThumbNight]}>
-                  <PixelSprite name="aluado" size={32} />
-                </View>
-                <Text style={[styles.roleTitle, { color: theme.colors.aluado }]}>
-                  Aluado (+{ALUADO_WIN_POINTS} pts)
-                </Text>
-              </View>
+            <View style={[styles.roleBox, styles.aluadoBox]}>
               <Text style={styles.bodyText}>
-                Não recebe palavra e tenta descobrir ouvindo a roda. Forma uma
-                facção independente e nunca vence junto com Desenrolados.
+                <Text style={[styles.roleLabel, { color: theme.colors.aluado }]}>
+                  ALUADO (+{ALUADO_WIN_POINTS} pts):
+                </Text>{' '}
+                Não recebe palavra! Vence acertando o Palpite do Aluado ao sair
+                ou sobrevivendo sem Desenrolados e com no máximo 1 Civil.
               </Text>
             </View>
-          </View>
 
-          <View style={styles.card}>
-            <Text style={[styles.sectionTag, { color: theme.colors.mandacaru }]}>
-              2. RODADAS E EMPATE
-            </Text>
-            <Text style={styles.bodyText}>
-              O app sorteia quem começa (o Aluado nunca começa a 1ª Rodada).
-              Cada um dá 1 dica no sentido horário e a roda vota abertamente em
-              quem sai.
-            </Text>
-            <Text style={styles.bodyText}>
-              Em empate, façam um segundo turno rápido só entre os empatados; se
-              persistir, toque em{' '}
-              <Text style={styles.bold}>Empate — ninguém saiu</Text>.
-            </Text>
-          </View>
+            <View style={styles.tieBox}>
+              <Text style={styles.bodyText}>
+                <Text style={styles.bold}>Empate &amp; Duelo 1×1:</Text> Em caso
+                de empate, façam um 2º turno rápido; se persistir, ninguém sai.
+                Se sobrar 1 Desenrolado × 1 Aluado, o Aluado faz o palpite final
+                pela palavra dos Civis!
+              </Text>
+            </View>
 
-          <View style={styles.card}>
-            <Text style={[styles.sectionTag, { color: theme.colors.aluado }]}>
-              3. CONDIÇÕES DE VITÓRIA &amp; PALPITE
+            <Text style={styles.preserveNote}>
+              O estado da sua partida continua salvo atrás desta janela.
             </Text>
-            <Text style={styles.bodyText}>
-              • <Text style={styles.bold}>Civis:</Text> eliminam todos os
-              Desenrolados e Aluados.
-            </Text>
-            <Text style={styles.bodyText}>
-              • <Text style={styles.bold}>Desenrolados:</Text> 0 Aluados vivos e
-              no máximo 1 Civil vivo.
-            </Text>
-            <Text style={styles.bodyText}>
-              • <Text style={styles.bold}>Aluados:</Text> acertam o{' '}
-              <Text style={styles.bold}>Palpite do Aluado</Text> ao sair ou
-              ficam sem Desenrolados e com no máximo 1 Civil vivo.
-            </Text>
-            <Text style={styles.bodyText}>
-              • <Text style={styles.bold}>Duelo 1×1 (1 Desenrolado × 1 Aluado):</Text>{' '}
-              Palpite final do Aluado pela palavra dos Civis decide tudo!
-            </Text>
-          </View>
+          </ScrollView>
 
-          <View style={styles.card}>
-            <Text style={[styles.sectionTag, { color: theme.colors.primary }]}>
-              4. PLACAR DA SESSÃO
-            </Text>
-            <View style={styles.scoreRow}>
-              <Text style={styles.scoreLabel}>Vitória dos Civis</Text>
-              <Text style={styles.scoreValue}>+{CIVIL_WIN_POINTS} pts</Text>
-            </View>
-            <View style={styles.scoreRow}>
-              <Text style={styles.scoreLabel}>Vitória dos Desenrolados</Text>
-              <Text style={styles.scoreValue}>+{DESENROLADO_WIN_POINTS} pts</Text>
-            </View>
-            <View style={styles.scoreRow}>
-              <Text style={styles.scoreLabel}>Vitória dos Aluados (sobrevivência)</Text>
-              <Text style={styles.scoreValue}>+{ALUADO_WIN_POINTS} pts</Text>
-            </View>
-            <View style={[styles.scoreRow, styles.scoreRowLast]}>
-              <Text style={styles.scoreLabel}>Palpite do Aluado (só quem acertou)</Text>
-              <Text style={styles.scoreValue}>+{ALUADO_WIN_POINTS} pts</Text>
-            </View>
+          <View style={styles.footer}>
+            <PrimaryButton
+              label="Voltar pra partida"
+              tone="barro"
+              size="sm"
+              onPress={onClose}
+            />
           </View>
-
-          <PrimaryButton label="Entendi, voltar" onPress={onClose} />
-        </ScrollView>
-      </SafeAreaView>
+        </CordelCard>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  overlay: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.overlay,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: theme.spacing.md,
+  },
+  modalWrapper: {
+    width: '100%',
+    maxWidth: 380,
+    maxHeight: '85%',
+  },
+  modalCard: {
+    maxHeight: '100%',
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderBottomWidth: 2,
     borderBottomColor: theme.colors.ink,
     backgroundColor: theme.colors.sol,
-  },
-  backHit: {
-    paddingVertical: 4,
-    paddingRight: 8,
-  },
-  backText: {
-    fontFamily: theme.fonts.sansExtraBold,
-    fontSize: 13,
-    color: theme.colors.ink,
   },
   headerTitle: {
     fontFamily: theme.fonts.pixelBold,
@@ -209,110 +149,73 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   closeButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
+    width: 30,
+    height: 30,
+    borderRadius: 9,
     backgroundColor: theme.colors.surface,
     borderWidth: 2,
     borderColor: theme.colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   closeButtonPressed: {
     backgroundColor: theme.colors.surfaceMuted,
   },
   closeButtonText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 12,
+    fontFamily: theme.fonts.sansExtraBold,
+    fontSize: 13,
     color: theme.colors.ink,
   },
   content: {
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
-    paddingBottom: theme.spacing.xl,
-  },
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
     padding: 14,
     gap: 10,
   },
-  sectionTag: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
-  },
-  roleBlock: {
-    gap: 6,
+  roleBox: {
     padding: 10,
     borderRadius: theme.radius.sm,
     borderWidth: 1.5,
   },
-  civilBlock: {
+  civilBox: {
     backgroundColor: theme.colors.mandacaruSoft,
     borderColor: theme.colors.mandacaru,
   },
-  desenroladoBlock: {
+  desenroladoBox: {
     backgroundColor: theme.colors.desenroladoSoft,
     borderColor: theme.colors.desenrolado,
   },
-  aluadoBlock: {
+  aluadoBox: {
     backgroundColor: theme.colors.aluadoSoft,
     borderColor: theme.colors.aluado,
   },
-  roleHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  spriteThumb: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: theme.colors.background,
+  tieBox: {
+    padding: 10,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1.5,
-    borderColor: theme.colors.ink,
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderColor: 'rgba(31, 22, 41, 0.25)',
   },
-  spriteThumbNight: {
-    backgroundColor: theme.colors.night,
-  },
-  roleTitle: {
+  roleLabel: {
     fontFamily: theme.fonts.sansExtraBold,
-    fontSize: 14,
   },
   bodyText: {
     fontFamily: theme.fonts.sansMedium,
-    fontSize: 13,
+    fontSize: 12.5,
     color: theme.colors.text,
-    lineHeight: 20,
+    lineHeight: 18,
   },
   bold: {
     fontFamily: theme.fonts.sansExtraBold,
     color: theme.colors.ink,
   },
-  scoreRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.borderSubtle,
+  preserveNote: {
+    fontFamily: theme.fonts.sansSemiBold,
+    fontSize: 11,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
   },
-  scoreRowLast: {
-    borderBottomWidth: 0,
-  },
-  scoreLabel: {
-    flex: 1,
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 13,
-    color: theme.colors.text,
-  },
-  scoreValue: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 12,
-    color: theme.colors.primary,
+  footer: {
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+    paddingTop: 4,
   },
 });
