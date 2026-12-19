@@ -60,14 +60,19 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
 
     expect(screen.getByText('ARRODEIO')).toBeTruthy();
-    expect(screen.getByText('Dedução e palavras na roda')).toBeTruthy();
+    expect(screen.getByText('O jogo de impostor do nosso jeito')).toBeTruthy();
+    expect(screen.getByText('CIVIL')).toBeTruthy();
+    expect(screen.getByText('DESENROLADO')).toBeTruthy();
+    expect(screen.getByText('ALUADO')).toBeTruthy();
+    expect(screen.getByText('Descubra quem tá só arrodeando!')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Dê sua dica sem entregar o ouro e pegue quem tá só arrodeando.',
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('Nova Sessão')).toBeTruthy();
     expect(screen.getByText('📚 Palavras')).toBeTruthy();
     expect(screen.getByText('❓ Como jogar')).toBeTruthy();
-    expect(
-      screen.getByText('100% Offline • Sem anúncios • Open Source (MIT)'),
-    ).toBeTruthy();
-    expect(screen.queryByText(/Último grupo salvo:/)).toBeNull();
 
     // Open Palavras from Home and return to Home
     fireEvent.press(screen.getByText('📚 Palavras'));
@@ -405,11 +410,9 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('0 pts')).toBeTruthy();
     expect(screen.queryByText('Beto')).toBeNull();
 
-    // Encerrar Sessão resets scoreboard and returns to HomeScreen with saved group
+    // Encerrar Sessão resets scoreboard and returns to HomeScreen
     fireEvent.press(screen.getByText('Encerrar Sessão'));
     expect(screen.getByText('Nova Sessão')).toBeTruthy();
-    expect(screen.getByText(/Último grupo salvo:/)).toBeTruthy();
-    expect(screen.getByText(/3 jogadores/)).toBeTruthy();
 
     openNewSession();
     expect(screen.queryByText('PLACAR DA SESSÃO')).toBeNull();
@@ -435,13 +438,6 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     firstMount.unmount();
 
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
-
-    // HomeScreen shows the saved group banner with truncated preview
-    await waitFor(() => {
-      expect(screen.getByText(/Último grupo salvo:/)).toBeTruthy();
-      expect(screen.getByText(/4 jogadores/)).toBeTruthy();
-      expect(screen.getByText(/\(Ana, Beto, Caio\.\.\.\)/)).toBeTruthy();
-    });
 
     openNewSession();
 
