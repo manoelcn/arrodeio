@@ -4,12 +4,12 @@ import { CordelCard } from '../components/CordelCard';
 import { PixelSprite } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
 import {
-  FACTION_WINNER_TITLE,
+  GROUP_WINNER_TITLE,
   ROLE_LABEL,
   WIN_REASON_TEXT,
 } from '../game/labels';
 import type {
-  Faction,
+  Group,
   FinishedMatchState,
   MatchScoreEntry,
   Role,
@@ -17,7 +17,7 @@ import type {
 } from '../game/types';
 import { theme } from '../theme/theme';
 
-const FACTION_BANNER_BG: Record<Faction, string> = {
+const GROUP_BANNER_BG: Record<Group, string> = {
   civil: theme.colors.mandacaru,
   desenrolado: theme.colors.desenrolado,
   aluado: theme.colors.aluado,
@@ -50,9 +50,9 @@ export function MatchSummaryScreen({
   onNewMatch,
   onEndSession,
 }: MatchSummaryScreenProps) {
-  const winnerTitle = FACTION_WINNER_TITLE[match.winner].toUpperCase();
+  const winnerTitle = GROUP_WINNER_TITLE[match.winner].toUpperCase();
   const reasonText = WIN_REASON_TEXT[match.winReason];
-  const bannerBg = FACTION_BANNER_BG[match.winner];
+  const bannerBg = GROUP_BANNER_BG[match.winner];
 
   const playerByName = new Map(
     match.players.map((player) => [player.name, player]),

@@ -306,7 +306,7 @@ describe('eliminatePlayer and win conditions', () => {
     expect(finished.players.find((p) => p.id === desenrolado.id)?.alive).toBe(false);
   });
 
-  it('advances to the next round and picks a new alive starter when neither faction has won yet', () => {
+  it('advances to the next round and picks a new alive starter when neither group has won yet', () => {
     // 4 players -> 3 civils, 1 desenrolado. Eliminating 1 civil leaves 2 civils and 1 desenrolado -> continues!
     const match = startMatchInRound(['Ana', 'Beto', 'Caio', 'Duda'], [0.0, 0.0, 0.99, 0.99, 0.99]);
     const firstCivil = match.players.find((p) => p.role === 'civil')!;
@@ -349,7 +349,7 @@ describe('eliminatePlayer and win conditions', () => {
   });
 });
 
-describe('three separate factions (ADR 0002) and Palpite do Aluado', () => {
+describe('three separate groups (ADR 0002) and Palpite do Aluado', () => {
   function startFivePlayerMatchInRound(roleCounts?: { desenrolados: number; aluados: number }) {
     // 0.99 keeps roles in original order: [civil..., desenrolado..., aluado...]
     return startMatchInRound(

@@ -1,5 +1,5 @@
 import type {
-  Faction,
+  Group,
   PlayerNamesValidationError,
   Role,
   RoleDistributionValidationError,
@@ -13,7 +13,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   aluado: 'Aluado',
 };
 
-export const FACTION_WINNER_TITLE: Record<Faction, string> = {
+export const GROUP_WINNER_TITLE: Record<Group, string> = {
   civil: 'Vitória dos Civis!',
   desenrolado: 'Vitória dos Desenrolados!',
   aluado: 'Vitória dos Aluados!',

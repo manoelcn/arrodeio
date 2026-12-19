@@ -1,6 +1,6 @@
-# Tratar Civis, Desenrolados e Aluados como três facções totalmente separadas
+# Tratar Civis, Desenrolados e Aluados como três grupos totalmente separados
 
-Em muitas variações de Undercover, Undercover e Mr. White formam um time único de "infiltrados" na condição de sobrevivência. No Arrodeio, decidimos que **Civis**, **Desenrolados** e **Aluados** são três facções independentes que nunca vencem juntas, porque isso mantém cada papel com objetivo próprio e aumenta a tensão no fim da partida.
+Em muitas variações de Undercover, Undercover e Mr. White formam um time único de "infiltrados" na condição de sobrevivência. No Arrodeio, decidimos que **Civis**, **Desenrolados** e **Aluados** são três grupos independentes que nunca vencem juntos, porque isso mantém cada papel com objetivo próprio e aumenta a tensão no fim da partida.
 
 ## Considered Options
 

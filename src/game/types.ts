@@ -1,6 +1,6 @@
 export type Role = 'civil' | 'desenrolado' | 'aluado';
 
-export type Faction = 'civil' | 'desenrolado' | 'aluado';
+export type Group = 'civil' | 'desenrolado' | 'aluado';
 
 export interface WordPair {
   readonly id: string;
@@ -111,7 +111,7 @@ export interface AluadoGuessMatchState extends BaseMatchState {
 export interface FinishedMatchState extends BaseMatchState {
   readonly phase: 'finished';
   readonly roundNumber: number;
-  readonly winner: Faction;
+  readonly winner: Group;
   readonly winReason: WinReason;
 }
 
