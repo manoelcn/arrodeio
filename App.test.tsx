@@ -34,7 +34,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
   function completeWordReveal(playerCount: number) {
     for (let i = 0; i < playerCount; i += 1) {
-      fireEvent.press(screen.getByText('Revelar minha carta'));
+      fireEvent.press(screen.getByText('Ver minha palavra'));
       fireEvent.press(
         screen.getByText(
           i === playerCount - 1
@@ -145,7 +145,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       expect(screen.getAllByText(step.name).length).toBeGreaterThanOrEqual(1);
       expect(screen.queryByText(step.word)).toBeNull();
 
-      fireEvent.press(screen.getByText('Revelar minha carta'));
+      fireEvent.press(screen.getByText('Ver minha palavra'));
       expect(screen.getByText(step.word)).toBeTruthy();
       // Role must not be leaked on the reveal screen
       expect(screen.queryByText('CIVIL')).toBeNull();
@@ -240,17 +240,17 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('Começar Partida!'));
 
     // Ana (Civil) and Beto (Civil) see 'Café', Caio (Aluado) sees explicit Aluado notice
-    fireEvent.press(screen.getByText('Revelar minha carta'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('Café')).toBeTruthy();
     fireEvent.press(screen.getByText('Esconder e passar →'));
 
-    fireEvent.press(screen.getByText('Revelar minha carta'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('Café')).toBeTruthy();
     fireEvent.press(screen.getByText('Esconder e passar →'));
 
-    fireEvent.press(screen.getByText('Revelar minha carta'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('VOCÊ É O ALUADO!')).toBeTruthy();
-    expect(screen.getByText('Sem palavra secreta')).toBeTruthy();
+    expect(screen.getByText('Sem palavra!')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
     fireEvent.press(screen.getByText('Esconder e começar Rodada 1 →'));
 
@@ -591,7 +591,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('Começar Partida!'));
 
     // First player must receive word from Meus Pares ('Cuscuz'), not 'Café'
-    fireEvent.press(screen.getByText('Revelar minha carta'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('Cuscuz')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
   });
@@ -615,7 +615,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // Match 1 draws pair-1 ('Café')
     addPlayers(['Ana', 'Beto', 'Caio']);
     fireEvent.press(screen.getByText('Começar Partida!'));
-    fireEvent.press(screen.getByText('Revelar minha carta'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('Café')).toBeTruthy();
 
     // Abandon and reopen app (new session) -> persisted history excludes pair-1
@@ -630,14 +630,14 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Match 2 draws pair-2 ('Praia') without repeating pair-1
     fireEvent.press(screen.getByText('Começar Partida!'));
-    fireEvent.press(screen.getByText('Revelar minha carta'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('Praia')).toBeTruthy();
 
     // Abandon and start Match 3 -> both pairs used -> auto-resets and draws pair-1 ('Café') again
     fireEvent.press(screen.getByText('Sair'));
     fireEvent.press(screen.getByText('Abandonar'));
     fireEvent.press(screen.getByText('Começar Partida!'));
-    fireEvent.press(screen.getByText('Revelar minha carta'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('Café')).toBeTruthy();
 
     // Abandon, open word management screen via Home, and manually reset history
@@ -706,7 +706,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // 1. During word reveal (before Ana reveals her word)
     expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();
     expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(1);
-    fireEvent.press(screen.getByRole('button', { name: 'Como jogar' }));
+    fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
     expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
 
@@ -740,5 +740,73 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('PALPITE DO ALUADO')).toBeTruthy();
     expect(screen.getByDisplayValue('Caf')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
+  });
+
+  it('guides each player through secret word reveal (neutral, Aluado, help, and abandon)', () => {
+    // 5 players: Ana/Beto/Caio=Civil ('Café'), Duda=Desenrolado ('Chá'), Eva=Aluado (no word)
+    const random = createSequenceRandomSource([
+      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0,
+    ]);
+    renderInSetup({ random });
+    addPlayers(['Ana', 'Beto', 'Caio', 'Duda', 'Eva']);
+    fireEvent.press(screen.getByText('Começar Partida!'));
+
+    // Player 1 (Civil): intermediate pass screen
+    expect(screen.getByText('JOGADOR 1/5')).toBeTruthy();
+    expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();
+    expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: '❓ Ajuda' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
+
+    // Reveal Civil word (neutral card, no role leak, no-reconsult reminder)
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('SUA PALAVRA SECRETA')).toBeTruthy();
+    expect(screen.getByText('Café')).toBeTruthy();
+    expect(screen.getByText(/não é possível consultar depois/i)).toBeTruthy();
+    expect(screen.queryByText('CIVIL')).toBeNull();
+    expect(screen.queryByText('DESENROLADO')).toBeNull();
+    expect(screen.queryByText('VOCÊ É O ALUADO!')).toBeNull();
+
+    // Opening ❓ Ajuda while revealed preserves the revealed state
+    fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
+    expect(screen.getByText('1. OS 3 PAPÉIS')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.getByText('Café')).toBeTruthy();
+    expect(screen.getByText('JOGADOR 1/5')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Esconder e passar →'));
+
+    // Advance players 2 and 3 (Civis)
+    for (let i = 0; i < 2; i += 1) {
+      fireEvent.press(screen.getByText('Ver minha palavra'));
+      fireEvent.press(screen.getByText('Esconder e passar →'));
+    }
+
+    // Player 4 (Desenrolado): neutral card with Desenrolado word, no role leak
+    expect(screen.getByText('JOGADOR 4/5')).toBeTruthy();
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Chá')).toBeTruthy();
+    expect(screen.queryByText('CIVIL')).toBeNull();
+    expect(screen.queryByText('DESENROLADO')).toBeNull();
+    fireEvent.press(screen.getByText('Esconder e passar →'));
+
+    // Player 5 (Aluado): dark card with VOCÊ É O ALUADO! and Sem palavra!
+    expect(screen.getByText('JOGADOR 5/5')).toBeTruthy();
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('VOCÊ É O ALUADO!')).toBeTruthy();
+    expect(screen.getByText('Sem palavra!')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+    expect(screen.queryByText('Chá')).toBeNull();
+
+    // Pressing Sair opens confirmation; canceling preserves Aluado reveal state
+    fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    expect(screen.getByText('Abandonar partida?')).toBeTruthy();
+    fireEvent.press(screen.getByText('Continuar'));
+    expect(screen.getByText('VOCÊ É O ALUADO!')).toBeTruthy();
+    expect(screen.getByText('Sem palavra!')).toBeTruthy();
+
+    // Last player button starts Round 1
+    fireEvent.press(screen.getByText('Esconder e começar Rodada 1 →'));
+    expect(screen.getByText('RODADA 1')).toBeTruthy();
   });
 });
