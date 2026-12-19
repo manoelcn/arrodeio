@@ -10,27 +10,28 @@ import { ErrorBanner } from '../ErrorBanner';
 
 interface RoleStepperRowProps {
   readonly label: string;
-  readonly accentColor: string;
+  readonly dotColor: string;
   readonly value: number;
   readonly canIncrement: boolean;
-  readonly withDivider?: boolean;
   readonly onDecrement: () => void;
   readonly onIncrement: () => void;
 }
 
 function RoleStepperRow({
   label,
-  accentColor,
+  dotColor,
   value,
   canIncrement,
-  withDivider = false,
   onDecrement,
   onIncrement,
 }: RoleStepperRowProps) {
   const canDecrement = value > 0;
   return (
-    <View style={[styles.roleRow, withDivider && styles.roleRowDivider]}>
-      <Text style={[styles.roleName, { color: accentColor }]}>{label}</Text>
+    <View style={styles.roleRow}>
+      <View style={styles.roleLabelGroup}>
+        <View style={[styles.roleDot, { backgroundColor: dotColor }]} />
+        <Text style={styles.roleName}>{label}</Text>
+      </View>
       <View style={styles.stepper}>
         <Pressable
           style={({ pressed }) => [
@@ -43,7 +44,7 @@ function RoleStepperRow({
           accessibilityRole="button"
           accessibilityLabel={`Diminuir ${label}`}
         >
-          <Text style={styles.stepperButtonText}>-</Text>
+          <Text style={styles.stepperButtonText}>−</Text>
         </Pressable>
         <Text
           style={styles.stepperValue}
@@ -87,56 +88,72 @@ export function RoleDistributionCard({
   const safeCivilCount = Math.max(0, civilCount);
 
   return (
-    <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <Text style={styles.title}>Papéis da Partida</Text>
-        <View style={styles.civilPill}>
-          <Text
-            style={styles.civilPillText}
-            accessibilityLabel={`Quantidade de Civis: ${safeCivilCount}`}
-          >
-            {safeCivilCount} CIVIS
-          </Text>
+    <View style={styles.cardShadowWrapper}>
+      <View style={styles.cardShadow} />
+      <View style={styles.card}>
+        <View style={styles.headerRow}>
+          <Text style={styles.title}>DISTRIBUIÇÃO</Text>
+          <View style={styles.civilPill}>
+            <Text
+              style={styles.civilPillText}
+              accessibilityLabel={`Quantidade de Civis: ${safeCivilCount}`}
+            >
+              CIVIS: {safeCivilCount}
+            </Text>
+          </View>
         </View>
-      </View>
 
-      <RoleStepperRow
-        label="Desenrolados"
-        accentColor={theme.colors.desenrolado}
-        value={roleCounts.desenrolados}
-        canIncrement={playerCount > 0 && civilCount > 0}
-        onDecrement={() => onAdjustRole('desenrolados', -1)}
-        onIncrement={() => onAdjustRole('desenrolados', 1)}
-      />
-
-      <RoleStepperRow
-        label="Aluados"
-        accentColor={theme.colors.aluado}
-        value={roleCounts.aluados}
-        canIncrement={playerCount > 0 && civilCount > 0}
-        withDivider
-        onDecrement={() => onAdjustRole('aluados', -1)}
-        onIncrement={() => onAdjustRole('aluados', 1)}
-      />
-
-      {playerCount >= 3 && !roleValidation.valid ? (
-        <ErrorBanner
-          message={ROLE_DISTRIBUTION_ERROR_TEXT[roleValidation.error]}
-          compact
+        <RoleStepperRow
+          label="Desenrolados"
+          dotColor={theme.colors.desenrolado}
+          value={roleCounts.desenrolados}
+          canIncrement={playerCount > 0 && civilCount > 0}
+          onDecrement={() => onAdjustRole('desenrolados', -1)}
+          onIncrement={() => onAdjustRole('desenrolados', 1)}
         />
-      ) : null}
+
+        <RoleStepperRow
+          label="Aluados"
+          dotColor={theme.colors.aluado}
+          value={roleCounts.aluados}
+          canIncrement={playerCount > 0 && civilCount > 0}
+          onDecrement={() => onAdjustRole('aluados', -1)}
+          onIncrement={() => onAdjustRole('aluados', 1)}
+        />
+
+        {playerCount >= 3 && !roleValidation.valid ? (
+          <ErrorBanner
+            message={ROLE_DISTRIBUTION_ERROR_TEXT[roleValidation.error]}
+            compact
+          />
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  cardShadowWrapper: {
+    position: 'relative',
+    paddingRight: 3,
+    paddingBottom: 3,
+  },
+  cardShadow: {
+    position: 'absolute',
+    top: 3,
+    left: 3,
+    right: 0,
+    bottom: 0,
+    borderRadius: 16,
+    backgroundColor: theme.colors.ink,
+  },
   card: {
     backgroundColor: theme.colors.surface,
     borderWidth: 2,
     borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
+    borderRadius: 16,
     padding: 14,
-    gap: 10,
+    gap: 12,
   },
   headerRow: {
     flexDirection: 'row',
@@ -145,44 +162,54 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   title: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 16,
+    fontFamily: theme.fonts.pixel,
+    fontSize: 10.5,
     color: theme.colors.ink,
+    letterSpacing: 0.3,
   },
   civilPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
     backgroundColor: theme.colors.mandacaruSoft,
+    borderWidth: 1.5,
+    borderColor: theme.colors.mandacaru,
   },
   civilPillText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 10,
+    fontFamily: theme.fonts.pixel,
+    fontSize: 9.5,
     color: theme.colors.mandacaru,
   },
   roleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 4,
   },
-  roleRowDivider: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(31, 22, 41, 0.1)',
-    paddingTop: 10,
+  roleLabelGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  roleDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   roleName: {
     fontFamily: theme.fonts.sansBold,
-    fontSize: 14,
+    fontSize: 13,
+    color: theme.colors.ink,
   },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   stepperButton: {
-    width: 32,
-    height: 32,
+    width: 30,
+    height: 30,
     borderRadius: 8,
     backgroundColor: theme.colors.background,
     borderColor: theme.colors.ink,
@@ -191,15 +218,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stepperButtonText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 13,
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 15,
+    lineHeight: 18,
     color: theme.colors.ink,
   },
   stepperValue: {
-    fontFamily: theme.fonts.pixelBold,
+    fontFamily: theme.fonts.pixel,
     fontSize: 14,
     color: theme.colors.ink,
-    minWidth: 20,
+    minWidth: 18,
     textAlign: 'center',
   },
   buttonPressed: {
