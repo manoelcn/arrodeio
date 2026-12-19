@@ -50,7 +50,7 @@ const PIXEL_COLORS: Record<string, string> = {
 };
 
 const SPRITES: Record<SpriteName, readonly string[]> = {
-  // CIVIL: Rosa do Sertão
+  // CIVIL: Maria do Sertão
   civil: [
     '....KKKKKKKK....',
     '..KKkKKKKKKkKK..',
@@ -69,7 +69,7 @@ const SPRITES: Record<SpriteName, readonly string[]> = {
     '...KDDDKKDDDK...',
     '...KKKK..KKKK...',
   ],
-  // DESENROLADO: Léo Desenrolado
+  // DESENROLADO: Zé Desenrolado
   desenrolado: [
     '....KKKKKKKK....',
     '...KKkKKKKkKK...',
@@ -88,7 +88,7 @@ const SPRITES: Record<SpriteName, readonly string[]> = {
     '...KDDDKKDDDK...',
     '...KKKK..KKKK...',
   ],
-  // ALUADO: Ninha da Lua
+  // ALUADO: Ana da Lua
   aluado: [
     '......LL....L...',
     '.....LL.........',
