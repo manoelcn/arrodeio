@@ -524,6 +524,7 @@
       'H': '#C97B36', // Cabelo castanho-acobreado / Couro claro
       'h': '#8F4D1E', // Couro escuro
       'G': '#2D936C', // Verde Mandacaru (Civil)
+      'E': '#4ADE80', // Verde brilho (Mandacaru)
       'g': '#1E6B4D', // Verde sombra
       'Y': '#F4A926', // Ouro / Sol
       'R': '#E63946', // Vermelho Pimenta (Desenrolado)
@@ -594,21 +595,21 @@
         '...KpppKKpppK...',
         '...KKKK..KKKK...'
       ],
-      // LOGO ICON: Mini Mandacaru com flor
+      // LOGO ICON: Mini Mandacaru desenrolado com flor e óculos
       cactus: [
         '................',
         '.......FF.......',
-        '......FYYF......',
-        '......KKKK......',
-        '.....KGGGGK.....',
-        '..KK.KGGGGK.KK..',
-        '.KGGKKGGGGKKGGK.',
-        '.KGGGKGGGGKGGGK.',
-        '.KGGGKGGGGKGGGK.',
-        '.KGGGGGGGGGGGGK.',
-        '..KKKKGGGGKKKK..',
-        '.....KGGGGK.....',
-        '.....KGGGGK.....',
+        '.....KKKKKK.....',
+        '....KGEGGGGK....',
+        '...KKKKKKKKKK...',
+        '...KKCKGGKCKK...',
+        '...KKKKGGKKKK...',
+        '.KK.KGGGGWWK.KK.',
+        'KGGKKGEGGGGKKGGK',
+        'KGEGKGEGGGGKGEGK',
+        'KGGGGGGGGGGGGGGK',
+        '.KKKKGEGGGGKKKK.',
+        '....KGEGGGGK....',
         '....KggggggK....',
         '...KKKKKKKKKK...',
         '................'
@@ -807,7 +808,7 @@
         title: 'Resumo & Placar',
         badge: 'US 32–34',
         rules: [
-          'Mostra facção vencedora, motivo, palavra dos Civis e dos Desenrolados, papéis reais e pontos da partida.',
+          'Mostra grupo vencedor, motivo, palavra dos Civis e dos Desenrolados, papéis reais e pontos da partida.',
           'Pontuação: Civis +2, Desenrolados +10, Aluados +6 (só quem acertou ganha +6 no palpite).',
           'Placar acumulado ordenado da Sessão com "Nova partida" e "Encerrar sessão".'
         ]
@@ -899,7 +900,7 @@
       guessInput: '',
       guessFeedback: null, // null | 'wrong' | 'right'
       // Summary
-      winnerFaction: 'civis', // 'civis' | 'desenrolados' | 'aluados'
+      winnerGroup: 'civis', // 'civis' | 'desenrolados' | 'aluados'
       winReason: 'Todos os Desenrolados e Aluados foram eliminados!',
       // Words management
       wordsTab: 'custom', // 'custom' | 'default'
@@ -1088,7 +1089,7 @@
       const normTarget = normalizeGuess(appState.civilWord);
       if (normGuess === normTarget) {
         appState.guessFeedback = 'right';
-        appState.winnerFaction = 'aluados';
+        appState.winnerGroup = 'aluados';
         appState.winReason = `O Aluado acertou a palavra dos Civis ("${appState.civilWord}")!`;
         renderPhone();
         showToast('Acertou na mosca! Vitória do Aluado!');
@@ -1621,8 +1622,8 @@
       // ==================== 07. RESUMO & PLACAR DA SESSÃO ====================
       else if (appState.screen === 'summary') {
         const sorted = [...appState.players].sort((a, b) => b.score - a.score);
-        const bannerColor = appState.winnerFaction === 'civis' ? 'bg-mandacaru' : appState.winnerFaction === 'desenrolados' ? 'bg-desenrolado' : 'bg-aluado';
-        const bannerTitle = appState.winnerFaction === 'civis' ? 'VITÓRIA DOS CIVIS!' : appState.winnerFaction === 'desenrolados' ? 'VITÓRIA DOS DESENROLADOS!' : 'VITÓRIA DOS ALUADOS!';
+        const bannerColor = appState.winnerGroup === 'civis' ? 'bg-mandacaru' : appState.winnerGroup === 'desenrolados' ? 'bg-desenrolado' : 'bg-aluado';
+        const bannerTitle = appState.winnerGroup === 'civis' ? 'VITÓRIA DOS CIVIS!' : appState.winnerGroup === 'desenrolados' ? 'VITÓRIA DOS DESENROLADOS!' : 'VITÓRIA DOS ALUADOS!';
 
         container.innerHTML = `
           <div class="flex-1 flex flex-col overflow-hidden">
@@ -1653,7 +1654,7 @@
                 <div class="space-y-1.5">
                   ${sorted.map((p, idx) => {
                     const roleBadge = p.role === 'civil' ? 'bg-mandacaru/15 text-mandacaru' : p.role === 'desenrolado' ? 'bg-desenrolado/15 text-desenrolado' : 'bg-aluado/15 text-aluado';
-                    const ptsAdded = (appState.winnerFaction === 'civis' && p.role === 'civil') ? '+2' : (appState.winnerFaction === 'desenrolados' && p.role === 'desenrolado') ? '+10' : (appState.winnerFaction === 'aluados' && p.role === 'aluado') ? '+6' : '';
+                    const ptsAdded = (appState.winnerGroup === 'civis' && p.role === 'civil') ? '+2' : (appState.winnerGroup === 'desenrolados' && p.role === 'desenrolado') ? '+10' : (appState.winnerGroup === 'aluados' && p.role === 'aluado') ? '+6' : '';
                     return `
                       <div class="flex items-center justify-between py-1.5 px-2 rounded-xl ${idx === 0 ? 'bg-sol/25' : 'bg-cordel/50'} text-xs">
                         <div class="flex items-center gap-2 min-w-0">

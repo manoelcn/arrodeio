@@ -12,6 +12,14 @@ const WEB_SVG_STYLE: StyleProp<ViewStyle> =
     ? ({ shapeRendering: 'crispEdges' } as unknown as ViewStyle)
     : undefined;
 
+const SVG_A11Y_PROPS =
+  Platform.OS === 'web'
+    ? ({ 'aria-hidden': true } as const)
+    : ({
+        accessible: false,
+        importantForAccessibility: 'no-hide-descendants',
+      } as const);
+
 export type SpriteName = 'civil' | 'desenrolado' | 'aluado' | 'cactus' | 'mystery';
 
 const PIXEL_COLORS: Record<string, string> = {
@@ -28,6 +36,7 @@ const PIXEL_COLORS: Record<string, string> = {
   H: '#C97B36', // Cabelo castanho-acobreado / Couro claro
   h: '#8F4D1E', // Couro escuro
   G: '#2D936C', // Verde Mandacaru (Civil)
+  E: '#4ADE80', // Verde brilho (Mandacaru)
   g: '#1E6B4D', // Verde sombra
   Y: '#F4A926', // Ouro / Sol
   R: '#E63946', // Vermelho Pimenta (Desenrolado)
@@ -98,21 +107,21 @@ const SPRITES: Record<SpriteName, readonly string[]> = {
     '...KpppKKpppK...',
     '...KKKK..KKKK...',
   ],
-  // LOGO ICON: Mini Mandacaru com flor
+  // LOGO ICON: Mini Mandacaru desenrolado com flor e óculos
   cactus: [
     '................',
     '.......FF.......',
-    '......FYYF......',
-    '......KKKK......',
-    '.....KGGGGK.....',
-    '..KK.KGGGGK.KK..',
-    '.KGGKKGGGGKKGGK.',
-    '.KGGGKGGGGKGGGK.',
-    '.KGGGKGGGGKGGGK.',
-    '.KGGGGGGGGGGGGK.',
-    '..KKKKGGGGKKKK..',
-    '.....KGGGGK.....',
-    '.....KGGGGK.....',
+    '.....KKKKKK.....',
+    '....KGEGGGGK....',
+    '...KKKKKKKKKK...',
+    '...KKCKGGKCKK...',
+    '...KKKKGGKKKK...',
+    '.KK.KGGGGWWK.KK.',
+    'KGGKKGEGGGGKKGGK',
+    'KGEGKGEGGGGKGEGK',
+    'KGGGGGGGGGGGGGGK',
+    '.KKKKGEGGGGKKKK.',
+    '....KGEGGGGK....',
     '....KggggggK....',
     '...KKKKKKKKKK...',
     '................',
@@ -247,8 +256,7 @@ export function PixelSprite({
       height={size}
       viewBox="0 0 16 16"
       style={WEB_SVG_STYLE}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
+      {...SVG_A11Y_PROPS}
     >
       {runs.map((run) => (
         <Rect
