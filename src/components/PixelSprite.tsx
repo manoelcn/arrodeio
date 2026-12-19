@@ -178,31 +178,19 @@ const PRECOMPUTED_RUNS: Record<SpriteName, readonly PixelRun[]> = {
 
 export type PixelSpriteAnimation = false | 'bob' | 'bobSlow';
 
-interface PixelSpriteProps {
-  readonly name: SpriteName;
-  /** Tamanho em pixels (preferencialmente múltiplo de 16, ex.: 32, 48, 64, 80, 96). */
-  readonly size?: number;
-  /** Animação em passos discretos (`pixelBob`) conforme o guia visual. */
-  readonly animate?: PixelSpriteAnimation;
+interface PixelBobProps {
+  readonly mode: Exclude<PixelSpriteAnimation, false>;
+  readonly style?: StyleProp<ViewStyle>;
+  readonly children: React.ReactNode;
 }
 
-export function PixelSprite({
-  name,
-  size = 64,
-  animate = false,
-}: PixelSpriteProps) {
-  const runs = useMemo(() => PRECOMPUTED_RUNS[name], [name]);
+export function PixelBob({ mode, style, children }: PixelBobProps) {
   const translateY = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (!animate) {
-      translateY.setValue(0);
-      return undefined;
-    }
-
     const useNativeDriver = Platform.OS !== 'web';
     const keyframes: readonly (readonly [number, number])[] =
-      animate === 'bobSlow'
+      mode === 'bobSlow'
         ? [
             [800, -2.5],
             [800, -5],
@@ -229,7 +217,29 @@ export function PixelSprite({
       animation.stop();
       translateY.setValue(0);
     };
-  }, [animate, translateY]);
+  }, [mode, translateY]);
+
+  return (
+    <Animated.View style={[style, { transform: [{ translateY }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+interface PixelSpriteProps {
+  readonly name: SpriteName;
+  /** Tamanho em pixels (preferencialmente múltiplo de 16, ex.: 32, 48, 64, 80, 96). */
+  readonly size?: number;
+  /** Animação em passos discretos (`pixelBob`) conforme o guia visual. */
+  readonly animate?: PixelSpriteAnimation;
+}
+
+export function PixelSprite({
+  name,
+  size = 64,
+  animate = false,
+}: PixelSpriteProps) {
+  const runs = useMemo(() => PRECOMPUTED_RUNS[name], [name]);
 
   const svg = (
     <Svg
@@ -257,9 +267,5 @@ export function PixelSprite({
     return svg;
   }
 
-  return (
-    <Animated.View style={{ transform: [{ translateY }] }}>
-      {svg}
-    </Animated.View>
-  );
+  return <PixelBob mode={animate}>{svg}</PixelBob>;
 }

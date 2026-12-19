@@ -2,8 +2,8 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CordelCard } from '../components/CordelCard';
 import {
+  PixelBob,
   PixelSprite,
-  type PixelSpriteAnimation,
   type SpriteName,
 } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -21,7 +21,7 @@ interface CastMember {
   readonly role: Role;
   readonly sprite: SpriteName;
   readonly tileBg: string;
-  readonly animate: PixelSpriteAnimation;
+  readonly animate: 'bob' | 'bobSlow';
 }
 
 const CAST_MEMBERS: readonly CastMember[] = [
@@ -68,15 +68,12 @@ export function HomeScreen({
         <View style={styles.castRow}>
           {CAST_MEMBERS.map((member) => (
             <View key={member.role} style={styles.castItem}>
-              <View
+              <PixelBob
+                mode={member.animate}
                 style={[styles.castTile, { backgroundColor: member.tileBg }]}
               >
-                <PixelSprite
-                  name={member.sprite}
-                  size={64}
-                  animate={member.animate}
-                />
-              </View>
+                <PixelSprite name={member.sprite} size={64} />
+              </PixelBob>
               <RoleBadge role={member.role} size="xs" />
             </View>
           ))}
@@ -198,6 +195,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
   },
   dashedDividerWrapper: {
     width: '100%',
