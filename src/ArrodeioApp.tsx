@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -14,7 +14,6 @@ import {
   defaultRandomSource,
   type RandomSource,
 } from './boundaries/randomSource';
-import { CompactButton } from './components/CompactButton';
 import { ConfirmModal } from './components/ConfirmModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { DEFAULT_WORD_PAIRS } from './game/defaultWordPairs';
@@ -96,7 +95,6 @@ export function ArrodeioApp({
   };
 
   const { match } = session;
-  const isMatchInProgress = match !== null && match.phase !== 'finished';
 
   const renderScreen = () => {
     if (!match && preMatchScreen === 'home') {
@@ -115,6 +113,7 @@ export function ArrodeioApp({
         <WordPairsScreen
           defaultPairs={wordPairs}
           customPairs={deck.customPairs}
+          usedPairIds={deck.usedPairIds}
           usedPairCount={deck.usedPairCount}
           onAddPair={deck.addPair}
           onUpdatePair={deck.updatePair}
@@ -153,6 +152,8 @@ export function ArrodeioApp({
           isWordVisible={match.isWordVisible}
           onRevealWord={session.revealWord}
           onHideAndAdvance={session.hideAndAdvance}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
+          onAbandonMatch={() => setShowAbandonModal(true)}
         />
       );
     }
@@ -168,6 +169,8 @@ export function ArrodeioApp({
             player={guessingPlayer}
             reason={match.pendingAluadoGuess.reason}
             onSubmitGuess={session.submitGuess}
+            onOpenHowToPlay={() => setShowHowToPlay(true)}
+            onAbandonMatch={() => setShowAbandonModal(true)}
           />
         );
       }
@@ -190,6 +193,8 @@ export function ArrodeioApp({
           lastAluadoGuess={match.lastAluadoGuess}
           onEliminatePlayer={session.eliminate}
           onRecordTie={session.recordTie}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
+          onAbandonMatch={() => setShowAbandonModal(true)}
         />
       );
     }
@@ -218,28 +223,15 @@ export function ArrodeioApp({
     >
       <SafeAreaView style={styles.safeArea}>
         <StatusBar style="dark" />
-        {isMatchInProgress ? (
-          <View style={styles.matchTopBar}>
-            <CompactButton
-              label="Como jogar"
-              tone="sol"
-              onPress={() => setShowHowToPlay(true)}
-            />
-            <CompactButton
-              label="Encerrar partida"
-              tone="danger"
-              onPress={() => setShowAbandonModal(true)}
-            />
-          </View>
-        ) : null}
         {renderScreen()}
 
         <ConfirmModal
           visible={showAbandonModal}
-          title="Encerrar partida?"
-          body="A partida em andamento será abandonada e o placar da sessão não será alterado."
-          cancelLabel="Continuar partida"
-          confirmLabel="Abandonar partida"
+          title="Abandonar partida?"
+          body="A partida atual será encerrada sem alterar o Placar acumulado da Sessão."
+          cancelLabel="Continuar"
+          confirmLabel="Abandonar"
+          tone="barro"
           onCancel={() => setShowAbandonModal(false)}
           onConfirm={handleConfirmAbandonMatch}
         />
@@ -257,12 +249,5 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: theme.colors.background,
-  },
-  matchTopBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.xs,
   },
 });

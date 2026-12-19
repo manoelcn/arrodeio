@@ -1,8 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PixelSprite } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
-import { RoleBadge } from '../components/RoleBadge';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
@@ -13,6 +12,8 @@ interface WordRevealScreenProps {
   readonly isWordVisible: boolean;
   readonly onRevealWord: () => void;
   readonly onHideAndAdvance: () => void;
+  readonly onOpenHowToPlay: () => void;
+  readonly onAbandonMatch: () => void;
 }
 
 export function WordRevealScreen({
@@ -22,64 +23,90 @@ export function WordRevealScreen({
   isWordVisible,
   onRevealWord,
   onHideAndAdvance,
+  onOpenHowToPlay,
+  onAbandonMatch,
 }: WordRevealScreenProps) {
   const isLastPlayer = playerNumber === totalPlayers;
   const isAluadoVisible = isWordVisible && player.role === 'aluado';
 
   return (
     <View style={styles.container}>
-      <View style={styles.progressBadge}>
-        <Text style={styles.progress}>
-          Entrega secreta • Jogador {playerNumber} de {totalPlayers}
-        </Text>
+      <View style={styles.topRow}>
+        <View style={styles.progressBadge}>
+          <Text style={styles.progressText}>
+            JOGADOR {playerNumber}/{totalPlayers}
+          </Text>
+        </View>
+
+        <View style={styles.topActions}>
+          <Pressable
+            onPress={onOpenHowToPlay}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.howToButton,
+              pressed && styles.buttonPressed,
+            ]}
+          >
+            <Text style={styles.howToText}>Como jogar</Text>
+          </Pressable>
+          <Pressable
+            onPress={onAbandonMatch}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.exitButton,
+              pressed && styles.buttonPressed,
+            ]}
+          >
+            <Text style={styles.exitText}>Sair</Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={[styles.card, isAluadoVisible && styles.aluadoCard]}>
         {!isWordVisible ? (
           <>
             <View style={styles.passIconBox}>
-              <PixelSprite name="cactus" size={48} />
+              <Text style={styles.passIconEmoji}>🤝</Text>
             </View>
-            <Text style={styles.instructionLabel}>Passe o celular para</Text>
-            <Text style={styles.playerName}>{player.name}</Text>
+            <View style={styles.passNameBlock}>
+              <Text style={styles.instructionLabel}>PASSE O CELULAR PARA</Text>
+              <Text style={styles.playerName}>{player.name}</Text>
+            </View>
             <Text style={styles.helperText}>
-              Garanta que ninguém mais esteja olhando para a tela antes de revelar.
+              Só <Text style={styles.helperBold}>{player.name}</Text> pode olhar
+              a tela agora. Quando estiver pronto, toque abaixo.
             </Text>
           </>
         ) : player.role === 'aluado' ? (
           <>
-            <View style={styles.aluadoBadgeWrap}>
-              <RoleBadge role="aluado" />
+            <View style={styles.aluadoBadge}>
+              <Text style={styles.aluadoBadgeText}>VOCÊ É O ALUADO!</Text>
             </View>
-            <View style={styles.aluadoSpriteFrame}>
+            <View style={styles.spriteWrap}>
               <PixelSprite name="aluado" size={96} />
             </View>
-            <Text style={styles.aluadoTitle}>Você é o Aluado!</Text>
             <View style={styles.aluadoInfoBox}>
-              <Text style={styles.aluadoSubtitle}>
-                Você não recebeu palavra.
-              </Text>
-              <Text style={styles.helperText}>
-                Ouça as dicas dos outros jogadores para disfarçar e descobrir a
-                palavra dos Civis. Esconda antes de passar o celular.
+              <Text style={styles.aluadoSubtitle}>Sem palavra secreta</Text>
+              <Text style={styles.aluadoHelper}>
+                Escute bem as dicas da roda, disfarce e tente descobrir a
+                palavra dos Civis!
               </Text>
             </View>
           </>
         ) : (
           <>
             <View style={styles.secretTag}>
-              <Text style={styles.secretTagText}>
-                Sua palavra secreta, {player.name}:
-              </Text>
+              <Text style={styles.secretTagText}>SUA PALAVRA SECRETA</Text>
             </View>
-            <View style={styles.mysterySpriteFrame}>
+            <View style={styles.spriteWrap}>
               <PixelSprite name="mystery" size={80} />
             </View>
             <View style={styles.wordBox}>
               <Text style={styles.secretWord}>{player.word}</Text>
             </View>
             <Text style={styles.helperText}>
-              Memorize a palavra e esconda antes de passar o celular. Não será possível consultá-la depois.
+              Memorize sua palavra! Você não sabe se é Civil ou Desenrolado —
+              fique atento às dicas.
             </Text>
           </>
         )}
@@ -88,12 +115,12 @@ export function WordRevealScreen({
       <PrimaryButton
         label={
           !isWordVisible
-            ? 'Ver minha palavra'
+            ? 'Revelar minha carta'
             : isLastPlayer
-              ? 'Esconder e começar partida'
-              : 'Esconder e passar'
+              ? 'Esconder e começar Rodada 1 →'
+              : 'Esconder e passar →'
         }
-        tone={!isWordVisible ? 'barro' : isAluadoVisible ? 'aluado' : 'sol'}
+        tone={!isWordVisible ? 'barro' : 'sol'}
         onPress={!isWordVisible ? onRevealWord : onHideAndAdvance}
       />
     </View>
@@ -103,39 +130,80 @@ export function WordRevealScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: theme.spacing.lg,
+    padding: theme.spacing.md,
     justifyContent: 'space-between',
     backgroundColor: theme.colors.background,
   },
-  progressBadge: {
-    alignSelf: 'center',
-    backgroundColor: theme.colors.surface,
-    ...theme.cardFrameSm,
-    borderRadius: theme.radius.sm,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    marginTop: theme.spacing.xs,
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing.sm,
   },
-  progress: {
+  progressBadge: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  progressText: {
     fontFamily: theme.fonts.pixelBold,
-    fontSize: theme.fontSize.micro,
+    fontSize: 11,
     color: theme.colors.ink,
-    textAlign: 'center',
+  },
+  topActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  howToButton: {
+    backgroundColor: theme.colors.sol,
+    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  howToText: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    color: theme.colors.ink,
+  },
+  exitButton: {
+    backgroundColor: theme.colors.background,
+    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  exitText: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 11,
+    color: theme.colors.danger,
+  },
+  buttonPressed: {
+    opacity: 0.75,
   },
   card: {
     backgroundColor: theme.colors.surface,
-    ...theme.cardFrame,
+    borderWidth: 3,
+    borderColor: theme.colors.ink,
+    borderRightWidth: 6,
+    borderBottomWidth: 6,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.xl,
+    padding: theme.spacing.lg,
     alignItems: 'center',
-    gap: theme.spacing.md,
+    gap: 14,
   },
   aluadoCard: {
     borderColor: theme.colors.aluado,
   },
   passIconBox: {
-    width: 72,
-    height: 72,
+    width: 68,
+    height: 68,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.solSoft,
     borderWidth: 2,
@@ -143,17 +211,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  passIconEmoji: {
+    fontSize: 32,
+  },
+  passNameBlock: {
+    alignItems: 'center',
+    gap: 4,
+  },
   instructionLabel: {
     fontFamily: theme.fonts.pixelBold,
-    fontSize: theme.fontSize.micro,
+    fontSize: 11,
     color: theme.colors.primary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
     textAlign: 'center',
   },
   playerName: {
     fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.hero,
+    fontSize: 32,
     color: theme.colors.ink,
     textAlign: 'center',
   },
@@ -161,82 +234,84 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.sol,
     borderWidth: 2,
     borderColor: theme.colors.ink,
-    borderRadius: theme.radius.sm,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
   },
   secretTagText: {
     fontFamily: theme.fonts.pixelBold,
-    fontSize: theme.fontSize.micro,
+    fontSize: 11,
     color: theme.colors.ink,
     textAlign: 'center',
   },
-  mysterySpriteFrame: {
-    width: 96,
-    height: 96,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.background,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    justifyContent: 'center',
+  spriteWrap: {
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 4,
   },
   wordBox: {
     width: '100%',
     backgroundColor: theme.colors.background,
-    borderWidth: 2.5,
+    borderWidth: 2,
     borderColor: theme.colors.ink,
     borderRadius: theme.radius.md,
-    paddingVertical: theme.spacing.md,
-    paddingHorizontal: theme.spacing.md,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     alignItems: 'center',
   },
   secretWord: {
     fontFamily: theme.fonts.displayBold,
-    fontSize: 36,
+    fontSize: 32,
     color: theme.colors.ink,
     textAlign: 'center',
+    letterSpacing: 0.4,
   },
-  aluadoBadgeWrap: {
-    alignItems: 'center',
-  },
-  aluadoSpriteFrame: {
-    width: 112,
-    height: 112,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.night,
-    borderWidth: 2.5,
+  aluadoBadge: {
+    backgroundColor: theme.colors.aluado,
+    borderWidth: 2,
     borderColor: theme.colors.ink,
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
   },
-  aluadoTitle: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.title,
-    color: theme.colors.aluado,
+  aluadoBadgeText: {
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: 12,
+    color: theme.colors.primaryText,
     textAlign: 'center',
   },
   aluadoInfoBox: {
     width: '100%',
     backgroundColor: theme.colors.aluadoSoft,
     borderWidth: 2,
-    borderColor: theme.colors.aluado,
+    borderColor: 'rgba(124, 92, 255, 0.35)',
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
+    padding: 12,
+    gap: 4,
     alignItems: 'center',
   },
   aluadoSubtitle: {
-    fontFamily: theme.fonts.displaySemiBold,
-    fontSize: theme.fontSize.subtitle,
+    fontFamily: theme.fonts.displayBold,
+    fontSize: 18,
     color: theme.colors.aluado,
     textAlign: 'center',
   },
-  helperText: {
-    fontFamily: theme.fonts.sansMedium,
-    fontSize: theme.fontSize.body,
+  aluadoHelper: {
+    fontFamily: theme.fonts.sansSemiBold,
+    fontSize: 13,
     color: theme.colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 23,
+    lineHeight: 19,
+  },
+  helperText: {
+    fontFamily: theme.fonts.sansSemiBold,
+    fontSize: 13,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  helperBold: {
+    fontFamily: theme.fonts.sansExtraBold,
+    color: theme.colors.ink,
   },
 });

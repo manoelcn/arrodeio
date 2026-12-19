@@ -125,10 +125,11 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   logoBadge: {
-    width: 88,
-    height: 88,
+    width: 84,
+    height: 84,
     borderRadius: theme.radius.lg,
     backgroundColor: theme.colors.sol,
+    borderWidth: 3,
     borderRightWidth: 5,
     borderBottomWidth: 5,
     borderColor: theme.colors.ink,
