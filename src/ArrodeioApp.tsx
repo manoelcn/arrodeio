@@ -189,6 +189,7 @@ export function ArrodeioApp({
           <View style={styles.matchTopBar}>
             <CompactButton
               label="Como jogar"
+              tone="sol"
               onPress={() => setShowHowToPlay(true)}
             />
             <CompactButton

@@ -1,15 +1,30 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PixelSprite, type SpriteName } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { RoleBadge } from '../components/RoleBadge';
 import { SecondaryButton } from '../components/SecondaryButton';
 import { FACTION_WINNER_TITLE, WIN_REASON_TEXT } from '../game/labels';
 import type {
+  Faction,
   FinishedMatchState,
   MatchScoreEntry,
   ScoreboardEntry,
 } from '../game/types';
 import { theme } from '../theme/theme';
+
+const FACTION_BANNER: Record<
+  Faction,
+  { readonly bg: string; readonly sprite: SpriteName; readonly nightFrame: boolean }
+> = {
+  civil: { bg: theme.colors.mandacaru, sprite: 'civil', nightFrame: false },
+  desenrolado: {
+    bg: theme.colors.desenrolado,
+    sprite: 'desenrolado',
+    nightFrame: false,
+  },
+  aluado: { bg: theme.colors.aluado, sprite: 'aluado', nightFrame: true },
+};
 
 interface MatchSummaryScreenProps {
   readonly match: FinishedMatchState;
@@ -28,29 +43,46 @@ export function MatchSummaryScreen({
 }: MatchSummaryScreenProps) {
   const winnerTitle = FACTION_WINNER_TITLE[match.winner];
   const reasonText = WIN_REASON_TEXT[match.winReason];
+  const banner = FACTION_BANNER[match.winner];
   const pointsByPlayerId = new Map(
     matchPoints.map((entry) => [entry.playerId, entry.pointsEarned]),
   );
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.winnerCard}>
+      <View style={[styles.winnerCard, { backgroundColor: banner.bg }]}>
+        <View
+          style={[
+            styles.winnerSpriteFrame,
+            banner.nightFrame && styles.winnerSpriteNight,
+          ]}
+        >
+          <PixelSprite name={banner.sprite} size={64} />
+        </View>
         <Text style={styles.winnerTitle}>{winnerTitle}</Text>
         <Text style={styles.reasonText}>{reasonText}</Text>
       </View>
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Palavras da partida</Text>
-        <View style={styles.row}>
-          <Text style={styles.wordLabel}>Palavra dos Civis</Text>
-          <Text style={styles.wordValue}>{match.civilWord}</Text>
-        </View>
-        {match.desenroladoWord !== null ? (
-          <View style={styles.row}>
-            <Text style={styles.wordLabel}>Palavra dos Desenrolados</Text>
-            <Text style={styles.wordValue}>{match.desenroladoWord}</Text>
+        <View style={styles.wordsGrid}>
+          <View style={styles.wordTile}>
+            <Text style={[styles.wordLabel, { color: theme.colors.mandacaru }]}>
+              Palavra dos Civis
+            </Text>
+            <Text style={styles.wordValue}>{match.civilWord}</Text>
           </View>
-        ) : null}
+          {match.desenroladoWord !== null ? (
+            <View style={styles.wordTile}>
+              <Text
+                style={[styles.wordLabel, { color: theme.colors.desenrolado }]}
+              >
+                Palavra dos Desenrolados
+              </Text>
+              <Text style={styles.wordValue}>{match.desenroladoWord}</Text>
+            </View>
+          ) : null}
+        </View>
       </View>
 
       <View style={styles.card}>
@@ -65,7 +97,7 @@ export function MatchSummaryScreen({
                   {player.alive ? 'Vivo' : 'Eliminado'} • +{earned} pts
                 </Text>
               </View>
-              <RoleBadge role={player.role} />
+              <RoleBadge role={player.role} size="sm" />
             </View>
           );
         })}
@@ -74,7 +106,10 @@ export function MatchSummaryScreen({
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Placar da sessão</Text>
         {scoreboard.map((entry, index) => (
-          <View key={entry.name} style={styles.row}>
+          <View
+            key={entry.name}
+            style={[styles.scoreRow, index === 0 && styles.leaderScoreRow]}
+          >
             <View style={styles.scoreRankRow}>
               <Text style={styles.rankText}>{index + 1}º</Text>
               <Text style={styles.playerName}>{entry.name}</Text>
@@ -104,36 +139,76 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   winnerCard: {
-    backgroundColor: theme.colors.accentBg,
-    borderColor: theme.colors.accentBorder,
-    borderWidth: 1.5,
+    ...theme.cardFrame,
     borderRadius: theme.radius.lg,
     padding: theme.spacing.lg,
-    gap: theme.spacing.xs,
-    marginTop: theme.spacing.sm,
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.xs,
+  },
+  winnerSpriteFrame: {
+    width: 80,
+    height: 80,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
+    borderWidth: 2.5,
+    borderColor: theme.colors.ink,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  winnerSpriteNight: {
+    backgroundColor: theme.colors.night,
   },
   winnerTitle: {
-    fontSize: theme.fontSize.title,
-    fontWeight: '900',
-    color: theme.colors.primary,
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.subtitle,
+    color: theme.colors.primaryText,
+    textAlign: 'center',
   },
   reasonText: {
+    fontFamily: theme.fonts.sansBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '600',
-    color: theme.colors.text,
+    color: theme.colors.primaryText,
+    textAlign: 'center',
+    opacity: 0.95,
   },
   card: {
     backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
+    ...theme.cardFrame,
     borderRadius: theme.radius.md,
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
   sectionTitle: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.text,
+    color: theme.colors.ink,
+  },
+  wordsGrid: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+  },
+  wordTile: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    borderRadius: theme.radius.sm,
+    padding: theme.spacing.sm,
+    alignItems: 'center',
+    gap: 4,
+  },
+  wordLabel: {
+    fontFamily: theme.fonts.sansExtraBold,
+    fontSize: theme.fontSize.micro,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+  },
+  wordValue: {
+    fontFamily: theme.fonts.displayBold,
+    fontSize: theme.fontSize.subtitle,
+    color: theme.colors.ink,
+    textAlign: 'center',
   },
   row: {
     flexDirection: 'row',
@@ -141,21 +216,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.surfaceMuted,
-  },
-  wordLabel: {
-    flex: 1,
-    flexShrink: 1,
-    fontSize: theme.fontSize.body,
-    color: theme.colors.textSecondary,
-    fontWeight: '600',
-  },
-  wordValue: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.text,
-    textAlign: 'right',
+    borderTopWidth: 1.5,
+    borderTopColor: theme.colors.borderSubtle,
   },
   playerInfo: {
     flex: 1,
@@ -163,13 +225,29 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   playerName: {
+    fontFamily: theme.fonts.sansBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '700',
     color: theme.colors.text,
   },
   playerStatus: {
+    fontFamily: theme.fonts.sansMedium,
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
+  },
+  scoreRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+  },
+  leaderScoreRow: {
+    backgroundColor: theme.colors.solSoft,
+    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   scoreRankRow: {
     flexDirection: 'row',
@@ -177,15 +255,15 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   rankText: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.caption,
     color: theme.colors.primary,
-    minWidth: 28,
+    minWidth: 30,
   },
   scorePoints: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.caption,
+    color: theme.colors.ink,
   },
   actions: {
     gap: theme.spacing.sm,

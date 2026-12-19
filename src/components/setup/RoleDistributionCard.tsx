@@ -11,6 +11,7 @@ import { ErrorBanner } from '../ErrorBanner';
 interface RoleStepperRowProps {
   readonly label: string;
   readonly hint: string;
+  readonly accentColor: string;
   readonly value: number;
   readonly canIncrement: boolean;
   readonly onDecrement: () => void;
@@ -20,6 +21,7 @@ interface RoleStepperRowProps {
 function RoleStepperRow({
   label,
   hint,
+  accentColor,
   value,
   canIncrement,
   onDecrement,
@@ -29,7 +31,7 @@ function RoleStepperRow({
   return (
     <View style={styles.roleRow}>
       <View style={styles.roleInfo}>
-        <Text style={styles.roleName}>{label}</Text>
+        <Text style={[styles.roleName, { color: accentColor }]}>{label}</Text>
         <Text style={styles.roleHint}>{hint}</Text>
       </View>
       <View style={styles.stepper}>
@@ -87,26 +89,33 @@ export function RoleDistributionCard({
 }: RoleDistributionCardProps) {
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>
-        Papéis da partida ({playerCount} jogadores)
-      </Text>
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>
+          Papéis da partida ({playerCount} jogadores)
+        </Text>
+      </View>
 
       <View style={styles.roleRow}>
         <View style={styles.roleInfo}>
-          <Text style={styles.roleName}>Civis</Text>
+          <Text style={[styles.roleName, { color: theme.colors.mandacaru }]}>
+            Civis
+          </Text>
           <Text style={styles.roleHint}>Calculado automaticamente</Text>
         </View>
-        <Text
-          style={styles.civilCountValue}
-          accessibilityLabel={`Quantidade de Civis: ${civilCount}`}
-        >
-          {civilCount}
-        </Text>
+        <View style={styles.civilCountPill}>
+          <Text
+            style={styles.civilCountValue}
+            accessibilityLabel={`Quantidade de Civis: ${civilCount}`}
+          >
+            {civilCount}
+          </Text>
+        </View>
       </View>
 
       <RoleStepperRow
         label="Desenrolados"
         hint="Palavra parecida"
+        accentColor={theme.colors.desenrolado}
         value={roleCounts.desenrolados}
         canIncrement={civilCount > 0}
         onDecrement={() => onAdjustRole('desenrolados', -1)}
@@ -116,6 +125,7 @@ export function RoleDistributionCard({
       <RoleStepperRow
         label="Aluados"
         hint="Sem palavra"
+        accentColor={theme.colors.aluado}
         value={roleCounts.aluados}
         canIncrement={civilCount > 0}
         onDecrement={() => onAdjustRole('aluados', -1)}
@@ -134,16 +144,20 @@ export function RoleDistributionCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.accentBg,
-    borderColor: theme.colors.accentBorder,
-    borderWidth: 1.5,
+    backgroundColor: theme.colors.surface,
+    ...theme.cardFrame,
     borderRadius: theme.radius.md,
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   title: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
+    fontFamily: theme.fonts.displayBold,
+    fontSize: theme.fontSize.subtitle,
     color: theme.colors.text,
   },
   roleRow: {
@@ -152,27 +166,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: theme.spacing.sm,
     paddingTop: theme.spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.accentBorder,
+    borderTopWidth: 1.5,
+    borderTopColor: theme.colors.borderSubtle,
   },
   roleInfo: {
     flex: 1,
     flexShrink: 1,
   },
   roleName: {
+    fontFamily: theme.fonts.sansExtraBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '700',
-    color: theme.colors.text,
   },
   roleHint: {
+    fontFamily: theme.fonts.sansMedium,
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
   },
-  civilCountValue: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
-    color: theme.colors.civilBadgeText,
+  civilCountPill: {
     minWidth: 44,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 4,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.mandacaruSoft,
+    borderWidth: 2,
+    borderColor: theme.colors.mandacaru,
+    alignItems: 'center',
+  },
+  civilCountValue: {
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.body,
+    color: theme.colors.mandacaru,
     textAlign: 'center',
   },
   stepper: {
@@ -181,31 +204,33 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   stepperButton: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
+    backgroundColor: theme.colors.background,
+    borderColor: theme.colors.ink,
+    borderWidth: 2,
+    borderBottomWidth: 3.5,
     justifyContent: 'center',
     alignItems: 'center',
   },
   stepperButtonText: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: 18,
+    color: theme.colors.ink,
   },
   stepperValue: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.body,
     color: theme.colors.text,
-    minWidth: 28,
+    minWidth: 26,
     textAlign: 'center',
   },
   buttonPressed: {
-    opacity: 0.85,
+    borderBottomWidth: 2,
+    transform: [{ translateY: 1.5 }],
   },
   buttonDisabled: {
-    opacity: 0.45,
+    opacity: 0.4,
   },
 });

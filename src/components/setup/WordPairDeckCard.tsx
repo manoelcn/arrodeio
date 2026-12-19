@@ -95,8 +95,7 @@ export function WordPairDeckCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
+    ...theme.cardFrame,
     borderRadius: theme.radius.md,
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
@@ -108,8 +107,8 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   title: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
+    fontFamily: theme.fonts.displayBold,
+    fontSize: theme.fontSize.subtitle,
     color: theme.colors.text,
   },
   optionsRow: {
@@ -120,33 +119,37 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: theme.spacing.sm,
     borderRadius: theme.radius.sm,
-    borderWidth: 1.5,
-    borderColor: theme.colors.border,
+    borderWidth: 2,
+    borderColor: theme.colors.borderSubtle,
     backgroundColor: theme.colors.background,
     gap: 2,
   },
   optionSelected: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.accentBg,
+    borderColor: theme.colors.ink,
+    borderRightWidth: 3.5,
+    borderBottomWidth: 4,
+    backgroundColor: theme.colors.sol,
   },
   optionTitle: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '700',
     color: theme.colors.text,
   },
   optionTitleSelected: {
-    color: theme.colors.primary,
+    color: theme.colors.ink,
   },
   optionCount: {
+    fontFamily: theme.fonts.sansSemiBold,
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
   },
   emptyNotice: {
+    fontFamily: theme.fonts.sansSemiBold,
     fontSize: theme.fontSize.caption,
-    color: theme.colors.textSecondary,
+    color: theme.colors.primary,
   },
   buttonPressed: {
-    opacity: 0.85,
+    opacity: 0.9,
   },
   buttonDisabled: {
     opacity: 0.45,

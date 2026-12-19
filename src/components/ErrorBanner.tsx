@@ -22,7 +22,8 @@ const styles = StyleSheet.create({
   box: {
     backgroundColor: theme.colors.dangerBg,
     borderColor: theme.colors.danger,
-    borderWidth: 1,
+    borderWidth: 2,
+    borderLeftWidth: 5,
     borderRadius: theme.radius.sm,
     padding: theme.spacing.md,
   },
@@ -30,8 +31,8 @@ const styles = StyleSheet.create({
     padding: theme.spacing.sm,
   },
   text: {
+    fontFamily: theme.fonts.sansBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '600',
     color: theme.colors.danger,
   },
   textCompact: {

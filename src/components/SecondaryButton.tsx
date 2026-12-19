@@ -26,6 +26,7 @@ export function SecondaryButton({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
     >
       <Text
         style={[
@@ -43,30 +44,32 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 52,
     borderRadius: theme.radius.md,
-    borderWidth: 1.5,
-    backgroundColor: theme.colors.surface,
+    borderWidth: 2.5,
+    borderColor: theme.colors.ink,
+    borderBottomWidth: 5,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: theme.spacing.md,
   },
   primaryButton: {
-    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.surface,
   },
   dangerButton: {
-    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.dangerBg,
   },
   label: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '700',
   },
   primaryLabel: {
-    color: theme.colors.primary,
+    color: theme.colors.ink,
   },
   dangerLabel: {
     color: theme.colors.danger,
   },
   buttonPressed: {
-    opacity: 0.85,
+    borderBottomWidth: 2.5,
+    transform: [{ translateY: 2.5 }],
   },
   buttonDisabled: {
     opacity: 0.45,

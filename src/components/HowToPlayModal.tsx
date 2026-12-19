@@ -14,6 +14,7 @@ import {
 } from '../game/scoreboard';
 import { theme } from '../theme/theme';
 import { CompactButton } from './CompactButton';
+import { PixelSprite } from './PixelSprite';
 import { PrimaryButton } from './PrimaryButton';
 import { RoleBadge } from './RoleBadge';
 
@@ -46,18 +47,35 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
           </Text>
 
           <View style={styles.card}>
+            <Text style={[styles.sectionTag, { color: theme.colors.primary }]}>
+              01 • OS 3 PAPÉIS
+            </Text>
             <Text style={styles.sectionTitle}>Papéis e facções</Text>
 
-            <View style={styles.roleBlock}>
-              <RoleBadge role="civil" size="sm" />
+            <View style={[styles.roleBlock, styles.civilBlock]}>
+              <View style={styles.roleHeader}>
+                <View style={styles.spriteThumb}>
+                  <PixelSprite name="civil" size={48} />
+                </View>
+                <View style={styles.roleMeta}>
+                  <RoleBadge role="civil" size="sm" />
+                </View>
+              </View>
               <Text style={styles.bodyText}>
                 Recebe a palavra principal da Partida, igual para todos os
                 Civis, sem saber qual é o seu papel.
               </Text>
             </View>
 
-            <View style={styles.roleBlock}>
-              <RoleBadge role="desenrolado" size="sm" />
+            <View style={[styles.roleBlock, styles.desenroladoBlock]}>
+              <View style={styles.roleHeader}>
+                <View style={styles.spriteThumb}>
+                  <PixelSprite name="desenrolado" size={48} />
+                </View>
+                <View style={styles.roleMeta}>
+                  <RoleBadge role="desenrolado" size="sm" />
+                </View>
+              </View>
               <Text style={styles.bodyText}>
                 Recebe uma palavra parecida com a dos Civis, sem saber qual é o
                 seu papel. Forma uma facção independente e nunca vence junto com
@@ -65,8 +83,15 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
               </Text>
             </View>
 
-            <View style={styles.roleBlock}>
-              <RoleBadge role="aluado" size="sm" />
+            <View style={[styles.roleBlock, styles.aluadoBlock]}>
+              <View style={styles.roleHeader}>
+                <View style={[styles.spriteThumb, styles.spriteThumbNight]}>
+                  <PixelSprite name="aluado" size={48} />
+                </View>
+                <View style={styles.roleMeta}>
+                  <RoleBadge role="aluado" size="sm" />
+                </View>
+              </View>
               <Text style={styles.bodyText}>
                 Não recebe palavra e sabe que é o Aluado desde o início. Forma
                 uma facção independente e nunca vence junto com Desenrolados.
@@ -75,6 +100,9 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
           </View>
 
           <View style={styles.card}>
+            <Text style={[styles.sectionTag, { color: theme.colors.mandacaru }]}>
+              02 • RODADAS
+            </Text>
             <Text style={styles.sectionTitle}>Rodadas e dicas</Text>
             <Text style={styles.bodyText}>
               Em cada Rodada, o aplicativo sorteia quem começa a dar uma dica
@@ -89,6 +117,9 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
           </View>
 
           <View style={styles.card}>
+            <Text style={[styles.sectionTag, { color: theme.colors.primary }]}>
+              03 • VOTAÇÃO
+            </Text>
             <Text style={styles.sectionTitle}>Votação aberta e empate</Text>
             <Text style={styles.bodyText}>
               Depois das dicas, todos debatem e votam abertamente em quem
@@ -104,6 +135,9 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
           </View>
 
           <View style={styles.card}>
+            <Text style={[styles.sectionTag, { color: theme.colors.aluado }]}>
+              04 • PALPITE
+            </Text>
             <Text style={styles.sectionTitle}>Palpite do Aluado</Text>
             <Text style={styles.bodyText}>
               Sempre que um Aluado for eliminado, ele recebe uma chance de
@@ -119,6 +153,9 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
           </View>
 
           <View style={styles.card}>
+            <Text style={[styles.sectionTag, { color: theme.colors.mandacaru }]}>
+              05 • VITÓRIA
+            </Text>
             <Text style={styles.sectionTitle}>Condições de vitória</Text>
             <Text style={styles.bodyText}>
               <Text style={styles.bold}>Civis vencem:</Text> quando todos os
@@ -145,6 +182,9 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
           </View>
 
           <View style={styles.card}>
+            <Text style={[styles.sectionTag, { color: theme.colors.primary }]}>
+              06 • PLACAR
+            </Text>
             <Text style={styles.sectionTitle}>Placar da Sessão</Text>
             <Text style={styles.bodyText}>
               Os pontos acumulam ao longo da Sessão conforme o papel vencedor de
@@ -216,14 +256,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    borderBottomWidth: 3,
+    borderBottomColor: theme.colors.ink,
+    backgroundColor: theme.colors.sol,
   },
   headerTitle: {
-    fontSize: theme.fontSize.title,
-    fontWeight: '800',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.subtitle,
+    color: theme.colors.ink,
+    letterSpacing: 0.4,
   },
   content: {
     padding: theme.spacing.lg,
@@ -231,6 +272,7 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.xl,
   },
   intro: {
+    fontFamily: theme.fonts.sansMedium,
     fontSize: theme.fontSize.body,
     color: theme.colors.textSecondary,
     lineHeight: 24,
@@ -238,26 +280,65 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    ...theme.cardFrame,
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
+  sectionTag: {
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.micro,
+    letterSpacing: 0.6,
+  },
   sectionTitle: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
     color: theme.colors.text,
   },
   roleBlock: {
     gap: theme.spacing.xs,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+  },
+  civilBlock: {
+    backgroundColor: theme.colors.mandacaruSoft,
+  },
+  desenroladoBlock: {
+    backgroundColor: theme.colors.desenroladoSoft,
+  },
+  aluadoBlock: {
+    backgroundColor: theme.colors.aluadoSoft,
+  },
+  roleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  spriteThumb: {
+    width: 56,
+    height: 56,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  spriteThumbNight: {
+    backgroundColor: theme.colors.night,
+  },
+  roleMeta: {
+    justifyContent: 'center',
   },
   bodyText: {
+    fontFamily: theme.fonts.sans,
     fontSize: theme.fontSize.body,
     color: theme.colors.text,
-    lineHeight: 24,
+    lineHeight: 23,
   },
   bold: {
-    fontWeight: '800',
+    fontFamily: theme.fonts.sansExtraBold,
   },
   scoreRow: {
     flexDirection: 'row',
@@ -265,8 +346,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.surfaceMuted,
+    borderBottomWidth: 1.5,
+    borderBottomColor: theme.colors.borderSubtle,
   },
   scoreRowLast: {
     borderBottomWidth: 0,
@@ -276,17 +357,18 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   scoreLabel: {
+    fontFamily: theme.fonts.sansBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '700',
     color: theme.colors.text,
   },
   scoreDetail: {
+    fontFamily: theme.fonts.sansMedium,
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
   },
   scoreValue: {
-    fontSize: theme.fontSize.subtitle,
-    fontWeight: '800',
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.caption,
     color: theme.colors.primary,
   },
 });

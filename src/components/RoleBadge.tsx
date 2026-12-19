@@ -55,7 +55,11 @@ const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
     flexShrink: 0,
-    borderRadius: theme.radius.pill,
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    borderRightWidth: 3,
+    borderBottomWidth: 3,
   },
   badgeSm: {
     paddingHorizontal: theme.spacing.sm,
@@ -66,12 +70,13 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.xs,
   },
   label: {
-    fontWeight: '800',
+    fontFamily: theme.fonts.pixelBold,
+    letterSpacing: 0.4,
   },
   labelSm: {
-    fontSize: theme.fontSize.caption,
+    fontSize: theme.fontSize.micro,
   },
   labelMd: {
-    fontSize: theme.fontSize.body,
+    fontSize: theme.fontSize.caption,
   },
 });
