@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arrodeio — Jogo de Palavras e Blefe para Jogar com a Galera</title>
+  <meta name="description"
+    content="Arrodeio é um jogo mobile open source, gratuito e 100% offline inspirado em Impostor (Undercover), feito para 3 a 16 jogadores com um único celular." />
+  <meta name="theme-color" content="#FAF3E3" />
+
+  <!-- Open Graph / Compartilhamento -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="Arrodeio — A resenha das palavras secretas" />
+  <meta property="og:description"
+    content="Jogo gratuito, open source e 100% offline inspirado em Impostor (Undercover), feito para 3 a 16 jogadores com um único celular." />
+  <meta property="og:url" content="https://manoelcn.github.io/arrodeio/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Arrodeio — Jogo de Palavras e Blefe" />
+  <meta name="twitter:description"
+    content="Reúna de 3 a 16 pessoas com um único celular e descubra quem tá só arrodeando!" />
+
+  <!-- Favicon Pixel Art (Cacto do Arrodeio) -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 20 20' shape-rendering='crispEdges'%3E%3Crect x='-2' y='-2' width='20' height='20' rx='4' fill='%23F4A926'/%3E%3Crect x='7' y='1' width='2' height='1' fill='%23F43F5E'/%3E%3Crect x='5' y='2' width='6' height='1' fill='%231F1629'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%231F1629'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%232D936C'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%234ADE80'/%3E%3Crect x='7' y='3' width='4' height='1' fill='%232D936C'/%3E%3Crect x='11' y='3' width='1' height='1' fill='%231F1629'/%3E%3Crect x='3' y='4' width='10' height='1' fill='%231F1629'/%3E%3Crect x='3' y='5' width='2' height='1' fill='%231F1629'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%2338BDF8'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%231F1629'/%3E%3Crect x='7' y='5' width='2' height='1' fill='%232D936C'/%3E%3Crect x='9' y='5' width='1' height='1' fill='%231F1629'/%3E%3Crect x='10' y='5' width='1' height='1' fill='%2338BDF8'/%3E%3Crect x='11' y='5' width='2' height='1' fill='%231F1629'/%3E%3Crect x='3' y='6' width='4' height='1' fill='%231F1629'/%3E%3Crect x='7' y='6' width='2' height='1' fill='%232D936C'/%3E%3Crect x='9' y='6' width='4' height='1' fill='%231F1629'/%3E%3Crect x='1' y='7' width='2' height='1' fill='%231F1629'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%231F1629'/%3E%3Crect x='5' y='7' width='4' height='1' fill='%232D936C'/%3E%3Crect x='9' y='7' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='11' y='7' width='1' height='1' fill='%231F1629'/%3E%3Crect x='13' y='7' width='2' height='1' fill='%231F1629'/%3E%3Crect x='0' y='8' width='1' height='1' fill='%231F1629'/%3E%3Crect x='1' y='8' width='2' height='1' fill='%232D936C'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%231F1629'/%3E%3Crect x='5' y='8' width='1' height='1' fill='%232D936C'/%3E%3Crect x='6' y='8' width='1' height='1' fill='%234ADE80'/%3E%3Crect x='7' y='8' width='4' height='1' fill='%232D936C'/%3E%3Crect x='11' y='8' width='2' height='1' fill='%231F1629'/%3E%3Crect x='13' y='8' width='2' height='1' fill='%232D936C'/%3E%3Crect x='15' y='8' width='1' height='1' fill='%231F1629'/%3E%3Crect x='0' y='9' width='1' height='1' fill='%231F1629'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%232D936C'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%234ADE80'/%3E%3Crect x='3' y='9' width='1' height='1' fill='%232D936C'/%3E%3Crect x='4' y='9' width='1' height='1' fill='%231F1629'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%232D936C'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%234ADE80'/%3E%3Crect x='7' y='9' width='4' height='1' fill='%232D936C'/%3E%3Crect x='11' y='9' width='1' height='1' fill='%231F1629'/%3E%3Crect x='12' y='9' width='1' height='1' fill='%232D936C'/%3E%3Crect x='13' y='9' width='1' height='1' fill='%234ADE80'/%3E%3Crect x='14' y='9' width='1' height='1' fill='%232D936C'/%3E%3Crect x='15' y='9' width='1' height='1' fill='%231F1629'/%3E%3Crect x='0' y='10' width='1' height='1' fill='%231F1629'/%3E%3Crect x='1' y='10' width='14' height='1' fill='%232D936C'/%3E%3Crect x='15' y='10' width='1' height='1' fill='%231F1629'/%3E%3Crect x='1' y='11' width='4' height='1' fill='%231F1629'/%3E%3Crect x='5' y='11' width='1' height='1' fill='%232D936C'/%3E%3Crect x='6' y='11' width='1' height='1' fill='%234ADE80'/%3E%3Crect x='7' y='11' width='4' height='1' fill='%232D936C'/%3E%3Crect x='11' y='11' width='4' height='1' fill='%231F1629'/%3E%3Crect x='4' y='12' width='1' height='1' fill='%231F1629'/%3E%3Crect x='5' y='12' width='1' height='1' fill='%232D936C'/%3E%3Crect x='6' y='12' width='1' height='1' fill='%234ADE80'/%3E%3Crect x='7' y='12' width='4' height='1' fill='%232D936C'/%3E%3Crect x='11' y='12' width='1' height='1' fill='%231F1629'/%3E%3Crect x='4' y='13' width='1' height='1' fill='%231F1629'/%3E%3Crect x='5' y='13' width='6' height='1' fill='%231E6B4D'/%3E%3Crect x='11' y='13' width='1' height='1' fill='%231F1629'/%3E%3Crect x='3' y='14' width='10' height='1' fill='%231F1629'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Silkscreen (Pixel Display), Fredoka (Friendly Rounded), Plus Jakarta Sans (UI Clean) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind Custom Config (Paleta Arrodeio) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cordel: '#FAF3E3',
+            cordelDark: '#EFE4CC',
+            tinta: '#1F1629',
+            noite: '#191322',
+            noiteCard: '#261D34',
+            barro: '#D95B38',
+            sol: '#F4A926',
+            mandacaru: '#2D936C',
+            desenrolado: '#E63946',
+            aluado: '#7C5CFF',
+          },
+          fontFamily: {
+            pixel: ['"Silkscreen"', 'monospace'],
+            display: ['"Fredoka"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilo Base Cordel Pixelado */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #FAF3E3;
+      color: #1F1629;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image: radial-gradient(#DFD1B5 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow-x: hidden;
+    }
+
+    /* Cartões com sombra dura estilo xilogravura / retrô */
+    .pixel-card {
+      border: 3px solid #1F1629;
+      box-shadow: 6px 6px 0px #1F1629;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pixel-card-sm {
+      border: 2.5px solid #1F1629;
+      box-shadow: 4px 4px 0px #1F1629;
+    }
+
+    /* Botões táteis */
+    .btn-pixel {
+      border: 3px solid #1F1629;
+      box-shadow: 0px 5px 0px #1F1629;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-pixel:hover {
+      transform: translateY(-1px);
+      box-shadow: 0px 6px 0px #1F1629;
+    }
+
+    .btn-pixel:active {
+      transform: translateY(4px);
+      box-shadow: 0px 1px 0px #1F1629;
+    }
+
+    /* Pixel art nítida sem borrar */
+    .pixel-svg {
+      shape-rendering: crispEdges;
+      image-rendering: pixelated;
+    }
+
+    @keyframes pixelBob {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .animate-bob {
+      animation: pixelBob 1.9s steps(2, end) infinite;
+    }
+
+    .animate-bob-slow {
+      animation: pixelBob 2.5s steps(3, end) infinite;
+    }
+
+    /* Moldura do celular na Hero */
+    .phone-frame {
+      border: 7px solid #1F1629;
+      box-shadow: 10px 10px 0px rgba(31, 22, 41, 0.22);
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-sol selection:text-tinta">
+
+  <!-- Toast de aviso (substitui alert) -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-tinta text-cordel px-5 py-3 rounded-xl border-2 border-sol shadow-lg flex items-center gap-3">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-sol"></span>
+      <span id="toast-msg" class="text-sm font-semibold">Pronto!</span>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER / NAVEGAÇÃO ==================== -->
+  <header class="sticky top-0 z-40 bg-cordel/95 backdrop-blur-md border-b-4 border-tinta">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <a href="#topo" class="flex items-center gap-3 group">
+        <div id="nav-cactus" aria-hidden="true"
+          class="w-10 h-10 bg-sol rounded-xl border-2 border-tinta flex items-center justify-center p-1 shadow-[3px_3px_0px_#1F1629] group-hover:-translate-y-0.5 transition">
+        </div>
+        <div>
+          <span class="font-pixel text-lg sm:text-xl tracking-tight text-tinta block leading-none">ARRODEIO</span>
+          <span class="text-[11px] font-bold text-barro">Jogo de palavras & blefe</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-2 text-sm font-bold">
+        <a href="#sobre" class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition">Sobre</a>
+        <a href="#papeis" class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition">Os Papéis</a>
+        <a href="#como-jogar" class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition">Como Jogar</a>
+        <a id="nav-github-link" href="https://github.com/manoelcn/arrodeio" target="_blank" rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-lg hover:bg-cordelDark transition flex items-center gap-1.5">
+          <!-- Ícone GitHub inline SVG -->
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+          </svg>
+          GitHub
+        </a>
+        <a href="#baixar"
+          class="ml-1 px-4 py-2 rounded-xl bg-barro text-white font-display font-bold border-2 border-tinta shadow-[2px_2px_0px_#1F1629] hover:brightness-105 transition">
+          Baixar App
+        </a>
+      </nav>
+
+      <!-- Botão Mobile Rápido -->
+      <a href="#baixar"
+        class="md:hidden px-3.5 py-2 rounded-xl bg-barro text-white font-display font-bold text-xs border-2 border-tinta shadow-[2px_2px_0px_#1F1629]">
+        Baixar App
+      </a>
+    </div>
+  </header>
+
+  <main id="topo" class="max-w-6xl mx-auto px-4 sm:px-6">
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <!-- Texto e CTAs -->
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+        <h1 class="font-pixel text-3xl sm:text-5xl leading-tight text-tinta">
+          A resenha das <span class="text-barro underline decoration-4 decoration-sol underline-offset-4">palavras
+            secretas</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-tinta/85 leading-relaxed max-w-xl mx-auto lg:mx-0">
+          Inspirado no clássico <strong>Impostor (Undercover)</strong>, o Arrodeio reúne de <strong>3 a 16
+            pessoas</strong> com apenas um celular. Cada um recebe uma palavra em segredo — dê sua dica sem entregar o
+          ouro e descubra quem tá só arrodeando!
+        </p>
+
+        <!-- Botões Principais -->
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
+          <a href="#baixar"
+            class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-barro text-white font-display font-bold text-lg btn-pixel flex items-center justify-center gap-2.5">
+            <span>⬇️</span> Baixar para Android
+          </a>
+          <a id="hero-github-link" href="https://github.com/manoelcn/arrodeio" target="_blank" rel="noopener noreferrer"
+            class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white text-tinta font-display font-bold text-base btn-pixel flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+            </svg>
+            Ver no GitHub
+          </a>
+        </div>
+      </div>
+
+      <!-- Prévia Interativa do Celular -->
+      <div class="lg:col-span-5 flex flex-col items-center gap-4">
+        <div class="w-full max-w-[310px] bg-cordel rounded-[38px] phone-frame overflow-hidden flex flex-col h-[540px]">
+          <!-- Barra superior fake -->
+          <div class="bg-tinta text-cordel px-5 py-2 flex items-center justify-between text-[10px] font-bold">
+            <span>20:30</span>
+            <div class="w-16 h-3.5 bg-black rounded-full"></div>
+            <span>Offline ✓</span>
+          </div>
+
+          <!-- Conteúdo dinâmico da prévia -->
+          <div id="preview-screen" class="flex-1 p-4 flex flex-col justify-between overflow-hidden">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <!-- Indicador inferior -->
+          <div class="py-2 flex justify-center border-t border-tinta/10">
+            <div class="w-24 h-1.5 bg-tinta/25 rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- Controles da Prévia -->
+        <div
+          class="flex items-center gap-2 bg-white p-1.5 rounded-2xl border-2 border-tinta shadow-[3px_3px_0px_#1F1629]"
+          role="tablist" aria-label="Prévia das telas do aplicativo">
+          <button type="button" onclick="setPreviewTab('home')" data-ptab="home"
+            class="ptab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Início</button>
+          <button type="button" onclick="setPreviewTab('word')" data-ptab="word"
+            class="ptab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Palavra</button>
+          <button type="button" onclick="setPreviewTab('vote')" data-ptab="vote"
+            class="ptab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Votação</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== POR QUE JOGAR ARRODEIO? ==================== -->
+    <section id="sobre" class="py-12 space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="font-pixel text-xs text-barro uppercase">Feito para jogar de verdade</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-tinta">Sem pegadinha, sem anúncio, sem cadastro</h2>
+        <p class="text-sm sm:text-base text-tinta/75">
+          Baseado no famoso jogo <strong>Impostor / Undercover</strong>, o Arrodeio nasceu para acabar com a frustração
+          de jogar com a família ou amigos e dar de cara com propagandas e pacotes pagos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-3xl p-5 pixel-card space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-sol/35 border-2 border-tinta flex items-center justify-center text-xl">📵
+          </div>
+          <h3 class="font-display font-bold text-lg text-tinta">100% Offline</h3>
+          <p class="text-xs sm:text-sm text-tinta/75 leading-relaxed">
+            Funciona na praia, no sítio, na viagem ou em casa sem gastar internet e sem pedir login.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 pixel-card space-y-2.5">
+          <div
+            class="w-11 h-11 rounded-2xl bg-mandacaru/20 border-2 border-tinta flex items-center justify-center text-xl">
+            🇧🇷</div>
+          <h3 class="font-display font-bold text-lg text-tinta">Palavras do Brasil</h3>
+          <p class="text-xs sm:text-sm text-tinta/75 leading-relaxed">
+            Já vem com 90 pares padrão em português natural — de <em>Tapioca × Cuscuz</em> a <em>Forró × Samba</em> e
+            <em>Carnaval × São João</em>.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 pixel-card space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-barro/20 border-2 border-tinta flex items-center justify-center text-xl">
+            ✍️</div>
+          <h3 class="font-display font-bold text-lg text-tinta">Meus Pares Ilimitados</h3>
+          <p class="text-xs sm:text-sm text-tinta/75 leading-relaxed">
+            Crie, edite e jogue com as piadas internas do seu grupo. Tudo fica salvo no seu celular.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 pixel-card space-y-2.5">
+          <div
+            class="w-11 h-11 rounded-2xl bg-aluado/20 border-2 border-tinta flex items-center justify-center text-xl">🏆
+          </div>
+          <h3 class="font-display font-bold text-lg text-tinta">Placar da Sessão</h3>
+          <p class="text-xs sm:text-sm text-tinta/75 leading-relaxed">
+            Jogue várias partidas seguidas, adicione ou remova gente no meio da noite e acompanhe quem lidera o placar.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OS 3 PAPÉIS (ELENCO) ==================== -->
+    <section id="papeis" class="py-12 space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="font-pixel text-xs text-barro uppercase">Três grupos independentes</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-tinta">Conheça os Papéis</h2>
+        <p class="text-sm sm:text-base text-tinta/75">
+          Ninguém sabe quem é quem no começo — e cada papel tem seu próprio jeito de vencer e pontuar.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- CIVIL -->
+        <div class="bg-white rounded-3xl overflow-hidden pixel-card flex flex-col">
+          <div
+            class="bg-mandacaru/15 p-6 flex flex-col items-center justify-center border-b-[3px] border-tinta relative">
+            <span
+              class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-mandacaru text-white font-pixel text-[10px] border-2 border-tinta">CIVIL</span>
+            <span
+              class="absolute top-3 right-3 px-2 py-1 rounded-lg bg-white text-tinta font-pixel text-[10px] border-2 border-tinta">+2
+              PTS</span>
+            <div id="role-civil" role="img" aria-label="Personagem Civil em pixel art"
+              class="w-32 h-32 p-2 rounded-2xl bg-cordel border-2 border-tinta animate-bob"></div>
+          </div>
+          <div class="p-6 space-y-2.5 flex-1">
+            <h3 class="font-display text-xl font-bold text-tinta">Rosa do Sertão</h3>
+            <p class="text-sm text-tinta/80 leading-relaxed">
+              Recebe a <strong>palavra principal</strong>. Seu objetivo é dar dicas na medida certa para reconhecer os
+              outros Civis e eliminar todos os Desenrolados e Aluados.
+            </p>
+          </div>
+        </div>
+
+        <!-- DESENROLADO -->
+        <div class="bg-white rounded-3xl overflow-hidden pixel-card flex flex-col">
+          <div
+            class="bg-desenrolado/15 p-6 flex flex-col items-center justify-center border-b-[3px] border-tinta relative">
+            <span
+              class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-desenrolado text-white font-pixel text-[10px] border-2 border-tinta">DESENROLADO</span>
+            <span
+              class="absolute top-3 right-3 px-2 py-1 rounded-lg bg-white text-tinta font-pixel text-[10px] border-2 border-tinta">+10
+              PTS</span>
+            <div id="role-desenrolado" role="img" aria-label="Personagem Desenrolado em pixel art"
+              class="w-32 h-32 p-2 rounded-2xl bg-cordel border-2 border-tinta animate-bob-slow"></div>
+          </div>
+          <div class="p-6 space-y-2.5 flex-1">
+            <h3 class="font-display text-xl font-bold text-tinta">Léo Desenrolado</h3>
+            <p class="text-sm text-tinta/80 leading-relaxed">
+              Recebe uma <strong>palavra parecida</strong> — sem saber que é o Desenrolado! Precisa sacar rápido a
+              diferença, disfarçar bem e sobreviver até dominar a partida.
+            </p>
+          </div>
+        </div>
+
+        <!-- ALUADO -->
+        <div class="bg-white rounded-3xl overflow-hidden pixel-card flex flex-col">
+          <div class="bg-aluado/15 p-6 flex flex-col items-center justify-center border-b-[3px] border-tinta relative">
+            <span
+              class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-aluado text-white font-pixel text-[10px] border-2 border-tinta">ALUADO</span>
+            <span
+              class="absolute top-3 right-3 px-2 py-1 rounded-lg bg-white text-tinta font-pixel text-[10px] border-2 border-tinta">+6
+              PTS</span>
+            <div id="role-aluado" role="img" aria-label="Personagem Aluado em pixel art"
+              class="w-32 h-32 p-2 rounded-2xl bg-noite border-2 border-tinta animate-bob"></div>
+          </div>
+          <div class="p-6 space-y-2.5 flex-1">
+            <h3 class="font-display text-xl font-bold text-tinta">Ninha da Lua</h3>
+            <p class="text-sm text-tinta/80 leading-relaxed">
+              <strong>Não recebe palavra nenhuma!</strong> Escuta as dicas da galera para blefar — e mesmo se for
+              descoberta, ainda pode virar o jogo acertando o <strong>Palpite do Aluado</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMO JOGAR ==================== -->
+    <section id="como-jogar" class="py-12">
+      <div class="bg-noite text-cordel rounded-[32px] p-6 sm:p-10 pixel-card space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="font-pixel text-xs text-sol uppercase">Aprende em 1 minuto</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Como funciona a partida</h2>
+          </div>
+          <span
+            class="self-start sm:self-auto px-3 py-1 rounded-lg bg-noiteCard border border-sol/40 font-pixel text-[11px] text-sol">
+            3 A 16 JOGADORES
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-noiteCard rounded-2xl p-5 border-2 border-white/15 space-y-2.5">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-sol text-tinta font-pixel text-xs">PASSO 01</span>
+            <h3 class="font-display font-bold text-lg text-white">Passe o celular em segredo</h3>
+            <p class="text-sm text-cordel/80 leading-relaxed">
+              O app mostra quem deve pegar o celular e revela a palavra de cada pessoa. Civis e Desenrolados não sabem
+              qual papel pegaram; só o Aluado sabe que tá no escuro.
+            </p>
+          </div>
+
+          <div class="bg-noiteCard rounded-2xl p-5 border-2 border-white/15 space-y-2.5">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-barro text-white font-pixel text-xs">PASSO 02</span>
+            <h3 class="font-display font-bold text-lg text-white">Dê uma dica e observe</h3>
+            <p class="text-sm text-cordel/80 leading-relaxed">
+              O aplicativo sorteia quem começa. Cada jogador fala uma palavra ou frase
+              curta sobre o seu segredo.
+            </p>
+          </div>
+
+          <div class="bg-noiteCard rounded-2xl p-5 border-2 border-white/15 space-y-2.5">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-mandacaru text-white font-pixel text-xs">PASSO 03</span>
+            <h3 class="font-display font-bold text-lg text-white">Votem e revelem o papel</h3>
+            <p class="text-sm text-cordel/80 leading-relaxed">
+              A galera decide quem eliminar. Se tirar o Aluado, ele ganha uma última chance de adivinhar a palavra dos
+              Civis e vencer na hora!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEÇÃO DE DOWNLOAD ==================== -->
+    <section id="baixar" class="py-12">
+      <div class="bg-white rounded-[32px] p-6 sm:p-10 pixel-card space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-mandacaru/15 border-2 border-tinta text-mandacaru font-pixel text-[11px]">
+              <span id="version-badge">ANDROID APK</span> • RELEASES DO GITHUB
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-tinta">
+              Baixe o Arrodeio no seu celular
+            </h2>
+            <p class="text-sm sm:text-base text-tinta/80 leading-relaxed">
+              O arquivo oficial de instalação para Android (<strong>.APK</strong>) é hospedado diretamente nas
+              <strong>Releases do GitHub</strong>, com código fonte aberto para quem quiser conferir ou contribuir.
+            </p>
+
+            <!-- Botões de Download -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <a id="download-apk-btn" href="https://github.com/manoelcn/arrodeio/releases" target="_blank"
+                rel="noopener noreferrer" onclick="handleDownloadClick()"
+                class="px-7 py-4 rounded-2xl bg-barro text-white font-display font-bold text-lg btn-pixel flex items-center justify-center gap-2.5">
+                <span>🤖</span> <span id="download-apk-label">Baixar APK (Android)</span>
+              </a>
+              <a id="releases-link" href="https://github.com/manoelcn/arrodeio/releases" target="_blank"
+                rel="noopener noreferrer"
+                class="px-6 py-4 rounded-2xl bg-sol text-tinta font-display font-bold text-base btn-pixel flex items-center justify-center gap-2">
+                📦 Todas as versões
+              </a>
+            </div>
+
+            <!-- <p class="text-xs text-tinta/65 pt-1">
+              <strong>Usa iPhone (iOS)?</strong> Por enquanto você pode rodar o projeto localmente via Expo Go a partir
+              do repositório no GitHub.
+            </p> -->
+          </div>
+
+          <!-- Passo a passo de instalação do APK -->
+          <div class="lg:col-span-5 bg-cordel rounded-3xl p-5 border-2 border-tinta space-y-3.5">
+            <div class="font-pixel text-xs text-barro">COMO INSTALAR NO ANDROID</div>
+            <ol class="space-y-2.5 text-xs sm:text-sm text-tinta/85">
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="w-5 h-5 shrink-0 rounded-md bg-tinta text-cordel font-pixel text-[10px] flex items-center justify-center mt-0.5">1</span>
+                <span>Toque em <strong>Baixar APK (Android)</strong> para salvar o arquivo <code id="apk-filename-code"
+                    class="px-1 py-0.5 bg-white rounded border border-tinta/20 text-[11px]">arrodeio.apk</code>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="w-5 h-5 shrink-0 rounded-md bg-tinta text-cordel font-pixel text-[10px] flex items-center justify-center mt-0.5">2</span>
+                <span>Abra o arquivo baixado no seu celular. Se o Android pedir, permita <strong>"Instalar apps
+                    desconhecidos"</strong> para o navegador.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="w-5 h-5 shrink-0 rounded-md bg-tinta text-cordel font-pixel text-[10px] flex items-center justify-center mt-0.5">3</span>
+                <span>Toque em <strong>Instalar</strong>, abra o Arrodeio e chame a galera!</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OPEN SOURCE ==================== -->
+    <section class="py-8 pb-16">
+      <div
+        class="bg-sol/25 rounded-3xl p-6 sm:p-8 pixel-card-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span class="font-pixel text-[11px] text-tinta/70">CÓDIGO ABERTO</span>
+          <h3 class="font-display font-bold text-2xl text-tinta">Quer sugerir palavras, reportar um bug ou estudar o
+            código?</h3>
+          <p class="text-sm text-tinta/80 leading-relaxed">
+            O Arrodeio é desenvolvido com foco em clareza,
+            privacidade total e zero coleta de dados. Toda contribuição é bem-vinda!
+          </p>
+        </div>
+        <a id="footer-github-link" href="https://github.com/manoelcn/arrodeio" target="_blank" rel="noopener noreferrer"
+          class="shrink-0 px-6 py-3.5 rounded-2xl bg-tinta text-cordel font-display font-bold text-base btn-pixel flex items-center gap-2">
+          ⭐ Acessar Repositório
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t-4 border-tinta bg-noite text-cordel py-8">
+    <div
+      class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <div id="footer-cactus" aria-hidden="true" class="w-8 h-8 bg-sol rounded-lg border-2 border-cordel/30 p-1">
+        </div>
+        <div>
+          <div class="font-pixel text-base text-sol leading-none">ARRODEIO</div>
+          <p class="text-xs text-cordel/70 mt-1">Feito no Rio Grande do Norte 🌵</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 text-xs font-semibold text-cordel/75">
+        <a href="#sobre" class="hover:text-sol transition">Sobre</a>
+        <a href="#papeis" class="hover:text-sol transition">Papéis</a>
+        <a href="#como-jogar" class="hover:text-sol transition">Como Jogar</a>
+        <a href="#baixar" class="hover:text-sol transition">Baixar</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SCRIPTS: CONFIG, PIXEL ART & PRÉVIA ==================== -->
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO REPOSITÓRIO GITHUB
+    // =========================================================================
+    const APP_CONFIG = {
+      githubUser: 'manoelcn',
+      githubRepo: 'arrodeio',
+      fallbackVersion: 'v0.1.0',
+    };
+
+    const REPO_URL = `https://github.com/${APP_CONFIG.githubUser}/${APP_CONFIG.githubRepo}`;
+    const RELEASES_URL = `${REPO_URL}/releases`;
+    const LATEST_RELEASE_API = `https://api.github.com/repos/${APP_CONFIG.githubUser}/${APP_CONFIG.githubRepo}/releases/latest`;
+
+    let resolvedApkName = null;
+
+    // =========================================================================
+    // ENGINE DE PIXEL ART (16x16 SVG PURO)
+    // =========================================================================
+    const PIXEL_COLORS = {
+      'K': '#1F1629', 'k': '#3E2D52',
+      'B': '#6E3F28', 'b': '#4E2A19',
+      'M': '#C68652', 'm': '#9E6337',
+      'S': '#F4C29F', 's': '#D89B73',
+      'o': '#F472B6', 'W': '#FFFFFF',
+      'H': '#C97B36', 'h': '#8F4D1E',
+      'G': '#2D936C', 'E': '#4ADE80', 'g': '#1E6B4D',
+      'Y': '#F4A926', 'R': '#E63946',
+      'r': '#A82032', 'C': '#38BDF8',
+      'D': '#334155', 'P': '#7C5CFF',
+      'p': '#4C35A8', 'L': '#FDE047',
+      'F': '#F43F5E',
+    };
+
+    const SPRITES = {
+      civil: [
+        '....KKKKKKKK....',
+        '..KKkKKKKKKkKK..',
+        '.KKkKKKKKKKYYFK.',
+        '.KKKKKKKKKKKYYK.',
+        '.KKKBBBBBBBBKKK.',
+        '.KKBBBBBBBBBBKK.',
+        '.KYBBKBBBBKBBYK.',
+        '.KKBBbBBBBbBBKK.',
+        '..KBBBWWWWBBBK..',
+        '...KBBBBBBBBK...',
+        '..KGGYYYYYYGGK..',
+        '.KGGGGGGGGGGGGK.',
+        '.KBKGGGGGGGGKBK.',
+        '.KKKggggggggKKK.',
+        '...KDDDKKDDDK...',
+        '...KKKK..KKKK...'
+      ],
+      desenrolado: [
+        '....KKKKKKKK....',
+        '...KKkKKKKkKK...',
+        '..KKkKKKKKKkKK..',
+        '..KKKKKKKKKKKK..',
+        '..KMMMMMMMMMMK..',
+        '..KKKKKKKKKKKK..',
+        '..KKCKKMMKKCKK..',
+        '..KKKKKKKKKKKK..',
+        '..KMMMMMMWWMmK..',
+        '...KMMMMMMMMK...',
+        '..KRRWYYYYWRRK..',
+        '.KRRRRWWWWRRRRK.',
+        '.KMKRRWWWWRRKMK.',
+        '.KKKrrWWWWrrKKK.',
+        '...KDDDKKDDDK...',
+        '...KKKK..KKKK...'
+      ],
+      aluado: [
+        '......LL....L...',
+        '.....LL.........',
+        '......LL........',
+        '....KKKKKKKK....',
+        '...KPPPPPPPPK...',
+        '..KPPHHHHHHPPK..',
+        '..KPHWKSSKWHPK..',
+        '..KPHWWSSWWHPK..',
+        '..KPPSoKKoSPPK..',
+        '...KPPSSSSPPK...',
+        '..KPPPPYYPPPPK..',
+        '.KPPPPPPPPPPPPK.',
+        '.KSKPLPPPPLPKSK.',
+        '.KKKppppppppKKK.',
+        '...KpppKKpppK...',
+        '...KKKK..KKKK...'
+      ],
+      cactus: [
+        '................',
+        '.......FF.......',
+        '.....KKKKKK.....',
+        '....KGEGGGGK....',
+        '...KKKKKKKKKK...',
+        '...KKCKGGKCKK...',
+        '...KKKKGGKKKK...',
+        '.KK.KGGGGWWK.KK.',
+        'KGGKKGEGGGGKKGGK',
+        'KGEGKGEGGGGKGEGK',
+        'KGGGGGGGGGGGGGGK',
+        '.KKKKGEGGGGKKKK.',
+        '....KGEGGGGK....',
+        '....KggggggK....',
+        '...KKKKKKKKKK...',
+        '................'
+      ],
+      mystery: [
+        '....KKKKKKKK....',
+        '...KYYYYYYYYK...',
+        '..KYYKKKKKKYYK..',
+        '..KYKWWWWWKYK...',
+        '..KYKWKKKKWKYK..',
+        '..KYKKKKKKWKYK..',
+        '..KYYYYKKKWKYK..',
+        '...KKKKYYKWKYK..',
+        '......KYKWKYK...',
+        '......KYKKYK....',
+        '......KYYYYK....',
+        '......KKKKKK....',
+        '......KYYYYK....',
+        '......KYWWYK....',
+        '......KYYYYK....',
+        '.......KKKK.....'
+      ]
+    };
+
+    function renderPixelSVG(matrix) {
+      let rects = '';
+      for (let y = 0; y < matrix.length; y++) {
+        const row = matrix[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch !== '.' && PIXEL_COLORS[ch]) {
+            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PIXEL_COLORS[ch]}" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    // =========================================================================
+    // TOAST & BUSCA AUTOMÁTICA DA ÚLTIMA RELEASE NO GITHUB
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    function handleDownloadClick() {
+      if (resolvedApkName) {
+        showToast(`Baixando ${resolvedApkName}...`);
+      } else {
+        showToast('Abrindo Releases do GitHub...');
+      }
+    }
+
+    async function hydrateLatestRelease() {
+      const versionBadge = document.getElementById('version-badge');
+      const downloadBtn = document.getElementById('download-apk-btn');
+      const apkCode = document.getElementById('apk-filename-code');
+
+      try {
+        const response = await fetch(LATEST_RELEASE_API, {
+          headers: { Accept: 'application/vnd.github+json' }
+        });
+        if (!response.ok) return;
+
+        const release = await response.json();
+        if (release.tag_name && versionBadge) {
+          versionBadge.textContent = `VERSÃO ${release.tag_name}`;
+        }
+
+        const apkAsset = Array.isArray(release.assets)
+          ? release.assets.find((asset) => typeof asset.name === 'string' && asset.name.toLowerCase().endsWith('.apk'))
+          : null;
+
+        if (apkAsset && apkAsset.browser_download_url && downloadBtn) {
+          resolvedApkName = apkAsset.name;
+          downloadBtn.href = apkAsset.browser_download_url;
+          downloadBtn.removeAttribute('target');
+          downloadBtn.removeAttribute('rel');
+          if (apkCode) {
+            apkCode.textContent = apkAsset.name;
+          }
+        }
+      } catch {
+        // Fallback silencioso: mantém o link apontando para a página de Releases
+      }
+    }
+
+    // =========================================================================
+    // PRÉVIA INTERATIVA DO CELULAR NA HERO
+    // =========================================================================
+    let activePreviewTab = 'home';
+
+    function setPreviewTab(tab) {
+      activePreviewTab = tab;
+      document.querySelectorAll('.ptab-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-ptab') === tab;
+        btn.classList.toggle('bg-sol', isCurrent);
+        btn.classList.toggle('text-tinta', isCurrent);
+        btn.classList.toggle('text-tinta/65', !isCurrent);
+        btn.setAttribute('aria-selected', String(isCurrent));
+      });
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const el = document.getElementById('preview-screen');
+      if (!el) return;
+
+      if (activePreviewTab === 'home') {
+        el.innerHTML = `
+          <div class="text-center pt-2 space-y-1.5">
+            <div class="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border-2 border-tinta shadow-[3px_3px_0px_#1F1629]">
+              <div class="w-6 h-6 bg-sol rounded-md border border-tinta p-0.5">${renderPixelSVG(SPRITES.cactus)}</div>
+              <span class="font-pixel text-lg text-tinta leading-none">ARRODEIO</span>
+            </div>
+            <p class="font-display font-bold text-[11px] text-barro">A resenha das palavras secretas</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-3.5 border-2 border-tinta shadow-[4px_4px_0px_#1F1629] text-center space-y-3">
+            <div class="grid grid-cols-3 gap-1.5 items-end">
+              <div class="flex flex-col items-center gap-1">
+                <div class="w-14 h-14 p-1 rounded-xl bg-mandacaru/15 border-2 border-tinta animate-bob">${renderPixelSVG(SPRITES.civil)}</div>
+                <span class="px-1.5 py-0.5 rounded bg-mandacaru text-white font-pixel text-[7px]">CIVIL</span>
+              </div>
+              <div class="flex flex-col items-center gap-1">
+                <div class="w-14 h-14 p-1 rounded-xl bg-desenrolado/15 border-2 border-tinta animate-bob-slow">${renderPixelSVG(SPRITES.desenrolado)}</div>
+                <span class="px-1 py-0.5 rounded bg-desenrolado text-white font-pixel text-[6.5px]">DESENROLADO</span>
+              </div>
+              <div class="flex flex-col items-center gap-1">
+                <div class="w-14 h-14 p-1 rounded-xl bg-noite border-2 border-tinta animate-bob">${renderPixelSVG(SPRITES.aluado)}</div>
+                <span class="px-1.5 py-0.5 rounded bg-aluado text-white font-pixel text-[7px]">ALUADO</span>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-dashed border-tinta/15">
+              <div class="font-display font-bold text-sm text-tinta">Descubra quem tá só arrodeando!</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" onclick="setPreviewTab('word')" class="w-full py-3 rounded-2xl bg-barro text-white font-display font-bold text-sm btn-pixel">
+              Nova Sessão
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="py-2 rounded-xl bg-white text-center font-display font-bold text-xs border-2 border-tinta">📚 Palavras</div>
+              <div class="py-2 rounded-xl bg-sol text-center font-display font-bold text-xs border-2 border-tinta">❓ Regras</div>
+            </div>
+          </div>
+        `;
+      } else if (activePreviewTab === 'word') {
+        el.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="font-pixel text-barro">MARIA</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-tinta">1 de 6</span>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border-2 border-tinta shadow-[5px_5px_0px_#1F1629] text-center space-y-3 my-auto">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-cordel font-pixel text-[9px] border border-tinta">SUA PALAVRA SECRETA</span>
+            <div class="w-16 h-16 mx-auto bg-sol/25 rounded-2xl border-2 border-tinta p-1.5">${renderPixelSVG(SPRITES.mystery)}</div>
+            <div class="py-2.5 px-3 rounded-xl bg-cordel border-2 border-tinta font-display font-bold text-2xl text-barro">
+              CUSCUZ
+            </div>
+            <p class="text-[10px] text-tinta/65 leading-relaxed">
+              Memorize bem! Você não sabe se é Civil ou Desenrolado.
+            </p>
+          </div>
+
+          <button type="button" onclick="setPreviewTab('vote')" class="w-full py-3 rounded-2xl bg-barro text-white font-display font-bold text-sm btn-pixel">
+            Esconder e passar →
+          </button>
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-pixel text-[11px] text-tinta">RODADA 01</span>
+            <span class="px-2 py-0.5 rounded bg-sol border border-tinta text-[10px] font-bold">5 vivos</span>
+          </div>
+
+          <div class="bg-sol/30 rounded-2xl p-3 border-2 border-tinta flex items-center gap-2.5">
+            <span class="text-lg">🗣️</span>
+            <div>
+              <div class="font-pixel text-[8px] text-tinta/70">COMEÇA A DICA</div>
+              <div class="font-display font-bold text-sm text-tinta">Maria</div>
+            </div>
+          </div>
+
+          <div class="space-y-2 my-auto">
+            <div class="font-pixel text-[9px] text-tinta/70">QUEM A GALERA VAI ELIMINAR?</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-2.5 rounded-xl bg-white border-2 border-tinta font-display font-bold text-xs flex justify-between"><span>Maria</span><span class="text-desenrolado">✕</span></div>
+              <div class="p-2.5 rounded-xl bg-white border-2 border-tinta font-display font-bold text-xs flex justify-between"><span>João</span><span class="text-desenrolado">✕</span></div>
+              <div class="p-2.5 rounded-xl bg-desenrolado/15 border-2 border-desenrolado font-display font-bold text-xs flex justify-between"><span>Léo</span><span class="text-desenrolado">✕</span></div>
+              <div class="p-2.5 rounded-xl bg-white border-2 border-tinta font-display font-bold text-xs flex justify-between"><span>Ana</span><span class="text-desenrolado">✕</span></div>
+            </div>
+          </div>
+
+          <button type="button" onclick="setPreviewTab('home')" class="w-full py-2.5 rounded-xl bg-white text-tinta font-display font-bold text-xs btn-pixel">
+            Empate — ninguém saiu
+          </button>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', function () {
+      const mount = (id, sprite) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = renderPixelSVG(sprite);
+      };
+      mount('nav-cactus', SPRITES.cactus);
+      mount('footer-cactus', SPRITES.cactus);
+      mount('role-civil', SPRITES.civil);
+      mount('role-desenrolado', SPRITES.desenrolado);
+      mount('role-aluado', SPRITES.aluado);
+
+      document.getElementById('nav-github-link').href = REPO_URL;
+      document.getElementById('hero-github-link').href = REPO_URL;
+      document.getElementById('footer-github-link').href = REPO_URL;
+      document.getElementById('releases-link').href = RELEASES_URL;
+      document.getElementById('download-apk-btn').href = RELEASES_URL;
+      document.getElementById('version-badge').textContent = `VERSÃO ${APP_CONFIG.fallbackVersion}`;
+
+      setPreviewTab('home');
+      hydrateLatestRelease();
+    });
+  </script>
+</body>
+
+</html>
