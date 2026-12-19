@@ -16,7 +16,10 @@ export function ScoreboardCard({ scoreboard }: ScoreboardCardProps) {
     <View style={styles.card}>
       <Text style={styles.title}>Placar da sessão em andamento</Text>
       {scoreboard.map((entry, index) => (
-        <View key={entry.name} style={styles.row}>
+        <View
+          key={entry.name}
+          style={[styles.row, index === 0 && styles.leaderRow]}
+        >
           <Text style={styles.name}>
             {index + 1}º {entry.name}
           </Text>
@@ -30,33 +33,39 @@ export function ScoreboardCard({ scoreboard }: ScoreboardCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
+    ...theme.cardFrame,
     borderRadius: theme.radius.md,
     padding: theme.spacing.md,
     gap: theme.spacing.xs,
   },
   title: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
+    fontFamily: theme.fonts.displayBold,
+    fontSize: theme.fontSize.subtitle,
     color: theme.colors.text,
+    marginBottom: 2,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: theme.spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.surfaceMuted,
+    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+  },
+  leaderRow: {
+    backgroundColor: theme.colors.solSoft,
+    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
   },
   name: {
+    fontFamily: theme.fonts.sansBold,
     fontSize: theme.fontSize.body,
-    fontWeight: '600',
     color: theme.colors.text,
   },
   points: {
-    fontSize: theme.fontSize.body,
-    fontWeight: '800',
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.caption,
     color: theme.colors.primary,
   },
 });

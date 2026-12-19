@@ -1,0 +1,205 @@
+import React, { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+export type SpriteName = 'civil' | 'desenrolado' | 'aluado' | 'cactus' | 'mystery';
+
+const PIXEL_COLORS: Record<string, string> = {
+  K: '#1F1629', // Tinta / Outline / Cabelo escuro
+  k: '#3E2D52', // Brilho cabelo escuro
+  B: '#6E3F28', // Pele negra retinta
+  b: '#4E2A19', // Pele negra sombra
+  M: '#C68652', // Pele parda / morena
+  m: '#9E6337', // Pele parda sombra
+  S: '#F4C29F', // Pele clara
+  s: '#D89B73', // Pele clara sombra
+  o: '#F472B6', // Bochecha rosada
+  W: '#FFFFFF', // Branco
+  H: '#C97B36', // Cabelo castanho-acobreado / Couro claro
+  h: '#8F4D1E', // Couro escuro
+  G: '#2D936C', // Verde Mandacaru (Civil)
+  g: '#1E6B4D', // Verde sombra
+  Y: '#F4A926', // Ouro / Sol
+  R: '#E63946', // Vermelho Pimenta (Desenrolado)
+  r: '#A82032', // Vermelho sombra
+  C: '#38BDF8', // Brilho óculos
+  D: '#334155', // Jeans escuro
+  P: '#7C5CFF', // Roxo Luar (Aluado)
+  p: '#4C35A8', // Roxo sombra
+  L: '#FDE047', // Lua / Estrela amarela
+  F: '#F43F5E', // Flor
+};
+
+const SPRITES: Record<SpriteName, readonly string[]> = {
+  // CIVIL: Rosa do Sertão
+  civil: [
+    '....KKKKKKKK....',
+    '..KKkKKKKKKkKK..',
+    '.KKkKKKKKKKYYFK.',
+    '.KKKKKKKKKKKYYK.',
+    '.KKKBBBBBBBBKKK.',
+    '.KKBBBBBBBBBBKK.',
+    '.KYBBKBBBBKBBYK.',
+    '.KKBBbBBBBbBBKK.',
+    '..KBBBWWWWBBBK..',
+    '...KBBBBBBBBK...',
+    '..KGGYYYYYYGGK..',
+    '.KGGGGGGGGGGGGK.',
+    '.KBKGGGGGGGGKBK.',
+    '.KKKggggggggKKK.',
+    '...KDDDKKDDDK...',
+    '...KKKK..KKKK...',
+  ],
+  // DESENROLADO: Léo Desenrolado
+  desenrolado: [
+    '....KKKKKKKK....',
+    '...KKkKKKKkKK...',
+    '..KKkKKKKKKkKK..',
+    '..KKKKKKKKKKKK..',
+    '..KMMMMMMMMMMK..',
+    '..KKKKKKKKKKKK..',
+    '..KKCKKMMKKCKK..',
+    '..KKKKKKKKKKKK..',
+    '..KMMMMMMWWMmK..',
+    '...KMMMMMMMMK...',
+    '..KRRWYYYYWRRK..',
+    '.KRRRRWWWWRRRRK.',
+    '.KMKRRWWWWRRKMK.',
+    '.KKKrrWWWWrrKKK.',
+    '...KDDDKKDDDK...',
+    '...KKKK..KKKK...',
+  ],
+  // ALUADO: Ninha da Lua
+  aluado: [
+    '......LL....L...',
+    '.....LL.........',
+    '......LL........',
+    '....KKKKKKKK....',
+    '...KPPPPPPPPK...',
+    '..KPPHHHHHHPPK..',
+    '..KPHWKSSKWHPK..',
+    '..KPHWWSSWWHPK..',
+    '..KPPSoKKoSPPK..',
+    '...KPPSSSSPPK...',
+    '..KPPPPYYPPPPK..',
+    '.KPPPPPPPPPPPPK.',
+    '.KSKPLPPPPLPKSK.',
+    '.KKKppppppppKKK.',
+    '...KpppKKpppK...',
+    '...KKKK..KKKK...',
+  ],
+  // LOGO ICON: Mini Mandacaru com flor
+  cactus: [
+    '................',
+    '.......FF.......',
+    '......FYYF......',
+    '......KKKK......',
+    '.....KGGGGK.....',
+    '..KK.KGGGGK.KK..',
+    '.KGGKKGGGGKKGGK.',
+    '.KGGGKGGGGKGGGK.',
+    '.KGGGKGGGGKGGGK.',
+    '.KGGGGGGGGGGGGK.',
+    '..KKKKGGGGKKKK..',
+    '.....KGGGGK.....',
+    '.....KGGGGK.....',
+    '....KggggggK....',
+    '...KKKKKKKKKK...',
+    '................',
+  ],
+  // NEUTRO / MISTÉRIO (Entrega secreta de Civil/Desenrolado sem revelar o papel)
+  mystery: [
+    '....KKKKKKKK....',
+    '...KYYYYYYYYK...',
+    '..KYYKKKKKKYYK..',
+    '..KYKWWWWWKYK...',
+    '..KYKWKKKKWKYK..',
+    '..KYKKKKKKWKYK..',
+    '..KYYYYKKKWKYK..',
+    '...KKKKYYKWKYK..',
+    '......KYKWKYK...',
+    '......KYKKYK....',
+    '......KYYYYK....',
+    '......KKKKKK....',
+    '......KYYYYK....',
+    '......KYWWYK....',
+    '......KYYYYK....',
+    '.......KKKK.....',
+  ],
+};
+
+interface PixelRun {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly color: string;
+}
+
+function buildRuns(matrix: readonly string[]): readonly PixelRun[] {
+  const runs: PixelRun[] = [];
+  for (let y = 0; y < matrix.length; y += 1) {
+    const row = matrix[y];
+    let x = 0;
+    while (x < row.length) {
+      const ch = row[x];
+      const color = ch !== '.' ? PIXEL_COLORS[ch] : undefined;
+      if (!color) {
+        x += 1;
+        continue;
+      }
+      let end = x + 1;
+      while (end < row.length && row[end] === ch) {
+        end += 1;
+      }
+      runs.push({ x, y, width: end - x, color });
+      x = end;
+    }
+  }
+  return runs;
+}
+
+const PRECOMPUTED_RUNS: Record<SpriteName, readonly PixelRun[]> = {
+  civil: buildRuns(SPRITES.civil),
+  desenrolado: buildRuns(SPRITES.desenrolado),
+  aluado: buildRuns(SPRITES.aluado),
+  cactus: buildRuns(SPRITES.cactus),
+  mystery: buildRuns(SPRITES.mystery),
+};
+
+interface PixelSpriteProps {
+  readonly name: SpriteName;
+  /** Tamanho em pixels (preferencialmente múltiplo de 16, ex.: 32, 48, 64, 80, 96). */
+  readonly size?: number;
+}
+
+export function PixelSprite({ name, size = 64 }: PixelSpriteProps) {
+  const unit = size / 16;
+  const runs = useMemo(() => PRECOMPUTED_RUNS[name], [name]);
+
+  return (
+    <View
+      style={[styles.canvas, { width: size, height: size }]}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+    >
+      {runs.map((run) => (
+        <View
+          key={`${run.y}-${run.x}`}
+          style={{
+            position: 'absolute',
+            left: run.x * unit,
+            top: run.y * unit,
+            width: run.width * unit,
+            height: unit,
+            backgroundColor: run.color,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  canvas: {
+    position: 'relative',
+  },
+});

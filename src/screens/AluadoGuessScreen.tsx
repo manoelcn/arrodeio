@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { ErrorBanner } from '../components/ErrorBanner';
+import { PixelSprite } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { normalizeWord } from '../game/normalizeWord';
 import type { AluadoGuessReason, MatchPlayer } from '../game/types';
@@ -55,6 +56,10 @@ export function AluadoGuessScreen({
         <Text style={styles.title}>Palpite do Aluado</Text>
 
         <View style={styles.card}>
+          <View style={styles.spriteFrame}>
+            <PixelSprite name="aluado" size={80} />
+          </View>
+
           <Text style={styles.playerName}>{player.name}</Text>
           <Text style={styles.description}>
             {reason === 'final_duel'
@@ -88,7 +93,11 @@ export function AluadoGuessScreen({
 
         {errorMessage ? <ErrorBanner message={errorMessage} /> : null}
 
-        <PrimaryButton label="Confirmar palpite" onPress={handleConfirm} />
+        <PrimaryButton
+          label="Confirmar palpite"
+          tone="aluado"
+          onPress={handleConfirm}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -107,54 +116,73 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: theme.colors.aluadoBadgeBg,
+    backgroundColor: theme.colors.aluado,
+    ...theme.cardFrameSm,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.pill,
+    borderRadius: theme.radius.sm,
   },
   badgeText: {
-    fontSize: theme.fontSize.caption,
-    fontWeight: '800',
-    color: theme.colors.aluadoBadgeText,
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: theme.fontSize.micro,
+    color: theme.colors.primaryText,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   title: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.title,
-    fontWeight: '900',
-    color: theme.colors.text,
+    color: theme.colors.ink,
   },
   card: {
     backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
+    ...theme.cardFrame,
+    borderColor: theme.colors.aluado,
     borderRadius: theme.radius.lg,
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
   },
+  spriteFrame: {
+    alignSelf: 'center',
+    width: 96,
+    height: 96,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.night,
+    borderWidth: 2.5,
+    borderColor: theme.colors.ink,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   playerName: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.hero,
-    fontWeight: '800',
-    color: theme.colors.aluadoBadgeText,
+    color: theme.colors.aluado,
+    textAlign: 'center',
   },
   description: {
+    fontFamily: theme.fonts.sansMedium,
     fontSize: theme.fontSize.body,
     color: theme.colors.text,
-    lineHeight: 25,
+    lineHeight: 24,
+    textAlign: 'center',
   },
   input: {
     minHeight: 56,
     backgroundColor: theme.colors.background,
-    borderColor: theme.colors.border,
-    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
+    borderWidth: 2.5,
     borderRadius: theme.radius.sm,
     paddingHorizontal: theme.spacing.md,
+    fontFamily: theme.fonts.displayBold,
     fontSize: theme.fontSize.subtitle,
-    fontWeight: '700',
-    color: theme.colors.text,
+    color: theme.colors.ink,
+    textAlign: 'center',
   },
   hint: {
+    fontFamily: theme.fonts.sansMedium,
     fontSize: theme.fontSize.caption,
     color: theme.colors.textSecondary,
     lineHeight: 20,
+    textAlign: 'center',
   },
 });

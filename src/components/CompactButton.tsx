@@ -5,13 +5,21 @@ import { theme } from '../theme/theme';
 interface CompactButtonProps {
   readonly label: string;
   readonly onPress: () => void;
-  readonly tone?: 'primary' | 'danger' | 'neutral';
+  readonly tone?: 'primary' | 'danger' | 'neutral' | 'sol';
 }
+
+const TONE_CONTAINER_STYLE = {
+  primary: 'primaryButton',
+  danger: 'dangerButton',
+  neutral: 'neutralButton',
+  sol: 'solButton',
+} as const;
 
 const TONE_LABEL_STYLE = {
   primary: 'primaryLabel',
   danger: 'dangerLabel',
   neutral: 'neutralLabel',
+  sol: 'solLabel',
 } as const;
 
 export function CompactButton({
@@ -21,7 +29,11 @@ export function CompactButton({
 }: CompactButtonProps) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+      style={({ pressed }) => [
+        styles.button,
+        styles[TONE_CONTAINER_STYLE[tone]],
+        pressed && styles.buttonPressed,
+      ]}
       onPress={onPress}
       accessibilityRole="button"
     >
@@ -34,16 +46,29 @@ export function CompactButton({
 
 const styles = StyleSheet.create({
   button: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 7,
     borderRadius: theme.radius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    borderRightWidth: 3,
+    borderBottomWidth: 3.5,
+  },
+  primaryButton: {
     backgroundColor: theme.colors.surface,
   },
+  dangerButton: {
+    backgroundColor: theme.colors.dangerBg,
+  },
+  neutralButton: {
+    backgroundColor: theme.colors.surface,
+  },
+  solButton: {
+    backgroundColor: theme.colors.sol,
+  },
   label: {
+    fontFamily: theme.fonts.sansExtraBold,
     fontSize: theme.fontSize.caption,
-    fontWeight: '700',
   },
   primaryLabel: {
     color: theme.colors.primary,
@@ -52,9 +77,13 @@ const styles = StyleSheet.create({
     color: theme.colors.danger,
   },
   neutralLabel: {
-    color: theme.colors.text,
+    color: theme.colors.ink,
+  },
+  solLabel: {
+    color: theme.colors.ink,
   },
   buttonPressed: {
-    opacity: 0.85,
+    borderBottomWidth: 2,
+    transform: [{ translateY: 1.5 }],
   },
 });
