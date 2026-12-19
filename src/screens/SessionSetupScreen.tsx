@@ -46,6 +46,7 @@ interface SessionSetupScreenProps {
     draftRoleCounts: RoleCounts,
   ) => void;
   readonly onOpenHowToPlay: () => void;
+  readonly onBackToHome?: () => void;
   readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
 }
 
@@ -59,6 +60,7 @@ export function SessionSetupScreen({
   onChangeDeckFilter,
   onOpenWordPairs,
   onOpenHowToPlay,
+  onBackToHome,
   onStartMatch,
 }: SessionSetupScreenProps) {
   const hasUserEditedRef = useRef(initialRoleCounts !== null);
@@ -160,6 +162,21 @@ export function SessionSetupScreen({
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
+        {onBackToHome ? (
+          <View style={styles.navRow}>
+            <CompactButton
+              label="← Início"
+              tone="neutral"
+              onPress={onBackToHome}
+            />
+            <CompactButton
+              label="Como jogar"
+              tone="sol"
+              onPress={onOpenHowToPlay}
+            />
+          </View>
+        ) : null}
+
         <View style={styles.headerTopRow}>
           <View style={styles.brandRow}>
             <View style={styles.logoBadge}>
@@ -170,11 +187,13 @@ export function SessionSetupScreen({
               <Text style={styles.tagline}>Dedução e palavras na roda</Text>
             </View>
           </View>
-          <CompactButton
-            label="Como jogar"
-            tone="sol"
-            onPress={onOpenHowToPlay}
-          />
+          {!onBackToHome ? (
+            <CompactButton
+              label="Como jogar"
+              tone="sol"
+              onPress={onOpenHowToPlay}
+            />
+          ) : null}
         </View>
 
         <View style={styles.castStrip}>
@@ -273,6 +292,12 @@ const styles = StyleSheet.create({
   header: {
     gap: theme.spacing.sm,
     marginTop: theme.spacing.xs,
+  },
+  navRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing.sm,
   },
   headerTopRow: {
     flexDirection: 'row',

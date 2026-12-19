@@ -15,6 +15,16 @@ const TEST_WORD_PAIRS: readonly WordPair[] = [
 ];
 
 describe('ArrodeioApp — fluxo completo de Partida', () => {
+  function openNewSession() {
+    fireEvent.press(screen.getByText('Nova Sessão'));
+  }
+
+  function renderInSetup(props: React.ComponentProps<typeof ArrodeioApp> = {}) {
+    const result = render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} {...props} />);
+    openNewSession();
+    return result;
+  }
+
   function completeWordReveal(playerCount: number) {
     for (let i = 0; i < playerCount; i += 1) {
       fireEvent.press(screen.getByText('Ver minha palavra'));
@@ -30,7 +40,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
   function startFivePlayerMatchInRound(randomValues: number[]) {
     const random = createSequenceRandomSource(randomValues);
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+    renderInSetup({ random });
 
     fireEvent.press(screen.getByText('+ Adicionar jogador'));
     fireEvent.press(screen.getByText('+ Adicionar jogador'));
@@ -46,8 +56,40 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('Iniciar partida'));
     completeWordReveal(names.length);
   }
-  it('blocks starting with empty or duplicate names', () => {
+  it('renders HomeScreen first and navigates to Nova Sessão, Palavras, and Como jogar', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
+
+    expect(screen.getByText('ARRODEIO')).toBeTruthy();
+    expect(screen.getByText('Dedução e palavras na roda')).toBeTruthy();
+    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+    expect(screen.getByText('📚 Palavras')).toBeTruthy();
+    expect(screen.getByText('❓ Como jogar')).toBeTruthy();
+    expect(
+      screen.getByText('100% Offline • Sem anúncios • Open Source (MIT)'),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Último grupo salvo:/)).toBeNull();
+
+    // Open Palavras from Home and return to Home
+    fireEvent.press(screen.getByText('📚 Palavras'));
+    expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
+    fireEvent.press(screen.getByText('← Voltar'));
+    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+
+    // Open Como jogar from Home and close back to Home
+    fireEvent.press(screen.getByText('❓ Como jogar'));
+    expect(screen.getByText('Papéis e facções')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+
+    // Open Nova Sessão and return to Home via ← Início
+    fireEvent.press(screen.getByText('Nova Sessão'));
+    expect(screen.getByText('Iniciar partida')).toBeTruthy();
+    fireEvent.press(screen.getByText('← Início'));
+    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+  });
+
+  it('blocks starting with empty or duplicate names', () => {
+    renderInSetup();
 
     fireEvent.press(screen.getByText('Iniciar partida'));
     expect(
@@ -73,7 +115,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // round 1 starter: 0.0 -> 'Ana', round 2 starter: 0.0 -> 'Beto'
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.0, 0.0]);
 
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+    renderInSetup({ random });
 
     fireEvent.press(screen.getByText('+ Adicionar jogador'));
 
@@ -144,7 +186,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // 3 players: [civil, civil, desenrolado] with 0.99 keeps desenrolado at index 2 ('Caio')
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
 
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+    renderInSetup({ random });
 
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
@@ -183,7 +225,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // 3 players with 0 Desenrolados and 1 Aluado -> [civil, civil, aluado]
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
 
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+    renderInSetup({ random });
 
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
@@ -318,7 +360,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       0.0, 0.0, 0.99, 0.99, 0.0,
       0.0, 0.0, 0.99, 0.99, 0.0,
     ]);
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+    renderInSetup({ random });
 
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
@@ -358,7 +400,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       0.0, 0.0, 0.99, 0.99, 0.0,
       0.0, 0.0, 0.99, 0.99, 0.0,
     ]);
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+    renderInSetup({ random });
 
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 2'), 'Beto');
@@ -391,8 +433,13 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('0 pts')).toBeTruthy();
     expect(screen.queryByText('Beto')).toBeNull();
 
-    // Encerrar sessão resets scoreboard
+    // Encerrar sessão resets scoreboard and returns to HomeScreen with saved group
     fireEvent.press(screen.getByText('Encerrar sessão'));
+    expect(screen.getByText('Nova Sessão')).toBeTruthy();
+    expect(screen.getByText(/Último grupo salvo:/)).toBeTruthy();
+    expect(screen.getByText(/3 jogadores/)).toBeTruthy();
+
+    openNewSession();
     expect(screen.queryByText('Placar da sessão em andamento')).toBeNull();
     expect(screen.getByLabelText('Nome do jogador 1').props.value).toBe('Ana');
     expect(screen.getByLabelText('Nome do jogador 3').props.value).toBe('Duda');
@@ -402,9 +449,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     const store = createMemoryKeyValueStore();
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.0]);
 
-    const firstMount = render(
-      <ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} store={store} />,
-    );
+    const firstMount = renderInSetup({ random, store });
 
     fireEvent.press(screen.getByText('+ Adicionar jogador'));
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
@@ -423,6 +468,15 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
 
+    // HomeScreen shows the saved group banner with truncated preview
+    await waitFor(() => {
+      expect(screen.getByText(/Último grupo salvo:/)).toBeTruthy();
+      expect(screen.getByText(/4 jogadores/)).toBeTruthy();
+      expect(screen.getByText(/\(Ana, Beto, Caio\.\.\.\)/)).toBeTruthy();
+    });
+
+    openNewSession();
+
     await waitFor(() => {
       expect(screen.getByLabelText('Nome do jogador 1').props.value).toBe('Ana');
       expect(screen.getByLabelText('Nome do jogador 2').props.value).toBe('Beto');
@@ -436,9 +490,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
   it('creates, validates, edits, deletes, and persists Meus Pares separately from read-only Pares Padrão', async () => {
     const store = createMemoryKeyValueStore();
-    const firstMount = render(
-      <ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />,
-    );
+    const firstMount = renderInSetup({ store });
 
     // Open word management screen
     fireEvent.press(screen.getByText('Gerenciar palavras'));
@@ -494,7 +546,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Reopen app and confirm persistence
     firstMount.unmount();
-    render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
+    renderInSetup({ store });
     await waitFor(() => {
       expect(screen.getByText('1 disponível')).toBeTruthy();
     });
@@ -514,9 +566,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     const store = createMemoryKeyValueStore();
     const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
 
-    render(
-      <ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} store={store} />,
-    );
+    renderInSetup({ random, store });
 
     const customOnlyRadio = screen.getByRole('radio', { name: /Só Meus Pares/ });
     expect(customOnlyRadio.props.accessibilityState.disabled).toBe(true);
@@ -575,9 +625,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       0.0, 0.0, 0.99, 0.99,
     ]);
 
-    const firstMount = render(
-      <ArrodeioApp random={random} wordPairs={twoPairs} store={store} />,
-    );
+    const firstMount = renderInSetup({ random, wordPairs: twoPairs, store });
 
     // Match 1 draws pair-1 ('Café')
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
@@ -592,9 +640,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('Abandonar partida'));
     firstMount.unmount();
 
-    const secondMount = render(
-      <ArrodeioApp random={random} wordPairs={twoPairs} store={store} />,
-    );
+    const secondMount = renderInSetup({ random, wordPairs: twoPairs, store });
     await waitFor(() => {
       expect(screen.getByLabelText('Nome do jogador 1').props.value).toBe('Ana');
     });
@@ -630,8 +676,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     secondMount.unmount();
   });
 
-  it('opens and closes Como jogar from the home screen with all rules while preserving draft names', () => {
-    render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
+  it('opens and closes Como jogar from the setup screen with all rules while preserving draft names', () => {
+    renderInSetup();
 
     fireEvent.changeText(screen.getByLabelText('Nome do jogador 1'), 'Ana');
 
@@ -671,7 +717,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     const random = createSequenceRandomSource([
       0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0,
     ]);
-    render(<ArrodeioApp random={random} wordPairs={TEST_WORD_PAIRS} />);
+    renderInSetup({ random });
 
     fireEvent.press(screen.getByText('+ Adicionar jogador'));
     fireEvent.press(screen.getByText('+ Adicionar jogador'));
