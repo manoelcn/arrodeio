@@ -198,7 +198,6 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
-    overflow: 'hidden',
   },
   dashedDividerWrapper: {
     width: '100%',

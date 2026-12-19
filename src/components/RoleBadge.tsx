@@ -9,7 +9,6 @@ export type RoleBadgeSize = 'xs' | 'sm' | 'md';
 interface RoleBadgeProps {
   readonly role: Role;
   readonly size?: RoleBadgeSize;
-  readonly label?: string;
 }
 
 const ROLE_BADGE_COLORS: Record<
@@ -30,32 +29,34 @@ const ROLE_BADGE_COLORS: Record<
   },
 };
 
-export function RoleBadge({ role, size = 'md', label }: RoleBadgeProps) {
+const SIZE_STYLES = {
+  xs: { badge: 'badgeXs', label: 'labelXs', fit: true },
+  sm: { badge: 'badgeSm', label: 'labelSm', fit: false },
+  md: { badge: 'badgeMd', label: 'labelMd', fit: false },
+} as const;
+
+export function RoleBadge({ role, size = 'md' }: RoleBadgeProps) {
   const colors = ROLE_BADGE_COLORS[role];
-  const displayLabel = (label ?? ROLE_LABEL[role]).toUpperCase();
+  const sizeConfig = SIZE_STYLES[size];
 
   return (
     <View
       style={[
         styles.badge,
-        size === 'xs' && styles.badgeXs,
-        size === 'sm' && styles.badgeSm,
-        size === 'md' && styles.badgeMd,
+        styles[sizeConfig.badge],
         { backgroundColor: colors.backgroundColor },
       ]}
     >
       <Text
         style={[
           styles.label,
-          size === 'xs' && styles.labelXs,
-          size === 'sm' && styles.labelSm,
-          size === 'md' && styles.labelMd,
+          styles[sizeConfig.label],
           { color: colors.color },
         ]}
         numberOfLines={1}
-        adjustsFontSizeToFit={size === 'xs'}
+        adjustsFontSizeToFit={sizeConfig.fit}
       >
-        {displayLabel}
+        {ROLE_LABEL[role].toUpperCase()}
       </Text>
     </View>
   );

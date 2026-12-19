@@ -56,7 +56,7 @@ export function ConfirmModal({
               style={({ pressed }) => [
                 styles.actionButton,
                 styles.cancelButton,
-                pressed && styles.cancelButtonPressed,
+                pressed && [styles.actionButtonPressed, styles.cancelButtonPressed],
               ]}
               onPress={onCancel}
               accessibilityRole="button"
@@ -68,7 +68,7 @@ export function ConfirmModal({
                 styles.actionButton,
                 styles.confirmButton,
                 tone === 'barro' && styles.confirmButtonBarro,
-                pressed && styles.confirmButtonPressed,
+                pressed && styles.actionButtonPressed,
               ]}
               onPress={onConfirm}
               accessibilityRole="button"
@@ -140,19 +140,21 @@ const styles = StyleSheet.create({
     minHeight: 46,
     borderRadius: theme.radius.sm,
     borderWidth: 2,
+    borderBottomWidth: 4,
     borderColor: theme.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: theme.spacing.sm,
   },
+  actionButtonPressed: {
+    borderBottomWidth: 2,
+    transform: [{ translateY: 2 }],
+  },
   cancelButton: {
     backgroundColor: theme.colors.surface,
-    borderBottomWidth: 4,
   },
   cancelButtonPressed: {
     backgroundColor: theme.colors.surfaceMuted,
-    borderBottomWidth: 2,
-    transform: [{ translateY: 2 }],
   },
   cancelButtonText: {
     fontFamily: theme.fonts.sansBold,
@@ -162,14 +164,9 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     backgroundColor: theme.colors.danger,
-    borderBottomWidth: 4,
   },
   confirmButtonBarro: {
     backgroundColor: theme.colors.primary,
-  },
-  confirmButtonPressed: {
-    borderBottomWidth: 2,
-    transform: [{ translateY: 2 }],
   },
   confirmButtonText: {
     fontFamily: theme.fonts.sansBold,

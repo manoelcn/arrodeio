@@ -201,42 +201,26 @@ export function PixelSprite({
     }
 
     const useNativeDriver = Platform.OS !== 'web';
-    const steps =
+    const keyframes: readonly (readonly [number, number])[] =
       animate === 'bobSlow'
         ? [
-            Animated.delay(800),
-            Animated.timing(translateY, {
-              toValue: -2.5,
-              duration: 0,
-              useNativeDriver,
-            }),
-            Animated.delay(800),
-            Animated.timing(translateY, {
-              toValue: -5,
-              duration: 0,
-              useNativeDriver,
-            }),
-            Animated.delay(800),
-            Animated.timing(translateY, {
-              toValue: 0,
-              duration: 0,
-              useNativeDriver,
-            }),
+            [800, -2.5],
+            [800, -5],
+            [800, 0],
           ]
         : [
-            Animated.delay(900),
-            Animated.timing(translateY, {
-              toValue: -5,
-              duration: 0,
-              useNativeDriver,
-            }),
-            Animated.delay(900),
-            Animated.timing(translateY, {
-              toValue: 0,
-              duration: 0,
-              useNativeDriver,
-            }),
+            [900, -5],
+            [900, 0],
           ];
+
+    const steps = keyframes.flatMap(([delayMs, toValue]) => [
+      Animated.delay(delayMs),
+      Animated.timing(translateY, {
+        toValue,
+        duration: 0,
+        useNativeDriver,
+      }),
+    ]);
 
     const animation = Animated.loop(Animated.sequence(steps));
     animation.start();

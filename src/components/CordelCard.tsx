@@ -14,8 +14,6 @@ interface CordelCardProps {
   readonly size?: CordelCardSize;
   readonly radius?: number;
   readonly backgroundColor?: string;
-  readonly borderColor?: string;
-  readonly shadowColor?: string;
   readonly style?: StyleProp<ViewStyle>;
   readonly contentStyle?: StyleProp<ViewStyle>;
 }
@@ -45,8 +43,6 @@ export function CordelCard({
   size = 'md',
   radius,
   backgroundColor = theme.colors.surface,
-  borderColor = theme.colors.ink,
-  shadowColor = theme.colors.ink,
   style,
   contentStyle,
 }: CordelCardProps) {
@@ -69,7 +65,7 @@ export function CordelCard({
             top: config.offset,
             left: config.offset,
             borderRadius: resolvedRadius,
-            backgroundColor: shadowColor,
+            backgroundColor: theme.colors.ink,
           },
         ]}
       />
@@ -79,7 +75,7 @@ export function CordelCard({
           {
             borderRadius: resolvedRadius,
             borderWidth: config.borderWidth,
-            borderColor,
+            borderColor: theme.colors.ink,
             backgroundColor,
           },
           contentStyle,
