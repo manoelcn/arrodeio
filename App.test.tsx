@@ -370,6 +370,13 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     expect(screen.getByText('VITÓRIA DOS ALUADOS!')).toBeTruthy();
     expect(screen.getByText('O Aluado acertou a palavra dos Civis!')).toBeTruthy();
+    expect(screen.getByText('PALAVRA CIVIS')).toBeTruthy();
+    expect(screen.getByText('PALAVRA DESENROLADOS')).toBeTruthy();
+    expect(screen.getByText('Café')).toBeTruthy();
+    expect(screen.getByText('Chá')).toBeTruthy();
+    expect(screen.getByText('PLACAR DA SESSÃO')).toBeTruthy();
+    expect(screen.getByText('+6')).toBeTruthy();
+    expect(screen.getByText('6 pts')).toBeTruthy();
   });
 
   it('goes directly to MatchSummaryScreen when Aluado misses in final duel 1×1', () => {

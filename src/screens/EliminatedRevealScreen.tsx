@@ -3,12 +3,18 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CordelCard } from '../components/CordelCard';
 import { PixelSprite } from '../components/PixelSprite';
 import { PrimaryButton, type PrimaryButtonTone } from '../components/PrimaryButton';
-import type { MatchPlayer, MatchState, Role } from '../game/types';
+import type { MatchPlayer, Role } from '../game/types';
 import { theme } from '../theme/theme';
+
+export type EliminatedNextStep =
+  | 'round'
+  | 'aluado_guess'
+  | 'final_duel'
+  | 'finished';
 
 interface EliminatedRevealScreenProps {
   readonly player: MatchPlayer;
-  readonly nextMatch: MatchState;
+  readonly nextStep: EliminatedNextStep;
   readonly onContinue: () => void;
 }
 
@@ -41,29 +47,26 @@ const ROLE_PRESENTATION: Record<
   },
 };
 
-function getNextStepCta(nextMatch: MatchState): {
-  readonly label: string;
-  readonly tone: PrimaryButtonTone;
-} {
-  if (nextMatch.phase === 'finished') {
-    return { label: 'Ver Resultado Final →', tone: 'barro' };
+const NEXT_STEP_CTA: Record<
+  EliminatedNextStep,
+  {
+    readonly label: string;
+    readonly tone: PrimaryButtonTone;
   }
-  if (nextMatch.phase === 'aluado_guess') {
-    if (nextMatch.pendingAluadoGuess.reason === 'final_duel') {
-      return { label: 'Ir para o Duelo Final →', tone: 'aluado' };
-    }
-    return { label: 'Ir para o Palpite do Aluado →', tone: 'aluado' };
-  }
-  return { label: 'Continuar', tone: 'barro' };
-}
+> = {
+  round: { label: 'Continuar', tone: 'barro' },
+  aluado_guess: { label: 'Ir para o Palpite do Aluado →', tone: 'aluado' },
+  final_duel: { label: 'Ir para o Duelo Final →', tone: 'aluado' },
+  finished: { label: 'Ver Resultado Final →', tone: 'barro' },
+};
 
 export function EliminatedRevealScreen({
   player,
-  nextMatch,
+  nextStep,
   onContinue,
 }: EliminatedRevealScreenProps) {
   const presentation = ROLE_PRESENTATION[player.role];
-  const cta = getNextStepCta(nextMatch);
+  const cta = NEXT_STEP_CTA[nextStep];
 
   return (
     <View style={styles.screen}>

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { CordelCard } from '../components/CordelCard';
+import { MatchTopBar } from '../components/MatchTopBar';
 import { PixelSprite } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
 import type { MatchPlayer } from '../game/types';
@@ -32,38 +33,13 @@ export function WordRevealScreen({
 
   return (
     <View style={styles.screen}>
-      <View style={styles.topBar}>
-        <View style={styles.progressBadge}>
-          <Text style={styles.progressText}>
-            JOGADOR {playerNumber}/{totalPlayers}
-          </Text>
-        </View>
-
-        <View style={styles.topActions}>
-          <Pressable
-            onPress={onOpenHowToPlay}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.topActionButton,
-              styles.helpButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={[styles.topActionText, styles.helpText]}>❓ Ajuda</Text>
-          </Pressable>
-          <Pressable
-            onPress={onAbandonMatch}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.topActionButton,
-              styles.exitButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={[styles.topActionText, styles.exitText]}>Sair</Text>
-          </Pressable>
-        </View>
-      </View>
+      <MatchTopBar
+        badgeLabel={`JOGADOR ${playerNumber}/${totalPlayers}`}
+        badgeBackgroundColor={theme.colors.surface}
+        badgeTextColor={theme.colors.ink}
+        onOpenHowToPlay={onOpenHowToPlay}
+        onAbandonMatch={onAbandonMatch}
+      />
 
       <View style={styles.body}>
         <View style={styles.cardArea}>
@@ -145,60 +121,6 @@ export function WordRevealScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 2,
-    borderBottomColor: 'rgba(31, 22, 41, 0.15)',
-  },
-  progressBadge: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  progressText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 11,
-    color: theme.colors.ink,
-  },
-  topActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  topActionButton: {
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  topActionText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
-  },
-  helpButton: {
-    backgroundColor: theme.colors.sol,
-  },
-  helpText: {
-    color: theme.colors.ink,
-  },
-  exitButton: {
-    backgroundColor: theme.colors.surface,
-  },
-  exitText: {
-    color: theme.colors.danger,
-  },
-  buttonPressed: {
-    opacity: 0.75,
   },
   body: {
     flex: 1,

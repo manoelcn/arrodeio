@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,36 +9,40 @@ import {
   View,
 } from 'react-native';
 import { CordelCard } from '../components/CordelCard';
+import { MatchTopBar } from '../components/MatchTopBar';
 import { PixelSprite } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { normalizeWord } from '../game/normalizeWord';
 import type { AluadoGuessReason, MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
-interface AluadoGuessScreenProps {
+type AluadoGuessModeProps =
+  | {
+      readonly missedGuess?: false;
+      readonly onSubmitGuess: (guess: string) => void;
+      readonly onContinueAfterMiss?: never;
+    }
+  | {
+      readonly missedGuess: true;
+      readonly onSubmitGuess?: never;
+      readonly onContinueAfterMiss: () => void;
+    };
+
+type AluadoGuessScreenProps = AluadoGuessModeProps & {
   readonly player: MatchPlayer;
   readonly reason: AluadoGuessReason;
-  readonly missedGuess?: boolean;
-  readonly onSubmitGuess: (guess: string) => void;
-  readonly onContinueAfterMiss?: () => void;
   readonly onOpenHowToPlay: () => void;
   readonly onAbandonMatch: () => void;
-}
+};
 
-export function AluadoGuessScreen({
-  player,
-  reason,
-  missedGuess = false,
-  onSubmitGuess,
-  onContinueAfterMiss,
-  onOpenHowToPlay,
-  onAbandonMatch,
-}: AluadoGuessScreenProps) {
+export function AluadoGuessScreen(props: AluadoGuessScreenProps) {
+  const { player, reason, onOpenHowToPlay, onAbandonMatch } = props;
+  const missedGuess = props.missedGuess === true;
   const [guess, setGuess] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleConfirm = () => {
-    if (missedGuess) {
+    if (props.missedGuess) {
       return;
     }
     if (normalizeWord(guess).length === 0) {
@@ -47,7 +50,7 @@ export function AluadoGuessScreen({
       return;
     }
     setErrorMessage(null);
-    onSubmitGuess(guess);
+    props.onSubmitGuess(guess);
   };
 
   return (
@@ -55,38 +58,15 @@ export function AluadoGuessScreen({
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={styles.topBar}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>
-            {reason === 'final_duel' ? 'DUELO FINAL 1×1' : 'PALPITE DO ALUADO'}
-          </Text>
-        </View>
-
-        <View style={styles.topActions}>
-          <Pressable
-            onPress={onOpenHowToPlay}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.topActionButton,
-              styles.helpButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={[styles.topActionText, styles.helpText]}>❓ Ajuda</Text>
-          </Pressable>
-          <Pressable
-            onPress={onAbandonMatch}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.topActionButton,
-              styles.exitButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={[styles.topActionText, styles.exitText]}>Sair</Text>
-          </Pressable>
-        </View>
-      </View>
+      <MatchTopBar
+        badgeLabel={
+          reason === 'final_duel' ? 'DUELO FINAL 1×1' : 'PALPITE DO ALUADO'
+        }
+        badgeBackgroundColor={theme.colors.aluado}
+        badgeTextColor={theme.colors.primaryText}
+        onOpenHowToPlay={onOpenHowToPlay}
+        onAbandonMatch={onAbandonMatch}
+      />
 
       <ScrollView
         contentContainerStyle={styles.container}
@@ -151,11 +131,11 @@ export function AluadoGuessScreen({
           </CordelCard>
         </View>
 
-        {missedGuess ? (
+        {props.missedGuess ? (
           <PrimaryButton
             label="Seguir para próxima rodada"
             tone="barro"
-            onPress={() => onContinueAfterMiss?.()}
+            onPress={props.onContinueAfterMiss}
           />
         ) : (
           <PrimaryButton
@@ -172,60 +152,6 @@ export function AluadoGuessScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 2,
-    borderBottomColor: 'rgba(31, 22, 41, 0.15)',
-  },
-  badge: {
-    backgroundColor: theme.colors.aluado,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
-  },
-  badgeText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 10,
-    color: theme.colors.primaryText,
-  },
-  topActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  topActionButton: {
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  topActionText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
-  },
-  helpButton: {
-    backgroundColor: theme.colors.sol,
-  },
-  helpText: {
-    color: theme.colors.ink,
-  },
-  exitButton: {
-    backgroundColor: theme.colors.surface,
-  },
-  exitText: {
-    color: theme.colors.danger,
-  },
-  buttonPressed: {
-    opacity: 0.75,
   },
   container: {
     flexGrow: 1,
