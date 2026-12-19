@@ -50,7 +50,7 @@ Alinhar 100% das telas, modais e componentes do **Arrodeio** à identidade visua
 23. Como jogador durante o **Palpite do Aluado**, quero manter acesso discreto aos botões compactos `❓ Ajuda` e `Sair` no topo, para consultar regras ou encerrar a **Partida** em caso de interrupção.
 
 ### Tela 07 — Resumo da Partida e Placar
-24. Como jogador ao fim da **Partida**, quero ver um banner arredondado com borda escura, sombra dura, cor da facção vencedora e sprite do papel vencedor em moldura translúcida, celebrando o desfecho da **Partida**.
+24. Como jogador ao fim da **Partida**, quero ver um banner arredondado com borda escura, sombra dura, cor do grupo vencedor e sprite do papel vencedor em moldura translúcida, celebrando o desfecho da **Partida**.
 25. Como jogador, quero ver os dois cartões de palavras reveladas (`PALAVRA CIVIS` e `PALAVRA DESENROLADOS`, exibindo `—` quando não houver **Desenrolado**) e o cartão `PLACAR DA SESSÃO` ordenado com destaque para pontos ganhos na **Partida** e rodapé tátil com `"Encerrar sessão"` e `"Nova partida"`.
 
 ### Tela 08 — Palavras e Histórico
@@ -67,7 +67,7 @@ Alinhar 100% das telas, modais e componentes do **Arrodeio** à identidade visua
 
 ## Implementation Decisions
 
-- **Preservação do motor de regras puro (sem alteração de fases de domínio):** O módulo de regras da **Partida** permanece intacto e focado nas transições puras de domínio (`reveal`, `round`, `aluado_guess`, `finished`). As duas pausas de apresentação — exibição da tela dedicada **Revelação do Eliminado** após confirmar uma eliminação e exibição do feedback inline de erro no **Palpite do Aluado** (quando o erro não encerra a **Partida**) — são controladas na camada de interface/orquestração do aplicativo, respeitando integralmente as regras das três facções independentes (ADR 0002).
+- **Preservação do motor de regras puro (sem alteração de fases de domínio):** O módulo de regras da **Partida** permanece intacto e focado nas transições puras de domínio (`reveal`, `round`, `aluado_guess`, `finished`). As duas pausas de apresentação — exibição da tela dedicada **Revelação do Eliminado** após confirmar uma eliminação e exibição do feedback inline de erro no **Palpite do Aluado** (quando o erro não encerra a **Partida**) — são controladas na camada de interface/orquestração do aplicativo, respeitando integralmente as regras dos três grupos independentes (ADR 0002).
 - **Fundações visuais compartilhadas (React Native + Expo, ADR 0001):**
   - Introduzir um componente de fundo pontilhado (`CordelBackground`) implementado com padrão vetorial SVG (pontos `#DFD1B5` espaçados em grade 20×20px sobre `#FAF3E3`, não interativo) aplicado na raiz do aplicativo para funcionar de forma idêntica em Android, iOS e Web.
   - Consolidar componentes táteis reutilizáveis com sombra dura deslocada uniforme (cartões com deslocamento padrão de 6px e compacto de 4px, botões com sombra inferior de 5px e deslocamento vertical ao pressionar, badges de papel com borda escura), removendo componentes legados hoje sem uso.
@@ -102,5 +102,5 @@ Alinhar 100% das telas, modais e componentes do **Arrodeio** à identidade visua
 
 ## Further Notes
 
-- Esta especificação consolida o alinhamento visual com o guia *"Cordel Pixelado"* e respeita o `GLOSSARY.md` e as ADRs `0001-react-native-expo-stack` e `0002-three-separate-factions`.
+- Esta especificação consolida o alinhamento visual com o guia *"Cordel Pixelado"* e respeita o `GLOSSARY.md` e as ADRs `0001-react-native-expo-stack` e `0002-three-separate-groups`.
 - Nenhuma nova ADR nem alteração no `GLOSSARY.md` foi necessária, pois todas as decisões reutilizam o vocabulário e a arquitetura já documentados.

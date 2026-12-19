@@ -86,8 +86,8 @@ export function HowToPlayScreen({ onBack }: HowToPlayScreenProps) {
               </Text>
             </View>
             <Text style={styles.bodyText}>
-              Não recebe palavra e precisa disfarçar ouvindo a galera. Forma uma
-              facção independente e nunca vence junto com Desenrolados.
+              Não recebe palavra e precisa disfarçar ouvindo a galera. Forma um
+              grupo independente e nunca vence junto com Desenrolados.
             </Text>
           </View>
         </CordelCard>

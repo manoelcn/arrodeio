@@ -9,7 +9,7 @@ import { normalizePlayerKey, normalizeWord } from './normalizeWord';
 import type {
   AluadoGuessMatchState,
   AluadoGuessRecord,
-  Faction,
+  Group,
   FinishedMatchState,
   MatchPlayer,
   MatchState,
@@ -259,7 +259,7 @@ function getCivilWinReason(players: readonly MatchPlayer[]): WinReason {
 
 function finishMatch(
   match: RoundMatchState | AluadoGuessMatchState,
-  winner: Faction,
+  winner: Group,
   winReason: WinReason,
 ): FinishedMatchState {
   return {

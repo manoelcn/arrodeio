@@ -4,18 +4,18 @@ Jogo social presencial de dedução e palavras inspirado em Undercover, jogado o
 
 ## Vocabulário
 
-### Papéis e Facções
+### Papéis e Grupos
 
 **Civil**:
-Jogador que recebe a palavra principal sorteada para a **Partida**, igual para todos os Civis, sem saber qual é o seu papel. Os Civis formam uma facção própria.
+Jogador que recebe a palavra principal sorteada para a **Partida**, igual para todos os Civis, sem saber qual é o seu papel. Os Civis formam um grupo próprio.
 _Avoid_: Inocente, cidadão
 
 **Desenrolado**:
-Jogador que recebe a palavra parecida com a dos **Civis**, sem saber qual é o seu papel. Os Desenrolados formam uma facção independente e nunca vencem junto com **Aluados**.
+Jogador que recebe a palavra parecida com a dos **Civis**, sem saber qual é o seu papel. Os Desenrolados formam um grupo independente e nunca vencem junto com **Aluados**.
 _Avoid_: Gaiato, Undercover, impostor, infiltrado
 
 **Aluado**:
-Jogador que não recebe palavra e sabe qual é o seu papel desde o início. Os Aluados formam uma facção independente e nunca vencem junto com **Desenrolados**.
+Jogador que não recebe palavra e sabe qual é o seu papel desde o início. Os Aluados formam um grupo independente e nunca vencem junto com **Desenrolados**.
 _Avoid_: Mr. White, espião, infiltrado
 
 ### Estrutura do Jogo
@@ -25,7 +25,7 @@ Sequência de **Partidas** jogadas pelo mesmo grupo de jogadores, mantendo os no
 _Avoid_: Campeonato, torneio, sala
 
 **Partida**:
-Um jogo completo, do sorteio de papéis e palavras até a vitória de uma das três facções (**Civis**, **Desenrolados** ou **Aluados**).
+Um jogo completo, do sorteio de papéis e palavras até a vitória de um dos três grupos (**Civis**, **Desenrolados** ou **Aluados**).
 _Avoid_: Jogo, rodada
 
 **Rodada**:
