@@ -7,6 +7,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { CordelCard } from '../components/CordelCard';
+import { PrimaryButton } from '../components/PrimaryButton';
 import { WORD_PAIR_VALIDATION_ERROR_TEXT } from '../game/labels';
 import type { WordPair, WordPairValidationError } from '../game/types';
 import { theme } from '../theme/theme';
@@ -106,9 +108,13 @@ export function WordPairsScreen({
         <Pressable
           onPress={onBack}
           accessibilityRole="button"
-          style={styles.backHit}
+          style={({ pressed }) => [
+            styles.topActionButton,
+            styles.backButton,
+            pressed && styles.buttonPressed,
+          ]}
         >
-          <Text style={styles.backText}>← Voltar</Text>
+          <Text style={styles.backText}>← Início</Text>
         </Pressable>
 
         <Text style={styles.topBarTitle}>PALAVRAS</Text>
@@ -117,44 +123,64 @@ export function WordPairsScreen({
           onPress={() => void handleResetHistory()}
           accessibilityRole="button"
           accessibilityLabel="Reiniciar histórico"
-          style={styles.resetHit}
+          style={({ pressed }) => [
+            styles.topActionButton,
+            styles.resetButton,
+            pressed && styles.buttonPressed,
+          ]}
         >
-          <Text style={styles.resetText}>Reiniciar hist.</Text>
+          <Text style={styles.resetText}>↻ Hist.</Text>
         </Pressable>
       </View>
 
       <View style={styles.tabsRow}>
-        <Pressable
-          style={[styles.tabButton, activeTab === 'custom' && styles.tabActive]}
-          onPress={() => setActiveTab('custom')}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: activeTab === 'custom' }}
-        >
-          <Text
+        <View style={styles.tabSlot}>
+          {activeTab === 'custom' ? (
+            <View pointerEvents="none" style={styles.tabShadow} />
+          ) : null}
+          <Pressable
             style={[
-              styles.tabText,
-              activeTab === 'custom' && styles.tabTextActive,
+              styles.tabButton,
+              activeTab === 'custom' && styles.tabActive,
             ]}
+            onPress={() => setActiveTab('custom')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'custom' }}
           >
-            Meus Pares ({customPairs.length})
-          </Text>
-        </Pressable>
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'custom' && styles.tabTextActive,
+              ]}
+            >
+              Meus Pares ({customPairs.length})
+            </Text>
+          </Pressable>
+        </View>
 
-        <Pressable
-          style={[styles.tabButton, activeTab === 'default' && styles.tabActive]}
-          onPress={() => setActiveTab('default')}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: activeTab === 'default' }}
-        >
-          <Text
+        <View style={styles.tabSlot}>
+          {activeTab === 'default' ? (
+            <View pointerEvents="none" style={styles.tabShadow} />
+          ) : null}
+          <Pressable
             style={[
-              styles.tabText,
-              activeTab === 'default' && styles.tabTextActive,
+              styles.tabButton,
+              activeTab === 'default' && styles.tabActive,
             ]}
+            onPress={() => setActiveTab('default')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'default' }}
           >
-            Padrão ({defaultPairs.length})
-          </Text>
-        </Pressable>
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'default' && styles.tabTextActive,
+              ]}
+            >
+              Padrão ({defaultPairs.length})
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.historyStrip}>
@@ -176,7 +202,7 @@ export function WordPairsScreen({
       >
         {activeTab === 'custom' ? (
           <>
-            <View style={styles.formCard}>
+            <CordelCard size="sm" contentStyle={styles.formCard}>
               <Text style={styles.formTitle}>
                 {editingPairId ? 'Editando par:' : 'Novo par personalizado:'}
               </Text>
@@ -215,18 +241,12 @@ export function WordPairsScreen({
                 <Text style={styles.errorText}>{errorMessage}</Text>
               ) : null}
 
-              <Pressable
-                style={({ pressed }) => [
-                  styles.submitButton,
-                  pressed && styles.submitButtonPressed,
-                ]}
+              <PrimaryButton
+                label={editingPairId ? 'Salvar alteração' : '+ Adicionar Par'}
+                tone="barro"
+                size="sm"
                 onPress={() => void handleSubmit()}
-                accessibilityRole="button"
-              >
-                <Text style={styles.submitButtonText}>
-                  {editingPairId ? 'Salvar alteração' : '+ Adicionar Par'}
-                </Text>
-              </Pressable>
+              />
 
               {editingPairId ? (
                 <Pressable
@@ -237,7 +257,7 @@ export function WordPairsScreen({
                   <Text style={styles.cancelEditText}>Cancelar edição</Text>
                 </Pressable>
               ) : null}
-            </View>
+            </CordelCard>
 
             {customPairs.length === 0 ? (
               <View style={styles.emptyCard}>
@@ -248,7 +268,12 @@ export function WordPairsScreen({
             ) : (
               <View style={styles.pairList}>
                 {customPairs.map((pair) => (
-                  <View key={pair.id} style={styles.customPairRow}>
+                  <CordelCard
+                    key={pair.id}
+                    size="sm"
+                    radius={theme.radius.sm}
+                    contentStyle={styles.customPairRow}
+                  >
                     <Text style={styles.pairText} numberOfLines={1}>
                       {pair.words[0]} <Text style={styles.pairCross}>×</Text>{' '}
                       {pair.words[1]}
@@ -277,7 +302,7 @@ export function WordPairsScreen({
                         <Text style={styles.deleteActionText}>Excluir</Text>
                       </Pressable>
                     </View>
-                  </View>
+                  </CordelCard>
                 ))}
               </View>
             )}
@@ -285,7 +310,7 @@ export function WordPairsScreen({
         ) : (
           <>
             <Text style={styles.defaultHint}>
-              Baralho oficial curado em pt-BR (somente leitura):
+              Pares Padrão em pt-BR (somente leitura):
             </Text>
 
             <View style={styles.pairList}>
@@ -298,14 +323,23 @@ export function WordPairsScreen({
                       <Text style={styles.defaultCross}>×</Text>{' '}
                       {pair.words[1]}
                     </Text>
-                    <Text
+                    <View
                       style={[
-                        styles.statusText,
-                        isUsed ? styles.statusUsed : styles.statusAvailable,
+                        styles.statusBadge,
+                        isUsed
+                          ? styles.statusBadgeUsed
+                          : styles.statusBadgeFree,
                       ]}
                     >
-                      {isUsed ? 'Já jogado' : 'Disponível'}
-                    </Text>
+                      <Text
+                        style={[
+                          styles.statusText,
+                          isUsed ? styles.statusUsed : styles.statusAvailable,
+                        ]}
+                      >
+                        {isUsed ? 'USADO' : 'LIVRE'}
+                      </Text>
+                    </View>
                   </View>
                 );
               })}
@@ -320,25 +354,29 @@ export function WordPairsScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    backgroundColor: theme.colors.surface,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderBottomWidth: 2,
-    borderBottomColor: theme.colors.ink,
+    borderBottomColor: 'rgba(31, 22, 41, 0.15)',
   },
-  backHit: {
-    paddingVertical: 4,
-    paddingRight: 8,
+  topActionButton: {
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  backButton: {
+    backgroundColor: theme.colors.surface,
   },
   backText: {
     fontFamily: theme.fonts.sansExtraBold,
-    fontSize: 13,
+    fontSize: 12,
     color: theme.colors.ink,
   },
   topBarTitle: {
@@ -346,28 +384,40 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.colors.ink,
   },
-  resetHit: {
-    paddingVertical: 4,
-    paddingLeft: 8,
+  resetButton: {
+    backgroundColor: theme.colors.solSoft,
   },
   resetText: {
-    fontFamily: theme.fonts.sansBold,
+    fontFamily: theme.fonts.sansExtraBold,
     fontSize: 11,
     color: theme.colors.primary,
-    textDecorationLine: 'underline',
   },
   tabsRow: {
     flexDirection: 'row',
     paddingHorizontal: theme.spacing.md,
     paddingTop: theme.spacing.sm,
-    gap: 8,
+    gap: 10,
+  },
+  tabSlot: {
+    flex: 1,
+    position: 'relative',
+    paddingRight: 3,
+    paddingBottom: 3,
+  },
+  tabShadow: {
+    position: 'absolute',
+    top: 3,
+    left: 3,
+    right: 0,
+    bottom: 0,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.ink,
   },
   tabButton: {
-    flex: 1,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: theme.radius.sm,
     borderWidth: 2,
-    borderColor: 'rgba(31, 22, 41, 0.2)',
+    borderColor: 'rgba(31, 22, 41, 0.25)',
     backgroundColor: theme.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -411,11 +461,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   formCard: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
-    padding: 12,
+    padding: 14,
     gap: 10,
   },
   formTitle: {
@@ -429,10 +475,10 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 42,
     backgroundColor: theme.colors.background,
-    borderColor: 'rgba(31, 22, 41, 0.4)',
-    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
+    borderWidth: 2,
     borderRadius: theme.radius.sm,
     paddingHorizontal: 10,
     fontFamily: theme.fonts.sansBold,
@@ -443,23 +489,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.sansBold,
     fontSize: 11,
     color: theme.colors.danger,
-  },
-  submitButton: {
-    minHeight: 40,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.primary,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  submitButtonPressed: {
-    backgroundColor: theme.colors.primaryPressed,
-  },
-  submitButtonText: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 13,
-    color: theme.colors.primaryText,
   },
   cancelEditButton: {
     alignItems: 'center',
@@ -474,8 +503,8 @@ const styles = StyleSheet.create({
   emptyCard: {
     padding: 18,
     borderRadius: theme.radius.md,
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
-    borderWidth: 1.5,
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    borderWidth: 2,
     borderStyle: 'dashed',
     borderColor: 'rgba(31, 22, 41, 0.3)',
     alignItems: 'center',
@@ -496,10 +525,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   customPairRow: {
-    backgroundColor: theme.colors.surface,
-    borderColor: 'rgba(31, 22, 41, 0.8)',
-    borderWidth: 2,
-    borderRadius: theme.radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
     flexDirection: 'row',
@@ -508,9 +533,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   defaultPairRow: {
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
-    borderColor: 'rgba(31, 22, 41, 0.25)',
-    borderWidth: 1.5,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.ink,
+    borderWidth: 2,
     borderRadius: theme.radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -529,7 +554,7 @@ const styles = StyleSheet.create({
     color: theme.colors.primary,
   },
   defaultCross: {
-    color: 'rgba(31, 22, 41, 0.4)',
+    color: 'rgba(31, 22, 41, 0.45)',
   },
   pairActions: {
     flexDirection: 'row',
@@ -537,15 +562,19 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   editActionButton: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: theme.colors.ink,
     backgroundColor: theme.colors.background,
   },
   deleteActionButton: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: theme.colors.danger,
     backgroundColor: theme.colors.dangerBg,
   },
   editActionText: {
@@ -558,13 +587,27 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: theme.colors.danger,
   },
-  statusText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    borderWidth: 1.5,
     flexShrink: 0,
   },
+  statusBadgeFree: {
+    backgroundColor: theme.colors.mandacaruSoft,
+    borderColor: theme.colors.mandacaru,
+  },
+  statusBadgeUsed: {
+    backgroundColor: theme.colors.surfaceMuted,
+    borderColor: 'rgba(31, 22, 41, 0.25)',
+  },
+  statusText: {
+    fontFamily: theme.fonts.pixelBold,
+    fontSize: 9,
+  },
   statusUsed: {
-    color: 'rgba(31, 22, 41, 0.4)',
+    color: theme.colors.textSecondary,
   },
   statusAvailable: {
     color: theme.colors.mandacaru,

@@ -1,5 +1,10 @@
-import React, { useMemo } from 'react';
-import { Platform, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect, useMemo, useRef } from 'react';
+import {
+  Animated,
+  Platform,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
 const WEB_SVG_STYLE: StyleProp<ViewStyle> =
@@ -171,16 +176,72 @@ const PRECOMPUTED_RUNS: Record<SpriteName, readonly PixelRun[]> = {
   mystery: buildRuns(SPRITES.mystery),
 };
 
+export type PixelSpriteAnimation = false | 'bob' | 'bobSlow';
+
+interface PixelBobProps {
+  readonly mode: Exclude<PixelSpriteAnimation, false>;
+  readonly style?: StyleProp<ViewStyle>;
+  readonly children: React.ReactNode;
+}
+
+export function PixelBob({ mode, style, children }: PixelBobProps) {
+  const translateY = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const useNativeDriver = Platform.OS !== 'web';
+    const keyframes: readonly (readonly [number, number])[] =
+      mode === 'bobSlow'
+        ? [
+            [800, -2.5],
+            [800, -5],
+            [800, 0],
+          ]
+        : [
+            [900, -5],
+            [900, 0],
+          ];
+
+    const steps = keyframes.flatMap(([delayMs, toValue]) => [
+      Animated.delay(delayMs),
+      Animated.timing(translateY, {
+        toValue,
+        duration: 0,
+        useNativeDriver,
+      }),
+    ]);
+
+    const animation = Animated.loop(Animated.sequence(steps));
+    animation.start();
+
+    return () => {
+      animation.stop();
+      translateY.setValue(0);
+    };
+  }, [mode, translateY]);
+
+  return (
+    <Animated.View style={[style, { transform: [{ translateY }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 interface PixelSpriteProps {
   readonly name: SpriteName;
   /** Tamanho em pixels (preferencialmente múltiplo de 16, ex.: 32, 48, 64, 80, 96). */
   readonly size?: number;
+  /** Animação em passos discretos (`pixelBob`) conforme o guia visual. */
+  readonly animate?: PixelSpriteAnimation;
 }
 
-export function PixelSprite({ name, size = 64 }: PixelSpriteProps) {
+export function PixelSprite({
+  name,
+  size = 64,
+  animate = false,
+}: PixelSpriteProps) {
   const runs = useMemo(() => PRECOMPUTED_RUNS[name], [name]);
 
-  return (
+  const svg = (
     <Svg
       width={size}
       height={size}
@@ -201,4 +262,10 @@ export function PixelSprite({ name, size = 64 }: PixelSpriteProps) {
       ))}
     </Svg>
   );
+
+  if (!animate) {
+    return svg;
+  }
+
+  return <PixelBob mode={animate}>{svg}</PixelBob>;
 }

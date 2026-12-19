@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme/theme';
+import { CordelCard } from './CordelCard';
 
 interface ConfirmModalProps {
   readonly visible: boolean;
@@ -33,7 +34,12 @@ export function ConfirmModal({
       onRequestClose={onCancel}
     >
       <View style={styles.modalOverlay}>
-        <View style={styles.modalCard}>
+        <CordelCard
+          size="md"
+          backgroundColor={theme.colors.background}
+          style={styles.modalCardWrapper}
+          contentStyle={styles.modalCard}
+        >
           {showWarningIcon ? (
             <View style={styles.iconBox}>
               <Text style={styles.iconText}>⚠️</Text>
@@ -50,7 +56,7 @@ export function ConfirmModal({
               style={({ pressed }) => [
                 styles.actionButton,
                 styles.cancelButton,
-                pressed && styles.cancelButtonPressed,
+                pressed && [styles.actionButtonPressed, styles.cancelButtonPressed],
               ]}
               onPress={onCancel}
               accessibilityRole="button"
@@ -62,7 +68,7 @@ export function ConfirmModal({
                 styles.actionButton,
                 styles.confirmButton,
                 tone === 'barro' && styles.confirmButtonBarro,
-                pressed && styles.confirmButtonPressed,
+                pressed && styles.actionButtonPressed,
               ]}
               onPress={onConfirm}
               accessibilityRole="button"
@@ -70,7 +76,7 @@ export function ConfirmModal({
               <Text style={styles.confirmButtonText}>{confirmLabel}</Text>
             </Pressable>
           </View>
-        </View>
+        </CordelCard>
       </View>
     </Modal>
   );
@@ -84,15 +90,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: theme.spacing.lg,
   },
-  modalCard: {
+  modalCardWrapper: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    borderWidth: 3,
-    borderColor: theme.colors.ink,
-    borderRightWidth: 6,
-    borderBottomWidth: 6,
+  },
+  modalCard: {
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
     alignItems: 'center',
@@ -138,13 +140,18 @@ const styles = StyleSheet.create({
     minHeight: 46,
     borderRadius: theme.radius.sm,
     borderWidth: 2,
+    borderBottomWidth: 4,
     borderColor: theme.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: theme.spacing.sm,
   },
+  actionButtonPressed: {
+    borderBottomWidth: 2,
+    transform: [{ translateY: 2 }],
+  },
   cancelButton: {
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
   },
   cancelButtonPressed: {
     backgroundColor: theme.colors.surfaceMuted,
@@ -157,14 +164,9 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     backgroundColor: theme.colors.danger,
-    borderBottomWidth: 4,
   },
   confirmButtonBarro: {
     backgroundColor: theme.colors.primary,
-  },
-  confirmButtonPressed: {
-    borderBottomWidth: 2,
-    transform: [{ translateY: 2 }],
   },
   confirmButtonText: {
     fontFamily: theme.fonts.sansBold,

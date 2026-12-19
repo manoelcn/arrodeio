@@ -6,6 +6,7 @@ import type {
   RoleDistributionValidationResult,
 } from '../../game/types';
 import { theme } from '../../theme/theme';
+import { CordelCard } from '../CordelCard';
 import { ErrorBanner } from '../ErrorBanner';
 
 interface RoleStepperRowProps {
@@ -88,70 +89,49 @@ export function RoleDistributionCard({
   const safeCivilCount = Math.max(0, civilCount);
 
   return (
-    <View style={styles.cardShadowWrapper}>
-      <View style={styles.cardShadow} />
-      <View style={styles.card}>
-        <View style={styles.headerRow}>
-          <Text style={styles.title}>DISTRIBUIÇÃO</Text>
-          <View style={styles.civilPill}>
-            <Text
-              style={styles.civilPillText}
-              accessibilityLabel={`Quantidade de Civis: ${safeCivilCount}`}
-            >
-              CIVIS: {safeCivilCount}
-            </Text>
-          </View>
+    <CordelCard size="sm" radius={16} contentStyle={styles.card}>
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>DISTRIBUIÇÃO</Text>
+        <View style={styles.civilPill}>
+          <Text
+            style={styles.civilPillText}
+            accessibilityLabel={`Quantidade de Civis: ${safeCivilCount}`}
+          >
+            CIVIS: {safeCivilCount}
+          </Text>
         </View>
-
-        <RoleStepperRow
-          label="Desenrolados"
-          dotColor={theme.colors.desenrolado}
-          value={roleCounts.desenrolados}
-          canIncrement={playerCount > 0 && civilCount > 0}
-          onDecrement={() => onAdjustRole('desenrolados', -1)}
-          onIncrement={() => onAdjustRole('desenrolados', 1)}
-        />
-
-        <RoleStepperRow
-          label="Aluados"
-          dotColor={theme.colors.aluado}
-          value={roleCounts.aluados}
-          canIncrement={playerCount > 0 && civilCount > 0}
-          onDecrement={() => onAdjustRole('aluados', -1)}
-          onIncrement={() => onAdjustRole('aluados', 1)}
-        />
-
-        {playerCount >= 3 && !roleValidation.valid ? (
-          <ErrorBanner
-            message={ROLE_DISTRIBUTION_ERROR_TEXT[roleValidation.error]}
-            compact
-          />
-        ) : null}
       </View>
-    </View>
+
+      <RoleStepperRow
+        label="Desenrolados"
+        dotColor={theme.colors.desenrolado}
+        value={roleCounts.desenrolados}
+        canIncrement={playerCount > 0 && civilCount > 0}
+        onDecrement={() => onAdjustRole('desenrolados', -1)}
+        onIncrement={() => onAdjustRole('desenrolados', 1)}
+      />
+
+      <RoleStepperRow
+        label="Aluados"
+        dotColor={theme.colors.aluado}
+        value={roleCounts.aluados}
+        canIncrement={playerCount > 0 && civilCount > 0}
+        onDecrement={() => onAdjustRole('aluados', -1)}
+        onIncrement={() => onAdjustRole('aluados', 1)}
+      />
+
+      {playerCount >= 3 && !roleValidation.valid ? (
+        <ErrorBanner
+          message={ROLE_DISTRIBUTION_ERROR_TEXT[roleValidation.error]}
+          compact
+        />
+      ) : null}
+    </CordelCard>
   );
 }
 
 const styles = StyleSheet.create({
-  cardShadowWrapper: {
-    position: 'relative',
-    paddingRight: 3,
-    paddingBottom: 3,
-  },
-  cardShadow: {
-    position: 'absolute',
-    top: 3,
-    left: 3,
-    right: 0,
-    bottom: 0,
-    borderRadius: 16,
-    backgroundColor: theme.colors.ink,
-  },
   card: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: 16,
     padding: 14,
     gap: 12,
   },

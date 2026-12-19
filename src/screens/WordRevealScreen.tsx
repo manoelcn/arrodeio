@@ -1,5 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { CordelCard } from '../components/CordelCard';
+import { MatchTopBar } from '../components/MatchTopBar';
 import { PixelSprite } from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
 import type { MatchPlayer } from '../game/types';
@@ -30,189 +32,120 @@ export function WordRevealScreen({
   const isAluadoVisible = isWordVisible && player.role === 'aluado';
 
   return (
-    <View style={styles.container}>
-      <View style={styles.topRow}>
-        <View style={styles.progressBadge}>
-          <Text style={styles.progressText}>
-            JOGADOR {playerNumber}/{totalPlayers}
-          </Text>
-        </View>
-
-        <View style={styles.topActions}>
-          <Pressable
-            onPress={onOpenHowToPlay}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.howToButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={styles.howToText}>Como jogar</Text>
-          </Pressable>
-          <Pressable
-            onPress={onAbandonMatch}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.exitButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={styles.exitText}>Sair</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={[styles.card, isAluadoVisible && styles.aluadoCard]}>
-        {!isWordVisible ? (
-          <>
-            <View style={styles.passIconBox}>
-              <Text style={styles.passIconEmoji}>🤝</Text>
-            </View>
-            <View style={styles.passNameBlock}>
-              <Text style={styles.instructionLabel}>PASSE O CELULAR PARA</Text>
-              <Text style={styles.playerName}>{player.name}</Text>
-            </View>
-            <Text style={styles.helperText}>
-              Só <Text style={styles.helperBold}>{player.name}</Text> pode olhar
-              a tela agora. Quando estiver pronto, toque abaixo.
-            </Text>
-          </>
-        ) : player.role === 'aluado' ? (
-          <>
-            <View style={styles.aluadoBadge}>
-              <Text style={styles.aluadoBadgeText}>VOCÊ É O ALUADO!</Text>
-            </View>
-            <View style={styles.spriteWrap}>
-              <PixelSprite name="aluado" size={96} />
-            </View>
-            <View style={styles.aluadoInfoBox}>
-              <Text style={styles.aluadoSubtitle}>Sem palavra secreta</Text>
-              <Text style={styles.aluadoHelper}>
-                Escute bem as dicas da roda, disfarce e tente descobrir a
-                palavra dos Civis!
-              </Text>
-            </View>
-          </>
-        ) : (
-          <>
-            <View style={styles.secretTag}>
-              <Text style={styles.secretTagText}>SUA PALAVRA SECRETA</Text>
-            </View>
-            <View style={styles.spriteWrap}>
-              <PixelSprite name="mystery" size={80} />
-            </View>
-            <View style={styles.wordBox}>
-              <Text style={styles.secretWord}>{player.word}</Text>
-            </View>
-            <Text style={styles.helperText}>
-              Memorize sua palavra! Você não sabe se é Civil ou Desenrolado —
-              fique atento às dicas.
-            </Text>
-          </>
-        )}
-      </View>
-
-      <PrimaryButton
-        label={
-          !isWordVisible
-            ? 'Revelar minha carta'
-            : isLastPlayer
-              ? 'Esconder e começar Rodada 1 →'
-              : 'Esconder e passar →'
-        }
-        tone={!isWordVisible ? 'barro' : 'sol'}
-        onPress={!isWordVisible ? onRevealWord : onHideAndAdvance}
+    <View style={styles.screen}>
+      <MatchTopBar
+        badgeLabel={`JOGADOR ${playerNumber}/${totalPlayers}`}
+        badgeBackgroundColor={theme.colors.surface}
+        badgeTextColor={theme.colors.ink}
+        onOpenHowToPlay={onOpenHowToPlay}
+        onAbandonMatch={onAbandonMatch}
       />
+
+      <View style={styles.body}>
+        <View style={styles.cardArea}>
+          <CordelCard
+            size="md"
+            backgroundColor={
+              isAluadoVisible ? theme.colors.night : theme.colors.surface
+            }
+            contentStyle={styles.cardContent}
+          >
+            {!isWordVisible ? (
+              <>
+                <View style={styles.passSpriteBox}>
+                  <PixelSprite name="mystery" size={56} />
+                </View>
+                <View style={styles.passNameBlock}>
+                  <Text style={styles.instructionLabel}>
+                    PASSE O CELULAR PARA
+                  </Text>
+                  <Text style={styles.playerName}>{player.name}</Text>
+                </View>
+                <Text style={styles.helperText}>
+                  Só <Text style={styles.helperBold}>{player.name}</Text> pode
+                  olhar a tela agora. Quando estiver pronto, toque no botão
+                  abaixo.
+                </Text>
+              </>
+            ) : player.role === 'aluado' ? (
+              <>
+                <View style={styles.aluadoBadge}>
+                  <Text style={styles.aluadoBadgeText}>VOCÊ É O ALUADO!</Text>
+                </View>
+                <View style={[styles.spriteWrap, styles.aluadoSpriteWrap]}>
+                  <PixelSprite name="aluado" size={96} animate="bob" />
+                </View>
+                <View style={styles.aluadoInfoBox}>
+                  <Text style={styles.aluadoSubtitle}>Sem palavra!</Text>
+                  <Text style={styles.aluadoHelper}>
+                    Escute bem as dicas da galera, disfarce e tente descobrir a
+                    palavra dos Civis!
+                  </Text>
+                </View>
+              </>
+            ) : (
+              <>
+                <View style={styles.secretTag}>
+                  <Text style={styles.secretTagText}>SUA PALAVRA SECRETA</Text>
+                </View>
+                <View style={styles.spriteWrap}>
+                  <PixelSprite name="mystery" size={80} />
+                </View>
+                <View style={styles.wordBox}>
+                  <Text style={styles.secretWord}>{player.word}</Text>
+                </View>
+                <Text style={styles.helperText}>
+                  Memorize sua palavra — não é possível consultar depois!
+                </Text>
+              </>
+            )}
+          </CordelCard>
+        </View>
+
+        <PrimaryButton
+          label={
+            !isWordVisible
+              ? 'Ver minha palavra'
+              : isLastPlayer
+                ? 'Esconder e começar Rodada 1 →'
+                : 'Esconder e passar →'
+          }
+          tone={!isWordVisible ? 'barro' : 'sol'}
+          onPress={!isWordVisible ? onRevealWord : onHideAndAdvance}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
+    flex: 1,
+  },
+  body: {
     flex: 1,
     padding: theme.spacing.md,
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.background,
+    gap: theme.spacing.md,
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
+  cardArea: {
+    flex: 1,
+    justifyContent: 'center',
   },
-  progressBadge: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  progressText: {
-    fontFamily: theme.fonts.pixelBold,
-    fontSize: 11,
-    color: theme.colors.ink,
-  },
-  topActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  howToButton: {
-    backgroundColor: theme.colors.sol,
-    borderWidth: 1.5,
-    borderColor: theme.colors.ink,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  howToText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
-    color: theme.colors.ink,
-  },
-  exitButton: {
-    backgroundColor: theme.colors.background,
-    borderWidth: 1.5,
-    borderColor: theme.colors.ink,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  exitText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
-    color: theme.colors.danger,
-  },
-  buttonPressed: {
-    opacity: 0.75,
-  },
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 3,
-    borderColor: theme.colors.ink,
-    borderRightWidth: 6,
-    borderBottomWidth: 6,
-    borderRadius: theme.radius.lg,
+  cardContent: {
     padding: theme.spacing.lg,
     alignItems: 'center',
     gap: 14,
   },
-  aluadoCard: {
-    borderColor: theme.colors.aluado,
-  },
-  passIconBox: {
-    width: 68,
-    height: 68,
+  passSpriteBox: {
+    width: 80,
+    height: 80,
     borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.solSoft,
-    borderWidth: 2,
+    backgroundColor: theme.colors.sol,
+    borderWidth: 2.5,
     borderColor: theme.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  passIconEmoji: {
-    fontSize: 32,
   },
   passNameBlock: {
     alignItems: 'center',
@@ -249,6 +182,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 4,
   },
+  aluadoSpriteWrap: {
+    paddingTop: 8,
+    paddingBottom: 2,
+  },
   wordBox: {
     width: '100%',
     backgroundColor: theme.colors.background,
@@ -262,14 +199,14 @@ const styles = StyleSheet.create({
   secretWord: {
     fontFamily: theme.fonts.displayBold,
     fontSize: 32,
-    color: theme.colors.ink,
+    color: theme.colors.primary,
     textAlign: 'center',
     letterSpacing: 0.4,
   },
   aluadoBadge: {
     backgroundColor: theme.colors.aluado,
     borderWidth: 2,
-    borderColor: theme.colors.ink,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 5,
@@ -282,24 +219,24 @@ const styles = StyleSheet.create({
   },
   aluadoInfoBox: {
     width: '100%',
-    backgroundColor: theme.colors.aluadoSoft,
+    backgroundColor: theme.colors.nightCard,
     borderWidth: 2,
-    borderColor: 'rgba(124, 92, 255, 0.35)',
+    borderColor: 'rgba(124, 92, 255, 0.5)',
     borderRadius: theme.radius.md,
-    padding: 12,
-    gap: 4,
+    padding: 14,
+    gap: 6,
     alignItems: 'center',
   },
   aluadoSubtitle: {
     fontFamily: theme.fonts.displayBold,
-    fontSize: 18,
-    color: theme.colors.aluado,
+    fontSize: 22,
+    color: theme.colors.sol,
     textAlign: 'center',
   },
   aluadoHelper: {
     fontFamily: theme.fonts.sansSemiBold,
     fontSize: 13,
-    color: theme.colors.textSecondary,
+    color: 'rgba(255, 255, 255, 0.86)',
     textAlign: 'center',
     lineHeight: 19,
   },

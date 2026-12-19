@@ -1,6 +1,13 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { FACTION_WINNER_TITLE, ROLE_LABEL, WIN_REASON_TEXT } from '../game/labels';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CordelCard } from '../components/CordelCard';
+import { PixelSprite } from '../components/PixelSprite';
+import { PrimaryButton } from '../components/PrimaryButton';
+import {
+  FACTION_WINNER_TITLE,
+  ROLE_LABEL,
+  WIN_REASON_TEXT,
+} from '../game/labels';
 import type {
   Faction,
   FinishedMatchState,
@@ -56,32 +63,46 @@ export function MatchSummaryScreen({
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.winnerBanner, { backgroundColor: bannerBg }]}>
-        <Text style={styles.winnerTitle}>{winnerTitle}</Text>
-        <Text style={styles.reasonText}>{reasonText}</Text>
-      </View>
-
       <ScrollView contentContainerStyle={styles.container}>
+        <CordelCard
+          size="md"
+          backgroundColor={bannerBg}
+          contentStyle={styles.winnerBanner}
+        >
+          <View style={styles.winnerSpriteFrame}>
+            <PixelSprite name={match.winner} size={56} />
+          </View>
+          <Text style={styles.winnerTitle}>{winnerTitle}</Text>
+          <Text style={styles.reasonText}>{reasonText}</Text>
+        </CordelCard>
+
         <View style={styles.wordsGrid}>
-          <View style={styles.wordTile}>
+          <CordelCard
+            size="sm"
+            style={styles.wordTileWrapper}
+            contentStyle={styles.wordTile}
+          >
             <Text style={[styles.wordLabel, { color: theme.colors.mandacaru }]}>
               PALAVRA CIVIS
             </Text>
             <Text style={styles.wordValue}>{match.civilWord}</Text>
-          </View>
-          {match.desenroladoWord !== null ? (
-            <View style={styles.wordTile}>
-              <Text
-                style={[styles.wordLabel, { color: theme.colors.desenrolado }]}
-              >
-                PALAVRA DESENROLADOS
-              </Text>
-              <Text style={styles.wordValue}>{match.desenroladoWord}</Text>
-            </View>
-          ) : null}
+          </CordelCard>
+
+          <CordelCard
+            size="sm"
+            style={styles.wordTileWrapper}
+            contentStyle={styles.wordTile}
+          >
+            <Text
+              style={[styles.wordLabel, { color: theme.colors.desenrolado }]}
+            >
+              PALAVRA DESENROLADOS
+            </Text>
+            <Text style={styles.wordValue}>{match.desenroladoWord ?? '—'}</Text>
+          </CordelCard>
         </View>
 
-        <View style={styles.scoreboardCard}>
+        <CordelCard size="sm" contentStyle={styles.scoreboardCard}>
           <View style={styles.scoreboardHeader}>
             <Text style={styles.scoreboardTitle}>PLACAR DA SESSÃO</Text>
             <Text style={styles.scoreboardSubtitle}>Pontos + Papel</Text>
@@ -131,31 +152,24 @@ export function MatchSummaryScreen({
               );
             })}
           </View>
-        </View>
+        </CordelCard>
       </ScrollView>
 
       <View style={styles.footer}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.endButton,
-            pressed && styles.endButtonPressed,
-          ]}
+        <PrimaryButton
+          label="Encerrar sessão"
+          tone="surface"
+          size="sm"
+          style={styles.footerButton}
           onPress={onEndSession}
-          accessibilityRole="button"
-        >
-          <Text style={styles.endButtonText}>Encerrar Sessão</Text>
-        </Pressable>
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.newMatchButton,
-            pressed && styles.newMatchButtonPressed,
-          ]}
+        />
+        <PrimaryButton
+          label="Nova partida"
+          tone="barro"
+          size="sm"
+          style={styles.footerButton}
           onPress={onNewMatch}
-          accessibilityRole="button"
-        >
-          <Text style={styles.newMatchButtonText}>Nova Partida →</Text>
-        </Pressable>
+        />
       </View>
     </View>
   );
@@ -164,15 +178,27 @@ export function MatchSummaryScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+  },
+  container: {
+    flexGrow: 1,
+    padding: theme.spacing.md,
+    gap: 14,
   },
   winnerBanner: {
     paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.md,
-    borderBottomWidth: 3,
-    borderBottomColor: theme.colors.ink,
+    paddingVertical: 18,
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
+  },
+  winnerSpriteFrame: {
+    width: 72,
+    height: 72,
+    borderRadius: theme.radius.md,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   winnerTitle: {
     fontFamily: theme.fonts.pixelBold,
@@ -187,21 +213,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     opacity: 0.95,
   },
-  container: {
-    flexGrow: 1,
-    padding: theme.spacing.md,
-    gap: 14,
-  },
   wordsGrid: {
     flexDirection: 'row',
     gap: 10,
   },
-  wordTile: {
+  wordTileWrapper: {
     flex: 1,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
+  },
+  wordTile: {
     paddingVertical: 12,
     paddingHorizontal: 10,
     alignItems: 'center',
@@ -220,10 +239,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   scoreboardCard: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
     padding: 14,
     gap: 10,
   },
@@ -309,46 +324,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingTop: 10,
     paddingBottom: theme.spacing.md,
-    backgroundColor: theme.colors.background,
     borderTopWidth: 2,
-    borderTopColor: 'rgba(31, 22, 41, 0.1)',
+    borderTopColor: 'rgba(31, 22, 41, 0.12)',
   },
-  endButton: {
+  footerButton: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-  },
-  endButtonPressed: {
-    backgroundColor: theme.colors.surfaceMuted,
-  },
-  endButtonText: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 14,
-    color: theme.colors.ink,
-  },
-  newMatchButton: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.primary,
-    ...theme.buttonFrame,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-  },
-  newMatchButtonPressed: {
-    ...theme.buttonFramePressed,
-    backgroundColor: theme.colors.primaryPressed,
-  },
-  newMatchButtonText: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 14,
-    color: theme.colors.primaryText,
   },
 });

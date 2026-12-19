@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ScoreboardEntry } from '../../game/types';
 import { theme } from '../../theme/theme';
+import { CordelCard } from '../CordelCard';
 
 interface ScoreboardCardProps {
   readonly scoreboard: readonly ScoreboardEntry[];
@@ -13,7 +14,7 @@ export function ScoreboardCard({ scoreboard }: ScoreboardCardProps) {
   }
 
   return (
-    <View style={styles.card}>
+    <CordelCard size="sm" contentStyle={styles.card}>
       <View style={styles.headerRow}>
         <Text style={styles.title}>PLACAR DA SESSÃO</Text>
         <Text style={styles.subtitle}>Em andamento</Text>
@@ -32,16 +33,12 @@ export function ScoreboardCard({ scoreboard }: ScoreboardCardProps) {
           </View>
         ))}
       </View>
-    </View>
+    </CordelCard>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
     padding: 14,
     gap: 8,
   },

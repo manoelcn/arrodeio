@@ -1,16 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CordelCard } from '../components/CordelCard';
 import {
-  Animated,
-  Easing,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { PixelSprite, type SpriteName } from '../components/PixelSprite';
+  PixelBob,
+  PixelSprite,
+  type SpriteName,
+} from '../components/PixelSprite';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { RoleBadge } from '../components/RoleBadge';
+import type { Role } from '../game/types';
 import { theme } from '../theme/theme';
 
 interface HomeScreenProps {
@@ -20,91 +18,32 @@ interface HomeScreenProps {
 }
 
 interface CastMember {
+  readonly role: Role;
   readonly sprite: SpriteName;
-  readonly label: string;
   readonly tileBg: string;
-  readonly badgeBg: string;
-  readonly durationMs: number;
-  readonly compactLabel?: boolean;
+  readonly animate: 'bob' | 'bobSlow';
 }
 
 const CAST_MEMBERS: readonly CastMember[] = [
   {
+    role: 'civil',
     sprite: 'civil',
-    label: 'CIVIL',
     tileBg: theme.colors.mandacaruSoft,
-    badgeBg: theme.colors.mandacaru,
-    durationMs: 900,
+    animate: 'bob',
   },
   {
+    role: 'desenrolado',
     sprite: 'desenrolado',
-    label: 'DESENROLADO',
     tileBg: theme.colors.desenroladoSoft,
-    badgeBg: theme.colors.desenrolado,
-    durationMs: 1200,
-    compactLabel: true,
+    animate: 'bobSlow',
   },
   {
+    role: 'aluado',
     sprite: 'aluado',
-    label: 'ALUADO',
     tileBg: theme.colors.night,
-    badgeBg: theme.colors.aluado,
-    durationMs: 900,
+    animate: 'bob',
   },
 ];
-
-function AnimatedCastMember({ member }: { readonly member: CastMember }) {
-  const translateY = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const useNativeDriver = Platform.OS !== 'web';
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(translateY, {
-          toValue: -4,
-          duration: member.durationMs,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver,
-        }),
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: member.durationMs,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver,
-        }),
-      ]),
-    );
-    animation.start();
-    return () => {
-      animation.stop();
-    };
-  }, [member.durationMs, translateY]);
-
-  return (
-    <View style={styles.castItem}>
-      <Animated.View
-        style={[
-          styles.castTile,
-          { backgroundColor: member.tileBg, transform: [{ translateY }] },
-        ]}
-      >
-        <PixelSprite name={member.sprite} size={64} />
-      </Animated.View>
-      <View style={[styles.castBadge, { backgroundColor: member.badgeBg }]}>
-        <Text
-          style={[
-            styles.castBadgeLabel,
-            member.compactLabel && styles.castBadgeLabelCompact,
-          ]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {member.label}
-        </Text>
-      </View>
-    </View>
-  );
-}
 
 export function HomeScreen({
   onStartSession,
@@ -112,81 +51,72 @@ export function HomeScreen({
   onOpenHowToPlay,
 }: HomeScreenProps) {
   return (
-    <ScrollView
-      contentContainerStyle={styles.container}
-      bounces={false}
-    >
+    <ScrollView contentContainerStyle={styles.container} bounces={false}>
       {/* Topo: Marca */}
       <View style={styles.brandSection}>
-        <View style={styles.brandBadgeWrapper}>
-          <View style={styles.brandBadgeShadow} />
-          <View style={styles.brandBadge}>
-            <View style={styles.cactusIconBox}>
-              <PixelSprite name="cactus" size={32} />
-            </View>
-            <Text style={styles.brandTitle}>ARRODEIO</Text>
+        <CordelCard size="sm" radius={16} contentStyle={styles.brandBadge}>
+          <View style={styles.cactusIconBox}>
+            <PixelSprite name="cactus" size={32} />
           </View>
-        </View>
-        <Text style={styles.tagline}>O jogo de impostor do nosso jeito</Text>
+          <Text style={styles.brandTitle}>ARRODEIO</Text>
+        </CordelCard>
+        <Text style={styles.tagline}>Sem arrodeio: quem é o infiltrado?</Text>
       </View>
 
       {/* Centro: Palco do Elenco + Chamada */}
-      <View style={styles.stageCardWrapper}>
-        <View style={styles.stageCardShadow} />
-        <View style={styles.stageCard}>
-          <View style={styles.castRow}>
-            {CAST_MEMBERS.map((member) => (
-              <AnimatedCastMember key={member.sprite} member={member} />
-            ))}
-          </View>
-
-          <View style={styles.dashedDividerWrapper}>
-            <View style={styles.dashedDivider} />
-          </View>
-
-          <View style={styles.calloutBlock}>
-            <Text style={styles.calloutTitle}>
-              Descubra quem tá só arrodeando!
-            </Text>
-            <Text style={styles.calloutBody}>
-              Dê sua dica sem entregar o ouro e pegue quem tá só arrodeando.
-            </Text>
-          </View>
+      <CordelCard size="md" contentStyle={styles.stageCard}>
+        <View style={styles.castRow}>
+          {CAST_MEMBERS.map((member) => (
+            <View key={member.role} style={styles.castItem}>
+              <PixelBob
+                mode={member.animate}
+                style={[styles.castTile, { backgroundColor: member.tileBg }]}
+              >
+                <PixelSprite name={member.sprite} size={64} />
+              </PixelBob>
+              <RoleBadge role={member.role} size="xs" />
+            </View>
+          ))}
         </View>
-      </View>
+
+        <View style={styles.dashedDividerWrapper}>
+          <View style={styles.dashedDivider} />
+        </View>
+
+        <View style={styles.calloutBlock}>
+          <Text style={styles.calloutTitle}>
+            Descubra quem tá só arrodeando!
+          </Text>
+          <Text style={styles.calloutBody}>
+            Dê sua dica sem entregar o ouro e pegue quem tá só inventando.
+          </Text>
+        </View>
+      </CordelCard>
 
       {/* Base: Ações Principais */}
       <View style={styles.actions}>
         <PrimaryButton
-          label="Nova Sessão"
+          label="Bora Jogar"
           tone="barro"
           onPress={onStartSession}
         />
 
         <View style={styles.secondaryRow}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.actionButton,
-              styles.wordsButton,
-              pressed && styles.actionButtonPressed,
-            ]}
+          <PrimaryButton
+            label="📚 Palavras"
+            tone="surface"
+            size="sm"
+            style={styles.secondaryButton}
             onPress={onOpenWordPairs}
-            accessibilityRole="button"
-          >
-            <Text style={styles.actionButtonLabel}>📚 Palavras</Text>
-          </Pressable>
+          />
 
-          <Pressable
-            style={({ pressed }) => [
-              styles.actionButton,
-              styles.howToPlayButton,
-              pressed && styles.howToPlayButtonPressed,
-            ]}
+          <PrimaryButton
+            label="❓ Como jogar"
+            tone="sol"
+            size="sm"
+            style={styles.secondaryButton}
             onPress={onOpenHowToPlay}
-            accessibilityRole="button"
-          >
-            <Text style={styles.actionButtonLabel}>❓ Como jogar</Text>
-          </Pressable>
+          />
         </View>
       </View>
     </ScrollView>
@@ -200,7 +130,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 16,
-    backgroundColor: theme.colors.background,
     gap: 20,
   },
   brandSection: {
@@ -208,30 +137,12 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     gap: 10,
   },
-  brandBadgeWrapper: {
-    position: 'relative',
-    paddingRight: 4,
-    paddingBottom: 4,
-  },
-  brandBadgeShadow: {
-    position: 'absolute',
-    top: 4,
-    left: 4,
-    right: 0,
-    bottom: 0,
-    borderRadius: 16,
-    backgroundColor: theme.colors.ink,
-  },
   brandBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: theme.colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
   },
   cactusIconBox: {
     width: 38,
@@ -257,23 +168,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
     textAlign: 'center',
   },
-  stageCardWrapper: {
-    position: 'relative',
-    paddingRight: 6,
-    paddingBottom: 6,
-  },
-  stageCardShadow: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    right: 0,
-    bottom: 0,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.ink,
-  },
   stageCard: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
     paddingHorizontal: 18,
     paddingVertical: 20,
     alignItems: 'center',
@@ -301,24 +196,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-  },
-  castBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 5,
-    borderWidth: 1.5,
-    borderColor: theme.colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  castBadgeLabel: {
-    fontFamily: theme.fonts.pixel,
-    fontSize: 8.5,
-    lineHeight: 11,
-    color: theme.colors.primaryText,
-  },
-  castBadgeLabelCompact: {
-    fontSize: 8,
   },
   dashedDividerWrapper: {
     width: '100%',
@@ -360,32 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
-  actionButton: {
+  secondaryButton: {
     flex: 1,
-    minHeight: 54,
-    borderRadius: theme.radius.md,
-    ...theme.buttonFrame,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.sm,
-  },
-  wordsButton: {
-    backgroundColor: theme.colors.surface,
-  },
-  howToPlayButton: {
-    backgroundColor: theme.colors.sol,
-  },
-  actionButtonPressed: {
-    ...theme.buttonFramePressed,
-    backgroundColor: theme.colors.surfaceMuted,
-  },
-  howToPlayButtonPressed: {
-    ...theme.buttonFramePressed,
-    backgroundColor: theme.colors.solPressed,
-  },
-  actionButtonLabel: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.body,
-    color: theme.colors.ink,
   },
 });
