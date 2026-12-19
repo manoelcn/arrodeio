@@ -77,8 +77,10 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Open Palavras from Home and return to Home
     fireEvent.press(screen.getByText('📚 Palavras'));
+    expect(screen.getByText('PALAVRAS')).toBeTruthy();
+    expect(screen.getByText('↻ Hist.')).toBeTruthy();
     expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
-    fireEvent.press(screen.getByText('← Voltar'));
+    fireEvent.press(screen.getByText('← Início'));
     expect(screen.getByText('Nova Sessão')).toBeTruthy();
 
     // Open Como jogar from Home and close back to Home
@@ -541,10 +543,11 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // Switch to Padrão tab to verify read-only pairs
     fireEvent.press(screen.getByText('Padrão (1)'));
     expect(
-      screen.getByText('Baralho oficial curado em pt-BR (somente leitura):'),
+      screen.getByText('Pares Padrão em pt-BR (somente leitura):'),
     ).toBeTruthy();
+    expect(screen.queryByText(/baralho oficial/i)).toBeNull();
     expect(screen.getByText('Café × Chá')).toBeTruthy();
-    expect(screen.getByText('Disponível')).toBeTruthy();
+    expect(screen.getByText('LIVRE')).toBeTruthy();
     expect(screen.queryByLabelText('Editar par Café e Chá')).toBeNull();
     expect(screen.queryByLabelText('Excluir par Café e Chá')).toBeNull();
 
@@ -641,7 +644,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     await waitFor(() => {
       expect(screen.getByText('Cuscuz × Tapioca')).toBeTruthy();
     });
-    fireEvent.press(screen.getByText('← Voltar'));
+    fireEvent.press(screen.getByText('← Início'));
     openNewSession();
 
     // Entered names must be preserved after returning from Palavras
@@ -715,10 +718,14 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('📚 Palavras'));
 
     expect(screen.getByText('Usados no histórico: 1/2')).toBeTruthy();
+    fireEvent.press(screen.getByText('Padrão (2)'));
+    expect(screen.getByText('USADO')).toBeTruthy();
+    expect(screen.getByText('LIVRE')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Reiniciar histórico'));
     await waitFor(() => {
       expect(screen.getByText('Usados no histórico: 0/2')).toBeTruthy();
       expect(screen.getByText('Histórico reiniciado.')).toBeTruthy();
+      expect(screen.getAllByText('LIVRE')).toHaveLength(2);
     });
 
     secondMount.unmount();
