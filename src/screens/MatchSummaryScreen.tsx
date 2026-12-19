@@ -70,7 +70,7 @@ export function MatchSummaryScreen({
           contentStyle={styles.winnerBanner}
         >
           <View style={styles.winnerSpriteFrame}>
-            <PixelSprite name={match.winner} size={56} />
+            <PixelSprite name={match.winner} size={64} />
           </View>
           <Text style={styles.winnerTitle}>{winnerTitle}</Text>
           <Text style={styles.reasonText}>{reasonText}</Text>
@@ -191,8 +191,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   winnerSpriteFrame: {
-    width: 72,
-    height: 72,
+    width: 80,
+    height: 80,
     borderRadius: theme.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     borderWidth: 2,

@@ -95,7 +95,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('Bora Jogar'));
     expect(screen.getByText('NOVA SESSÃO')).toBeTruthy();
     expect(screen.getByText('0/16')).toBeTruthy();
-    expect(screen.getByText('JOGADORES NA GALERA')).toBeTruthy();
+    expect(screen.getByText('JOGADORES')).toBeTruthy();
     expect(screen.getByText('DISTRIBUIÇÃO')).toBeTruthy();
     expect(screen.getByText('BARALHO DE PALAVRAS')).toBeTruthy();
     expect(screen.getByText('Todos (1)')).toBeTruthy();
@@ -160,7 +160,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
 
     // Round 1
     expect(screen.getByText('RODADA 01')).toBeTruthy();
-    expect(screen.getByText('COMEÇA A DICA (SENTIDO HORÁRIO)')).toBeTruthy();
+    expect(screen.getByText('COMEÇA A DICA')).toBeTruthy();
     expect(screen.getByRole('button', { name: '❓ Ajuda' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
 
