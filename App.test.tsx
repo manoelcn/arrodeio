@@ -60,7 +60,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} />);
 
     expect(screen.getByText('ARRODEIO')).toBeTruthy();
-    expect(screen.getByText('O jogo de impostor do nosso jeito')).toBeTruthy();
+    expect(screen.getByText('O jogo de dedução do nosso jeito')).toBeTruthy();
+    expect(screen.queryByText(/impostor/i)).toBeNull();
     expect(screen.getByText('CIVIL')).toBeTruthy();
     expect(screen.getByText('DESENROLADO')).toBeTruthy();
     expect(screen.getByText('ALUADO')).toBeTruthy();

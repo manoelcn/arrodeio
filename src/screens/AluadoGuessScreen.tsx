@@ -139,7 +139,6 @@ export function AluadoGuessScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   container: {
     flexGrow: 1,

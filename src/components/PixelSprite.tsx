@@ -1,5 +1,10 @@
-import React, { useMemo } from 'react';
-import { Platform, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect, useMemo, useRef } from 'react';
+import {
+  Animated,
+  Platform,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
 const WEB_SVG_STYLE: StyleProp<ViewStyle> =
@@ -171,16 +176,78 @@ const PRECOMPUTED_RUNS: Record<SpriteName, readonly PixelRun[]> = {
   mystery: buildRuns(SPRITES.mystery),
 };
 
+export type PixelSpriteAnimation = false | 'bob' | 'bobSlow';
+
 interface PixelSpriteProps {
   readonly name: SpriteName;
   /** Tamanho em pixels (preferencialmente múltiplo de 16, ex.: 32, 48, 64, 80, 96). */
   readonly size?: number;
+  /** Animação em passos discretos (`pixelBob`) conforme o guia visual. */
+  readonly animate?: PixelSpriteAnimation;
 }
 
-export function PixelSprite({ name, size = 64 }: PixelSpriteProps) {
+export function PixelSprite({
+  name,
+  size = 64,
+  animate = false,
+}: PixelSpriteProps) {
   const runs = useMemo(() => PRECOMPUTED_RUNS[name], [name]);
+  const translateY = useRef(new Animated.Value(0)).current;
 
-  return (
+  useEffect(() => {
+    if (!animate) {
+      translateY.setValue(0);
+      return undefined;
+    }
+
+    const useNativeDriver = Platform.OS !== 'web';
+    const steps =
+      animate === 'bobSlow'
+        ? [
+            Animated.delay(800),
+            Animated.timing(translateY, {
+              toValue: -2.5,
+              duration: 0,
+              useNativeDriver,
+            }),
+            Animated.delay(800),
+            Animated.timing(translateY, {
+              toValue: -5,
+              duration: 0,
+              useNativeDriver,
+            }),
+            Animated.delay(800),
+            Animated.timing(translateY, {
+              toValue: 0,
+              duration: 0,
+              useNativeDriver,
+            }),
+          ]
+        : [
+            Animated.delay(900),
+            Animated.timing(translateY, {
+              toValue: -5,
+              duration: 0,
+              useNativeDriver,
+            }),
+            Animated.delay(900),
+            Animated.timing(translateY, {
+              toValue: 0,
+              duration: 0,
+              useNativeDriver,
+            }),
+          ];
+
+    const animation = Animated.loop(Animated.sequence(steps));
+    animation.start();
+
+    return () => {
+      animation.stop();
+      translateY.setValue(0);
+    };
+  }, [animate, translateY]);
+
+  const svg = (
     <Svg
       width={size}
       height={size}
@@ -200,5 +267,15 @@ export function PixelSprite({ name, size = 64 }: PixelSpriteProps) {
         />
       ))}
     </Svg>
+  );
+
+  if (!animate) {
+    return svg;
+  }
+
+  return (
+    <Animated.View style={{ transform: [{ translateY }] }}>
+      {svg}
+    </Animated.View>
   );
 }

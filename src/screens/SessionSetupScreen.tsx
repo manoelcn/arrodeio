@@ -298,7 +298,6 @@ export function SessionSetupScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   topBar: {
     flexDirection: 'row',
@@ -306,7 +305,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: theme.colors.background,
     borderBottomWidth: 2,
     borderBottomColor: 'rgba(31, 22, 41, 0.15)',
   },
@@ -436,7 +434,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 16,
-    backgroundColor: theme.colors.background,
     borderTopWidth: 2,
     borderTopColor: 'rgba(31, 22, 41, 0.15)',
   },

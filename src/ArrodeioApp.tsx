@@ -15,6 +15,7 @@ import {
   type RandomSource,
 } from './boundaries/randomSource';
 import { ConfirmModal } from './components/ConfirmModal';
+import { CordelBackground } from './components/CordelBackground';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { DEFAULT_WORD_PAIRS } from './game/defaultWordPairs';
 import { calculateMatchPoints } from './game/scoreboard';
@@ -212,6 +213,7 @@ export function ArrodeioApp({
       }
     >
       <SafeAreaView style={styles.safeArea}>
+        <CordelBackground />
         <StatusBar style="dark" />
         {renderScreen()}
 

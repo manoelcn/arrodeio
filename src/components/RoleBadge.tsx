@@ -4,9 +4,12 @@ import { ROLE_LABEL } from '../game/labels';
 import type { Role } from '../game/types';
 import { theme } from '../theme/theme';
 
+export type RoleBadgeSize = 'xs' | 'sm' | 'md';
+
 interface RoleBadgeProps {
   readonly role: Role;
-  readonly size?: 'sm' | 'md';
+  readonly size?: RoleBadgeSize;
+  readonly label?: string;
 }
 
 const ROLE_BADGE_COLORS: Record<
@@ -27,25 +30,32 @@ const ROLE_BADGE_COLORS: Record<
   },
 };
 
-export function RoleBadge({ role, size = 'md' }: RoleBadgeProps) {
+export function RoleBadge({ role, size = 'md', label }: RoleBadgeProps) {
   const colors = ROLE_BADGE_COLORS[role];
+  const displayLabel = (label ?? ROLE_LABEL[role]).toUpperCase();
 
   return (
     <View
       style={[
         styles.badge,
-        size === 'sm' ? styles.badgeSm : styles.badgeMd,
+        size === 'xs' && styles.badgeXs,
+        size === 'sm' && styles.badgeSm,
+        size === 'md' && styles.badgeMd,
         { backgroundColor: colors.backgroundColor },
       ]}
     >
       <Text
         style={[
           styles.label,
-          size === 'sm' ? styles.labelSm : styles.labelMd,
+          size === 'xs' && styles.labelXs,
+          size === 'sm' && styles.labelSm,
+          size === 'md' && styles.labelMd,
           { color: colors.color },
         ]}
+        numberOfLines={1}
+        adjustsFontSizeToFit={size === 'xs'}
       >
-        {ROLE_LABEL[role]}
+        {displayLabel}
       </Text>
     </View>
   );
@@ -55,23 +65,38 @@ const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
     flexShrink: 0,
-    borderRadius: theme.radius.sm,
-    borderWidth: 2,
     borderColor: theme.colors.ink,
-    borderRightWidth: 3,
-    borderBottomWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeXs: {
+    alignSelf: 'center',
+    borderRadius: 6,
+    borderWidth: 1.5,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
   },
   badgeSm: {
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 4,
   },
   badgeMd: {
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.xs,
   },
   label: {
     fontFamily: theme.fonts.pixelBold,
     letterSpacing: 0.4,
+  },
+  labelXs: {
+    fontFamily: theme.fonts.pixel,
+    fontSize: 8.5,
+    lineHeight: 11,
+    letterSpacing: 0.2,
   },
   labelSm: {
     fontSize: theme.fontSize.micro,

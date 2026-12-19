@@ -1,14 +1,30 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { theme } from '../theme/theme';
 
-export type PrimaryButtonTone = 'barro' | 'sol' | 'aluado' | 'danger';
+export type PrimaryButtonTone =
+  | 'barro'
+  | 'sol'
+  | 'aluado'
+  | 'danger'
+  | 'surface';
+
+export type PrimaryButtonSize = 'md' | 'sm';
 
 interface PrimaryButtonProps {
   readonly label: string;
   readonly onPress: () => void;
   readonly disabled?: boolean;
   readonly tone?: PrimaryButtonTone;
+  readonly size?: PrimaryButtonSize;
+  readonly style?: StyleProp<ViewStyle>;
 }
 
 const TONE_STYLES: Record<
@@ -39,6 +55,11 @@ const TONE_STYLES: Record<
     pressedBg: theme.colors.dangerPressed,
     text: theme.colors.primaryText,
   },
+  surface: {
+    bg: theme.colors.surface,
+    pressedBg: theme.colors.surfaceMuted,
+    text: theme.colors.ink,
+  },
 };
 
 export function PrimaryButton({
@@ -46,50 +67,88 @@ export function PrimaryButton({
   onPress,
   disabled = false,
   tone = 'barro',
+  size = 'md',
+  style,
 }: PrimaryButtonProps) {
   const palette = TONE_STYLES[tone];
 
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: palette.bg },
-        disabled && styles.buttonDisabled,
-        pressed &&
-          !disabled && [
-            styles.buttonPressed,
-            { backgroundColor: palette.pressedBg },
-          ],
-      ]}
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-    >
-      <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
-    </Pressable>
+    <View style={[styles.wrapper, disabled && styles.wrapperDisabled, style]}>
+      <View pointerEvents="none" style={styles.shadow} />
+      <Pressable
+        style={({ pressed }) => [
+          styles.button,
+          size === 'sm' ? styles.buttonSm : styles.buttonMd,
+          { backgroundColor: palette.bg },
+          pressed &&
+            !disabled && [
+              styles.buttonPressed,
+              { backgroundColor: palette.pressedBg },
+            ],
+        ]}
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+      >
+        <Text
+          style={[
+            styles.label,
+            size === 'sm' ? styles.labelSm : styles.labelMd,
+            { color: palette.text },
+          ]}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    minHeight: 58,
+  wrapper: {
+    position: 'relative',
+    paddingBottom: 5,
+  },
+  wrapperDisabled: {
+    opacity: 0.45,
+  },
+  shadow: {
+    position: 'absolute',
+    top: 5,
+    left: 0,
+    right: 0,
+    bottom: 0,
     borderRadius: theme.radius.md,
-    ...theme.buttonFrame,
+    backgroundColor: theme.colors.ink,
+  },
+  button: {
+    borderRadius: theme.radius.md,
+    borderWidth: theme.borderWidth.strong,
+    borderColor: theme.colors.ink,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  buttonMd: {
+    minHeight: 56,
     paddingHorizontal: theme.spacing.lg,
-    marginTop: theme.spacing.xs,
+  },
+  buttonSm: {
+    minHeight: 50,
+    paddingHorizontal: theme.spacing.sm,
   },
   buttonPressed: {
-    ...theme.buttonFramePressed,
-  },
-  buttonDisabled: {
-    opacity: 0.45,
+    transform: [{ translateY: 4 }],
   },
   label: {
     fontFamily: theme.fonts.displayBold,
-    fontSize: theme.fontSize.subtitle,
     letterSpacing: 0.3,
+    textAlign: 'center',
+  },
+  labelMd: {
+    fontSize: theme.fontSize.subtitle,
+  },
+  labelSm: {
+    fontSize: theme.fontSize.body,
   },
 });

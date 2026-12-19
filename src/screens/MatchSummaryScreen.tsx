@@ -164,7 +164,6 @@ export function MatchSummaryScreen({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   winnerBanner: {
     paddingHorizontal: theme.spacing.md,

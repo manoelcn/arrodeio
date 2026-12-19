@@ -132,7 +132,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: theme.spacing.md,
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.background,
   },
   topRow: {
     flexDirection: 'row',
