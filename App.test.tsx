@@ -847,18 +847,24 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     addPlayers(['Ana', 'Beto', 'Caio', 'Duda', 'Eva']);
     fireEvent.press(screen.getByText('Começar Partida!'));
 
-    // Player 1 (Civil): intermediate pass screen
+    // Player 1 (Civil): intermediate pass screen (no re-view button during initial reveal)
     expect(screen.getByText('JOGADOR 1/5')).toBeTruthy();
     expect(screen.getByText('PASSE O CELULAR PARA')).toBeTruthy();
     expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Rever minha palavra/i)).toBeNull();
     expect(screen.getByRole('button', { name: '❓ Ajuda' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
 
-    // Reveal Civil word (neutral card, no role leak, no-reconsult reminder)
+    // Reveal Civil word (neutral card, no role leak, updated re-view reminder)
     fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('SUA PALAVRA SECRETA')).toBeTruthy();
     expect(screen.getByText('Café')).toBeTruthy();
-    expect(screen.getByText(/não é possível consultar depois/i)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Memorize sua palavra — se esquecer, dá para consultar de novo na rodada.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Rever minha palavra/i)).toBeNull();
     expect(screen.queryByText('CIVIL')).toBeNull();
     expect(screen.queryByText('DESENROLADO')).toBeNull();
     expect(screen.queryByText('VOCÊ É O ALUADO!')).toBeNull();
@@ -904,5 +910,122 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     // Last player button starts Round 1
     fireEvent.press(screen.getByText('Esconder e começar Rodada 1 →'));
     expect(screen.getByText('RODADA 01')).toBeTruthy();
+  });
+
+  it('allows alive players (Civil, Desenrolado, Aluado) to privately re-view their word or role during a Round', () => {
+    // 5 players: Ana/Beto/Caio=Civil ('Café'), Duda=Desenrolado ('Chá'), Eva=Aluado
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0]);
+
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
+    expect(screen.getByText('COMEÇA A DICA')).toBeTruthy();
+    expect(screen.getByText('Quem a galera decidiu eliminar?')).toBeTruthy();
+
+    // Open dedicated re-view selection flow and cancel back to RoundScreen
+    fireEvent.press(screen.getByText('Rever minha palavra'));
+    expect(screen.queryByText('Quem a galera decidiu eliminar?')).toBeNull();
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
+    expect(screen.getByText('Voltar para a rodada')).toBeTruthy();
+    fireEvent.press(screen.getByText('Voltar para a rodada'));
+    expect(screen.getByText('COMEÇA A DICA')).toBeTruthy();
+    expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Quem a galera decidiu eliminar?')).toBeTruthy();
+
+    // Pick wrong player by mistake, then go back from privacy screen without revealing
+    fireEvent.press(screen.getByText('Rever minha palavra'));
+    fireEvent.press(screen.getByLabelText('Rever palavra de Beto'));
+    expect(screen.getByText(/Só Beto pode olhar a tela agora/i)).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+    fireEvent.press(screen.getByText('Voltar'));
+    expect(screen.getByText('Voltar para a rodada')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+
+    // Civil (Ana) re-views secret word without leaking role, then returns directly to RoundScreen
+    fireEvent.press(screen.getByLabelText('Rever palavra de Ana'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('SUA PALAVRA SECRETA')).toBeTruthy();
+    expect(screen.getByText('Café')).toBeTruthy();
+    expect(screen.queryByText('CIVIL')).toBeNull();
+    expect(screen.queryByText('DESENROLADO')).toBeNull();
+    expect(screen.queryByText('VOCÊ É O ALUADO!')).toBeNull();
+    fireEvent.press(screen.getByText('Esconder e voltar'));
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
+    expect(screen.getByText('COMEÇA A DICA')).toBeTruthy();
+    expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Quem a galera decidiu eliminar?')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+
+    // Desenrolado (Duda) re-views secret word without leaking role
+    fireEvent.press(screen.getByText('Rever minha palavra'));
+    fireEvent.press(screen.getByLabelText('Rever palavra de Duda'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('SUA PALAVRA SECRETA')).toBeTruthy();
+    expect(screen.getByText('Chá')).toBeTruthy();
+    expect(screen.queryByText('CIVIL')).toBeNull();
+    expect(screen.queryByText('DESENROLADO')).toBeNull();
+    fireEvent.press(screen.getByText('Esconder e voltar'));
+    expect(screen.getByText('Quem a galera decidiu eliminar?')).toBeTruthy();
+    expect(screen.queryByText('Chá')).toBeNull();
+
+    // Aluado (Eva) re-views dark Aluado card
+    fireEvent.press(screen.getByText('Rever minha palavra'));
+    fireEvent.press(screen.getByLabelText('Rever palavra de Eva'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('VOCÊ É O ALUADO!')).toBeTruthy();
+    expect(screen.getByText('Sem palavra!')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
+    expect(screen.queryByText('Chá')).toBeNull();
+    fireEvent.press(screen.getByText('Esconder e voltar'));
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
+    expect(screen.getByText('Quem a galera decidiu eliminar?')).toBeTruthy();
+    expect(screen.queryByText('VOCÊ É O ALUADO!')).toBeNull();
+  });
+
+  it('lists only alive players after elimination, allows repeated re-views, and supports Ajuda and Sair during re-view', () => {
+    // 5 players: Ana/Beto/Caio=Civil ('Café'), Duda=Desenrolado ('Chá'), Eva=Aluado
+    startFivePlayerMatchInRound([0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.0, 0.0]);
+
+    // Eliminate Ana (Civil) -> move to Round 2
+    fireEvent.press(screen.getByLabelText('Eliminar Ana'));
+    fireEvent.press(screen.getByText('Eliminar'));
+    fireEvent.press(screen.getByText('Continuar'));
+
+    expect(screen.getByText('RODADA 02')).toBeTruthy();
+
+    // Open re-view: Ana (eliminated) must NOT appear; remaining 4 alive players appear
+    fireEvent.press(screen.getByText('Rever minha palavra'));
+    expect(screen.queryByLabelText('Rever palavra de Ana')).toBeNull();
+    expect(screen.getByLabelText('Rever palavra de Beto')).toBeTruthy();
+    expect(screen.getByLabelText('Rever palavra de Caio')).toBeTruthy();
+    expect(screen.getByLabelText('Rever palavra de Duda')).toBeTruthy();
+    expect(screen.getByLabelText('Rever palavra de Eva')).toBeTruthy();
+
+    // Beto re-views once
+    fireEvent.press(screen.getByLabelText('Rever palavra de Beto'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Café')).toBeTruthy();
+    fireEvent.press(screen.getByText('Esconder e voltar'));
+    expect(screen.getByText('RODADA 02')).toBeTruthy();
+
+    // Beto re-views a second time freely, opens ❓ Ajuda while revealed, then cancels Sair
+    fireEvent.press(screen.getByText('Rever minha palavra'));
+    fireEvent.press(screen.getByLabelText('Rever palavra de Beto'));
+    fireEvent.press(screen.getByText('Ver minha palavra'));
+    expect(screen.getByText('Café')).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: '❓ Ajuda' }));
+    expect(screen.getByText('Voltar pra partida')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.getByText('Café')).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    expect(screen.getByText('Abandonar partida?')).toBeTruthy();
+    fireEvent.press(screen.getByText('Continuar'));
+    expect(screen.getByText('Café')).toBeTruthy();
+
+    // Confirming Sair abandons the match cleanly back to setup
+    fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    fireEvent.press(screen.getByText('Abandonar'));
+    expect(screen.getByText('NOVA SESSÃO')).toBeTruthy();
+    expect(screen.queryByText('Café')).toBeNull();
   });
 });
