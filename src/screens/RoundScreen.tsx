@@ -9,6 +9,11 @@ import {
 import { ConfirmModal } from '../components/ConfirmModal';
 import { CordelCard } from '../components/CordelCard';
 import { MatchTopBar } from '../components/MatchTopBar';
+import { PrimaryButton } from '../components/PrimaryButton';
+import {
+  type ReconsultStep,
+  RoundWordReconsultView,
+} from '../components/RoundWordReconsultView';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
@@ -34,6 +39,7 @@ export function RoundScreen({
   onAbandonMatch,
 }: RoundScreenProps) {
   const [pendingPlayer, setPendingPlayer] = useState<MatchPlayer | null>(null);
+  const [reconsult, setReconsult] = useState<ReconsultStep | null>(null);
 
   const formattedRound = String(roundNumber).padStart(2, '0');
 
@@ -56,73 +62,95 @@ export function RoundScreen({
         onAbandonMatch={onAbandonMatch}
       />
 
-      <ScrollView contentContainerStyle={styles.container}>
-        <CordelCard
-          size="sm"
-          backgroundColor={theme.colors.solSoft}
-          contentStyle={styles.starterCard}
-        >
-          <View style={styles.starterInfo}>
-            <Text style={styles.starterLabel}>COMEÇA A DICA</Text>
-            <Text style={styles.starterName}>{startingPlayer.name}</Text>
-          </View>
-          <Text style={styles.starterEmoji}>🗣️</Text>
-        </CordelCard>
-
-        {lastRoundWasTie ? (
-          <CordelCard size="sm" contentStyle={styles.tieNoticeCard}>
-            <Text style={styles.tieNoticeTitle}>ÚLTIMA RODADA</Text>
-            <Text style={styles.tieNoticeText}>
-              Empate na votação — ninguém saiu.
-            </Text>
-          </CordelCard>
-        ) : null}
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            Quem a galera decidiu eliminar?
-          </Text>
-
-          <View style={styles.playerGrid}>
-            {alivePlayers.map((player) => (
-              <View key={player.id} style={styles.playerCardSlot}>
-                <View pointerEvents="none" style={styles.playerCardShadow} />
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.playerCard,
-                    pressed && styles.playerCardPressed,
-                  ]}
-                  onPress={() => setPendingPlayer(player)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Eliminar ${player.name}`}
-                >
-                  <Text style={styles.playerName} numberOfLines={1}>
-                    {player.name}
-                  </Text>
-                  <Text style={styles.playerHint}>Toque para eliminar</Text>
-                </Pressable>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.tieCard}>
-          <Text style={styles.tieHint}>
-            <Text style={styles.tieHintBold}>Deu empate?</Text> Façam um 2º
-            turno rápido só entre os empatados. Se continuar empatado:
-          </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.tieButton,
-              pressed && styles.tieButtonPressed,
-            ]}
-            onPress={onRecordTie}
-            accessibilityRole="button"
+      {reconsult ? (
+        <RoundWordReconsultView
+          state={reconsult}
+          alivePlayers={alivePlayers}
+          onSelectPlayer={(player) => setReconsult({ step: 'privacy', player })}
+          onBackToSelection={() => setReconsult({ step: 'selecting' })}
+          onReveal={() => {
+            if (reconsult.step === 'privacy') {
+              setReconsult({ step: 'revealed', player: reconsult.player });
+            }
+          }}
+          onClose={() => setReconsult(null)}
+        />
+      ) : (
+        <ScrollView contentContainerStyle={styles.container}>
+          <CordelCard
+            size="sm"
+            backgroundColor={theme.colors.solSoft}
+            contentStyle={styles.starterCard}
           >
-            <Text style={styles.tieButtonText}>🤝 Empate — ninguém saiu</Text>
-          </Pressable>
-        </View>
-      </ScrollView>
+            <View style={styles.starterInfo}>
+              <Text style={styles.starterLabel}>COMEÇA A DICA</Text>
+              <Text style={styles.starterName}>{startingPlayer.name}</Text>
+            </View>
+            <Text style={styles.starterEmoji}>🗣️</Text>
+          </CordelCard>
+
+          <PrimaryButton
+            label="Rever minha palavra"
+            tone="surface"
+            size="sm"
+            onPress={() => setReconsult({ step: 'selecting' })}
+          />
+
+          {lastRoundWasTie ? (
+            <CordelCard size="sm" contentStyle={styles.tieNoticeCard}>
+              <Text style={styles.tieNoticeTitle}>ÚLTIMA RODADA</Text>
+              <Text style={styles.tieNoticeText}>
+                Empate na votação — ninguém saiu.
+              </Text>
+            </CordelCard>
+          ) : null}
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Quem a galera decidiu eliminar?
+            </Text>
+
+            <View style={styles.playerGrid}>
+              {alivePlayers.map((player) => (
+                <View key={player.id} style={styles.playerCardSlot}>
+                  <View pointerEvents="none" style={styles.playerCardShadow} />
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.playerCard,
+                      pressed && styles.playerCardPressed,
+                    ]}
+                    onPress={() => setPendingPlayer(player)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Eliminar ${player.name}`}
+                  >
+                    <Text style={styles.playerName} numberOfLines={1}>
+                      {player.name}
+                    </Text>
+                    <Text style={styles.playerHint}>Toque para eliminar</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.tieCard}>
+            <Text style={styles.tieHint}>
+              <Text style={styles.tieHintBold}>Deu empate?</Text> Façam um 2º
+              turno rápido só entre os empatados. Se continuar empatado:
+            </Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.tieButton,
+                pressed && styles.tieButtonPressed,
+              ]}
+              onPress={onRecordTie}
+              accessibilityRole="button"
+            >
+              <Text style={styles.tieButtonText}>🤝 Empate — ninguém saiu</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      )}
 
       <ConfirmModal
         visible={pendingPlayer !== null}
