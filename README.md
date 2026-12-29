@@ -8,9 +8,6 @@
 
 O **Arrodeio** nasceu de uma vontade simples: jogar *Impostor (Undercover)* com amigos e família sem esbarrar em anúncios a cada rodada, pacotes de palavras pagos, exigência de cadastro ou dependência de internet.
 
-🌐 **Página oficial:** [manoelcn.github.io/arrodeio](https://manoelcn.github.io/arrodeio/)  
-📦 **Baixar APK (Android):** [GitHub Releases](https://github.com/manoelcn/arrodeio/releases)
-
 ---
 
 ## 📱 Telas
