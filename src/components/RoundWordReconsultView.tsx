@@ -1,33 +1,28 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 import { CordelCard } from './CordelCard';
+import { PlayerCardGrid } from './PlayerCardGrid';
 import { PrimaryButton } from './PrimaryButton';
 import { SecretRevealCard } from './SecretRevealCard';
 
-export type ReconsultStep =
+type ReconsultStep =
   | { readonly step: 'selecting' }
   | { readonly step: 'privacy'; readonly player: MatchPlayer }
   | { readonly step: 'revealed'; readonly player: MatchPlayer };
 
 interface RoundWordReconsultViewProps {
-  readonly state: ReconsultStep;
   readonly alivePlayers: readonly MatchPlayer[];
-  readonly onSelectPlayer: (player: MatchPlayer) => void;
-  readonly onBackToSelection: () => void;
-  readonly onReveal: () => void;
   readonly onClose: () => void;
 }
 
 export function RoundWordReconsultView({
-  state,
   alivePlayers,
-  onSelectPlayer,
-  onBackToSelection,
-  onReveal,
   onClose,
 }: RoundWordReconsultViewProps) {
+  const [state, setState] = useState<ReconsultStep>({ step: 'selecting' });
+
   if (state.step === 'selecting') {
     return (
       <View style={styles.body}>
@@ -40,27 +35,16 @@ export function RoundWordReconsultView({
             </Text>
           </CordelCard>
 
-          <View style={styles.playerGrid}>
-            {alivePlayers.map((player) => (
-              <View key={player.id} style={styles.playerCardSlot}>
-                <View pointerEvents="none" style={styles.playerCardShadow} />
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.playerCard,
-                    pressed && styles.playerCardPressed,
-                  ]}
-                  onPress={() => onSelectPlayer(player)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Rever palavra de ${player.name}`}
-                >
-                  <Text style={styles.playerName} numberOfLines={1}>
-                    {player.name}
-                  </Text>
-                  <Text style={styles.playerHint}>Toque para consultar</Text>
-                </Pressable>
-              </View>
-            ))}
-          </View>
+          <PlayerCardGrid
+            players={alivePlayers}
+            hintText="Toque para consultar"
+            hintColor={theme.colors.mandacaru}
+            pressedBackgroundColor={theme.colors.solSoft}
+            getAccessibilityLabel={(player) =>
+              `Rever palavra de ${player.name}`
+            }
+            onSelectPlayer={(player) => setState({ step: 'privacy', player })}
+          />
         </ScrollView>
 
         <View style={styles.footer}>
@@ -83,7 +67,6 @@ export function RoundWordReconsultView({
         <SecretRevealCard
           player={state.player}
           isWordVisible={isRevealed}
-          instructionLabel="PASSE O CELULAR PARA"
           wordHelperText="Toque abaixo para esconder e voltar para a rodada."
         />
       </View>
@@ -100,13 +83,15 @@ export function RoundWordReconsultView({
             <PrimaryButton
               label="Ver minha palavra"
               tone="barro"
-              onPress={onReveal}
+              onPress={() =>
+                setState({ step: 'revealed', player: state.player })
+              }
             />
             <PrimaryButton
               label="Voltar"
               tone="surface"
               size="sm"
-              onPress={onBackToSelection}
+              onPress={() => setState({ step: 'selecting' })}
             />
           </>
         )}
@@ -143,50 +128,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.colors.textSecondary,
     lineHeight: 18,
-  },
-  playerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  playerCardSlot: {
-    position: 'relative',
-    width: '48%',
-    flexGrow: 1,
-    minWidth: 136,
-    paddingRight: 4,
-    paddingBottom: 4,
-  },
-  playerCardShadow: {
-    position: 'absolute',
-    top: 4,
-    left: 4,
-    right: 0,
-    bottom: 0,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.ink,
-  },
-  playerCard: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: theme.borderWidth.card,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
-    padding: 12,
-    gap: 3,
-  },
-  playerCardPressed: {
-    backgroundColor: theme.colors.solSoft,
-    transform: [{ translateX: 2 }, { translateY: 2 }],
-  },
-  playerName: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 15,
-    color: theme.colors.ink,
-  },
-  playerHint: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
-    color: theme.colors.mandacaru,
   },
   footer: {
     padding: theme.spacing.md,

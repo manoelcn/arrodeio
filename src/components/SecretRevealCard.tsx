@@ -8,14 +8,12 @@ import { PixelSprite } from './PixelSprite';
 interface SecretRevealCardProps {
   readonly player: MatchPlayer;
   readonly isWordVisible: boolean;
-  readonly instructionLabel: string;
-  readonly wordHelperText?: string;
+  readonly wordHelperText: string;
 }
 
 export function SecretRevealCard({
   player,
   isWordVisible,
-  instructionLabel,
   wordHelperText,
 }: SecretRevealCardProps) {
   const isAluadoVisible = isWordVisible && player.role === 'aluado';
@@ -34,7 +32,7 @@ export function SecretRevealCard({
             <PixelSprite name="mystery" size={56} />
           </View>
           <View style={styles.passNameBlock}>
-            <Text style={styles.instructionLabel}>{instructionLabel}</Text>
+            <Text style={styles.instructionLabel}>PASSE O CELULAR PARA</Text>
             <Text style={styles.playerName}>{player.name}</Text>
           </View>
           <Text style={styles.helperText}>
@@ -69,9 +67,7 @@ export function SecretRevealCard({
           <View style={styles.wordBox}>
             <Text style={styles.secretWord}>{player.word}</Text>
           </View>
-          {wordHelperText ? (
-            <Text style={styles.helperText}>{wordHelperText}</Text>
-          ) : null}
+          <Text style={styles.helperText}>{wordHelperText}</Text>
         </>
       )}
     </CordelCard>

@@ -9,11 +9,9 @@ import {
 import { ConfirmModal } from '../components/ConfirmModal';
 import { CordelCard } from '../components/CordelCard';
 import { MatchTopBar } from '../components/MatchTopBar';
+import { PlayerCardGrid } from '../components/PlayerCardGrid';
 import { PrimaryButton } from '../components/PrimaryButton';
-import {
-  type ReconsultStep,
-  RoundWordReconsultView,
-} from '../components/RoundWordReconsultView';
+import { RoundWordReconsultView } from '../components/RoundWordReconsultView';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
@@ -39,7 +37,7 @@ export function RoundScreen({
   onAbandonMatch,
 }: RoundScreenProps) {
   const [pendingPlayer, setPendingPlayer] = useState<MatchPlayer | null>(null);
-  const [reconsult, setReconsult] = useState<ReconsultStep | null>(null);
+  const [isReconsulting, setIsReconsulting] = useState(false);
 
   const formattedRound = String(roundNumber).padStart(2, '0');
 
@@ -62,18 +60,10 @@ export function RoundScreen({
         onAbandonMatch={onAbandonMatch}
       />
 
-      {reconsult ? (
+      {isReconsulting ? (
         <RoundWordReconsultView
-          state={reconsult}
           alivePlayers={alivePlayers}
-          onSelectPlayer={(player) => setReconsult({ step: 'privacy', player })}
-          onBackToSelection={() => setReconsult({ step: 'selecting' })}
-          onReveal={() => {
-            if (reconsult.step === 'privacy') {
-              setReconsult({ step: 'revealed', player: reconsult.player });
-            }
-          }}
-          onClose={() => setReconsult(null)}
+          onClose={() => setIsReconsulting(false)}
         />
       ) : (
         <ScrollView contentContainerStyle={styles.container}>
@@ -93,7 +83,7 @@ export function RoundScreen({
             label="Rever minha palavra"
             tone="surface"
             size="sm"
-            onPress={() => setReconsult({ step: 'selecting' })}
+            onPress={() => setIsReconsulting(true)}
           />
 
           {lastRoundWasTie ? (
@@ -110,27 +100,14 @@ export function RoundScreen({
               Quem a galera decidiu eliminar?
             </Text>
 
-            <View style={styles.playerGrid}>
-              {alivePlayers.map((player) => (
-                <View key={player.id} style={styles.playerCardSlot}>
-                  <View pointerEvents="none" style={styles.playerCardShadow} />
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.playerCard,
-                      pressed && styles.playerCardPressed,
-                    ]}
-                    onPress={() => setPendingPlayer(player)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Eliminar ${player.name}`}
-                  >
-                    <Text style={styles.playerName} numberOfLines={1}>
-                      {player.name}
-                    </Text>
-                    <Text style={styles.playerHint}>Toque para eliminar</Text>
-                  </Pressable>
-                </View>
-              ))}
-            </View>
+            <PlayerCardGrid
+              players={alivePlayers}
+              hintText="Toque para eliminar"
+              hintColor={theme.colors.primary}
+              pressedBackgroundColor={theme.colors.dangerBg}
+              getAccessibilityLabel={(player) => `Eliminar ${player.name}`}
+              onSelectPlayer={setPendingPlayer}
+            />
           </View>
 
           <View style={styles.tieCard}>
@@ -220,50 +197,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.sansExtraBold,
     fontSize: 13,
     color: theme.colors.ink,
-  },
-  playerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  playerCardSlot: {
-    position: 'relative',
-    width: '48%',
-    flexGrow: 1,
-    minWidth: 136,
-    paddingRight: 4,
-    paddingBottom: 4,
-  },
-  playerCardShadow: {
-    position: 'absolute',
-    top: 4,
-    left: 4,
-    right: 0,
-    bottom: 0,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.ink,
-  },
-  playerCard: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: theme.borderWidth.card,
-    borderColor: theme.colors.ink,
-    borderRadius: theme.radius.md,
-    padding: 12,
-    gap: 3,
-  },
-  playerCardPressed: {
-    backgroundColor: theme.colors.dangerBg,
-    transform: [{ translateX: 2 }, { translateY: 2 }],
-  },
-  playerName: {
-    fontFamily: theme.fonts.displayBold,
-    fontSize: 15,
-    color: theme.colors.ink,
-  },
-  playerHint: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 11,
-    color: theme.colors.primary,
   },
   tieCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.72)',

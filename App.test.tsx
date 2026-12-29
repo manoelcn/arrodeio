@@ -926,6 +926,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('RODADA 01')).toBeTruthy();
     expect(screen.getByText('Voltar para a rodada')).toBeTruthy();
     fireEvent.press(screen.getByText('Voltar para a rodada'));
+    expect(screen.getByText('COMEÇA A DICA')).toBeTruthy();
+    expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Quem a galera decidiu eliminar?')).toBeTruthy();
 
     // Pick wrong player by mistake, then go back from privacy screen without revealing
@@ -947,6 +949,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.queryByText('VOCÊ É O ALUADO!')).toBeNull();
     fireEvent.press(screen.getByText('Esconder e voltar'));
     expect(screen.getByText('RODADA 01')).toBeTruthy();
+    expect(screen.getByText('COMEÇA A DICA')).toBeTruthy();
+    expect(screen.getAllByText('Ana').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Quem a galera decidiu eliminar?')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
 

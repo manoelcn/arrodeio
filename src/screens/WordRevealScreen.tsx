@@ -44,7 +44,6 @@ export function WordRevealScreen({
           <SecretRevealCard
             player={player}
             isWordVisible={isWordVisible}
-            instructionLabel="PASSE O CELULAR PARA"
             wordHelperText="Memorize sua palavra — se esquecer, dá para consultar de novo na rodada."
           />
         </View>
