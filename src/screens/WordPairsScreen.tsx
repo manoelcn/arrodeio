@@ -233,7 +233,7 @@ export function WordPairsScreen({
 
           {!showWordBank ? (
             <Text style={styles.spoilerHint}>
-              Oculto por padrão para evitar spoilers na roda.
+              Oculto por padrão para evitar spoilers nas partidas.
             </Text>
           ) : null}
         </View>
