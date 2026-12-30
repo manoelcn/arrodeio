@@ -56,7 +56,8 @@ export function WordPairsScreen({
   const [secondWord, setSecondWord] = useState('');
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [historyMessage, setHistoryMessage] = useState<string | null>(null);
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [showWordBank, setShowWordBank] = useState(false);
 
   const totalPairsCount = defaultPairs.length + customPairs.length;
   const usedIdSet = useMemo(() => new Set(usedPairIds), [usedPairIds]);
@@ -69,6 +70,7 @@ export function WordPairsScreen({
   };
 
   const handleSubmit = async () => {
+    const wasEditing = editingPairId !== null;
     const result = editingPairId
       ? await onUpdatePair(editingPairId, [firstWord, secondWord])
       : await onAddPair([firstWord, secondWord]);
@@ -79,6 +81,11 @@ export function WordPairsScreen({
     }
 
     clearForm();
+    setFeedbackMessage(
+      wasEditing
+        ? 'Par atualizado no banco de palavras.'
+        : 'Par adicionado ao banco de palavras!',
+    );
   };
 
   const handleStartEdit = (pair: WordPair) => {
@@ -86,6 +93,7 @@ export function WordPairsScreen({
     setFirstWord(pair.words[0]);
     setSecondWord(pair.words[1]);
     setErrorMessage(null);
+    setFeedbackMessage(null);
   };
 
   const handleDelete = async (id: string) => {
@@ -97,7 +105,7 @@ export function WordPairsScreen({
 
   const handleResetHistory = async () => {
     await onResetHistory();
-    setHistoryMessage('Histórico reiniciado.');
+    setFeedbackMessage('Histórico reiniciado.');
   };
 
   return (
@@ -138,9 +146,9 @@ export function WordPairsScreen({
         <Text style={styles.historyText}>Não repetem até esgotar</Text>
       </View>
 
-      {historyMessage ? (
+      {feedbackMessage ? (
         <View style={styles.historyFeedbackWrap}>
-          <Text style={styles.historyFeedback}>{historyMessage}</Text>
+          <Text style={styles.historyFeedback}>{feedbackMessage}</Text>
         </View>
       ) : null}
 
@@ -205,23 +213,100 @@ export function WordPairsScreen({
           ) : null}
         </CordelCard>
 
-        <Text style={styles.listHeader}>
-          Banco de palavras ({totalPairsCount}):
-        </Text>
+        <View style={styles.bankToggleSection}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.bankToggleButton,
+              showWordBank && styles.bankToggleButtonOpen,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() => setShowWordBank((current) => !current)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showWordBank }}
+          >
+            <Text style={styles.bankToggleText}>
+              {showWordBank
+                ? `Esconder banco de palavras (${totalPairsCount})`
+                : `Ver banco de palavras (${totalPairsCount})`}
+            </Text>
+          </Pressable>
 
-        <View style={styles.pairList}>
-          {customPairs.map((pair) => {
-            const isUsed = usedIdSet.has(pair.id);
-            return (
-              <CordelCard
-                key={pair.id}
-                size="sm"
-                radius={theme.radius.sm}
-                contentStyle={styles.customPairRow}
-              >
-                <View style={styles.pairMain}>
+          {!showWordBank ? (
+            <Text style={styles.spoilerHint}>
+              Oculto por padrão para evitar spoilers na roda.
+            </Text>
+          ) : null}
+        </View>
+
+        {showWordBank ? (
+          <View style={styles.pairList}>
+            {customPairs.map((pair) => {
+              const isUsed = usedIdSet.has(pair.id);
+              return (
+                <CordelCard
+                  key={pair.id}
+                  size="sm"
+                  radius={theme.radius.sm}
+                  contentStyle={styles.customPairRow}
+                >
+                  <View style={styles.pairMain}>
+                    <Text style={styles.pairText} numberOfLines={1}>
+                      {pair.words[0]} <Text style={styles.pairCross}>×</Text>{' '}
+                      {pair.words[1]}
+                    </Text>
+                    <View
+                      style={[
+                        styles.statusBadge,
+                        isUsed
+                          ? styles.statusBadgeUsed
+                          : styles.statusBadgeFree,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.statusText,
+                          isUsed ? styles.statusUsed : styles.statusAvailable,
+                        ]}
+                      >
+                        {isUsed ? 'USADO' : 'LIVRE'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.pairActions}>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.editActionButton,
+                        pressed && styles.buttonPressed,
+                      ]}
+                      onPress={() => handleStartEdit(pair)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Editar par ${pair.words[0]} e ${pair.words[1]}`}
+                    >
+                      <Text style={styles.editActionText}>Editar</Text>
+                    </Pressable>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.deleteActionButton,
+                        pressed && styles.buttonPressed,
+                      ]}
+                      onPress={() => void handleDelete(pair.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Excluir par ${pair.words[0]} e ${pair.words[1]}`}
+                    >
+                      <Text style={styles.deleteActionText}>Excluir</Text>
+                    </Pressable>
+                  </View>
+                </CordelCard>
+              );
+            })}
+
+            {defaultPairs.map((pair) => {
+              const isUsed = usedIdSet.has(pair.id);
+              return (
+                <View key={pair.id} style={styles.defaultPairRow}>
                   <Text style={styles.pairText} numberOfLines={1}>
-                    {pair.words[0]} <Text style={styles.pairCross}>×</Text>{' '}
+                    {pair.words[0]} <Text style={styles.defaultCross}>×</Text>{' '}
                     {pair.words[1]}
                   </Text>
                   <View
@@ -240,62 +325,10 @@ export function WordPairsScreen({
                     </Text>
                   </View>
                 </View>
-
-                <View style={styles.pairActions}>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.editActionButton,
-                      pressed && styles.buttonPressed,
-                    ]}
-                    onPress={() => handleStartEdit(pair)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Editar par ${pair.words[0]} e ${pair.words[1]}`}
-                  >
-                    <Text style={styles.editActionText}>Editar</Text>
-                  </Pressable>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.deleteActionButton,
-                      pressed && styles.buttonPressed,
-                    ]}
-                    onPress={() => void handleDelete(pair.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Excluir par ${pair.words[0]} e ${pair.words[1]}`}
-                  >
-                    <Text style={styles.deleteActionText}>Excluir</Text>
-                  </Pressable>
-                </View>
-              </CordelCard>
-            );
-          })}
-
-          {defaultPairs.map((pair) => {
-            const isUsed = usedIdSet.has(pair.id);
-            return (
-              <View key={pair.id} style={styles.defaultPairRow}>
-                <Text style={styles.pairText} numberOfLines={1}>
-                  {pair.words[0]} <Text style={styles.defaultCross}>×</Text>{' '}
-                  {pair.words[1]}
-                </Text>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    isUsed ? styles.statusBadgeUsed : styles.statusBadgeFree,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.statusText,
-                      isUsed ? styles.statusUsed : styles.statusAvailable,
-                    ]}
-                  >
-                    {isUsed ? 'USADO' : 'LIVRE'}
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -408,11 +441,32 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
     textDecorationLine: 'underline',
   },
-  listHeader: {
+  bankToggleSection: {
+    gap: 6,
+  },
+  bankToggleButton: {
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bankToggleButtonOpen: {
+    backgroundColor: theme.colors.solSoft,
+  },
+  bankToggleText: {
+    fontFamily: theme.fonts.sansExtraBold,
+    fontSize: 13,
+    color: theme.colors.ink,
+  },
+  spoilerHint: {
     fontFamily: theme.fonts.sansSemiBold,
-    fontSize: 12,
+    fontSize: 11,
     color: theme.colors.textSecondary,
-    paddingHorizontal: 2,
+    textAlign: 'center',
   },
   pairList: {
     gap: 8,

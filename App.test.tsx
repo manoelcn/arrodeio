@@ -79,7 +79,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('📚 Palavras'));
     expect(screen.getByText('PALAVRAS')).toBeTruthy();
     expect(screen.getByText('↻ Hist.')).toBeTruthy();
-    expect(screen.getByText('Banco de palavras (1):')).toBeTruthy();
+    expect(screen.getByText('Ver banco de palavras (1)')).toBeTruthy();
+    expect(screen.queryByText('Café × Chá')).toBeNull();
     expect(screen.queryByText(/Meus Pares/i)).toBeNull();
     fireEvent.press(screen.getByText('← Início'));
     expect(screen.getByText('Bora Jogar')).toBeTruthy();
@@ -543,16 +544,13 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     const store = createMemoryKeyValueStore();
     const firstMount = render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
 
-    // Open word management screen from Home: single unified list, no tabs
+    // Open word management screen from Home: bank is hidden by default to avoid spoilers
     fireEvent.press(screen.getByText('📚 Palavras'));
 
     expect(screen.queryByText(/Meus Pares/i)).toBeNull();
     expect(screen.queryByText(/baralho oficial/i)).toBeNull();
-    expect(screen.getByText('Banco de palavras (1):')).toBeTruthy();
-    expect(screen.getByText('Café × Chá')).toBeTruthy();
-    expect(screen.getByText('LIVRE')).toBeTruthy();
-    expect(screen.queryByLabelText('Editar par Café e Chá')).toBeNull();
-    expect(screen.queryByLabelText('Excluir par Café e Chá')).toBeNull();
+    expect(screen.getByText('Ver banco de palavras (1)')).toBeTruthy();
+    expect(screen.queryByText('Café × Chá')).toBeNull();
 
     // Validation: empty words
     fireEvent.press(screen.getByText('+ Adicionar Par'));
@@ -578,15 +576,25 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       expect(screen.getByText('Este par de palavras já existe.')).toBeTruthy();
     });
 
-    // Create a valid pair -> goes directly into the unified bank
+    // Create a valid pair -> added directly while keeping the bank hidden until toggled
     fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
     fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Tapioca');
     fireEvent.press(screen.getByText('+ Adicionar Par'));
     await waitFor(() => {
-      expect(screen.getByText('Banco de palavras (2):')).toBeTruthy();
-      expect(screen.getByText('Cuscuz × Tapioca')).toBeTruthy();
-      expect(screen.getByText('Café × Chá')).toBeTruthy();
+      expect(
+        screen.getByText('Par adicionado ao banco de palavras!'),
+      ).toBeTruthy();
+      expect(screen.getByText('Ver banco de palavras (2)')).toBeTruthy();
     });
+    expect(screen.queryByText('Café × Chá')).toBeNull();
+
+    // Reveal the word bank: shows user-added pair (editable) + built-in pair (read-only)
+    fireEvent.press(screen.getByText('Ver banco de palavras (2)'));
+    expect(screen.getByText('Esconder banco de palavras (2)')).toBeTruthy();
+    expect(screen.getByText('Cuscuz × Tapioca')).toBeTruthy();
+    expect(screen.getByText('Café × Chá')).toBeTruthy();
+    expect(screen.queryByLabelText('Editar par Café e Chá')).toBeNull();
+    expect(screen.queryByLabelText('Excluir par Café e Chá')).toBeNull();
 
     // Edit the user-added pair
     fireEvent.press(screen.getByLabelText('Editar par Cuscuz e Tapioca'));
@@ -597,20 +605,25 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       expect(screen.queryByText('Cuscuz × Tapioca')).toBeNull();
     });
 
-    // Reopen app and confirm persistence in the unified bank
+    // Hide the word bank again
+    fireEvent.press(screen.getByText('Esconder banco de palavras (2)'));
+    expect(screen.queryByText('Cuscuz × Pamonha')).toBeNull();
+
+    // Reopen app and confirm persistence (starts hidden again)
     firstMount.unmount();
     render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
     fireEvent.press(screen.getByText('📚 Palavras'));
     await waitFor(() => {
-      expect(screen.getByText('Banco de palavras (2):')).toBeTruthy();
-      expect(screen.getByText('Cuscuz × Pamonha')).toBeTruthy();
-      expect(screen.getByText('Café × Chá')).toBeTruthy();
+      expect(screen.getByText('Ver banco de palavras (2)')).toBeTruthy();
     });
+    fireEvent.press(screen.getByText('Ver banco de palavras (2)'));
+    expect(screen.getByText('Cuscuz × Pamonha')).toBeTruthy();
+    expect(screen.getByText('Café × Chá')).toBeTruthy();
 
     // Delete the user-added pair
     fireEvent.press(screen.getByLabelText('Excluir par Cuscuz e Pamonha'));
     await waitFor(() => {
-      expect(screen.getByText('Banco de palavras (1):')).toBeTruthy();
+      expect(screen.getByText('Esconder banco de palavras (1)')).toBeTruthy();
       expect(screen.queryByText('Cuscuz × Pamonha')).toBeNull();
     });
   });
@@ -638,7 +651,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Tapioca');
     fireEvent.press(screen.getByText('+ Adicionar Par'));
     await waitFor(() => {
-      expect(screen.getByText('Cuscuz × Tapioca')).toBeTruthy();
+      expect(screen.getByText('Ver banco de palavras (2)')).toBeTruthy();
     });
     fireEvent.press(screen.getByText('← Início'));
     openNewSession();
@@ -707,6 +720,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('📚 Palavras'));
 
     expect(screen.getByText('Usados no histórico: 1/2')).toBeTruthy();
+    fireEvent.press(screen.getByText('Ver banco de palavras (2)'));
     expect(screen.getByText('USADO')).toBeTruthy();
     expect(screen.getByText('LIVRE')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Reiniciar histórico'));
