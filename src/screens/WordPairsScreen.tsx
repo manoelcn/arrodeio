@@ -52,7 +52,6 @@ export function WordPairsScreen({
   onResetHistory,
   onBack,
 }: WordPairsScreenProps) {
-  const [activeTab, setActiveTab] = useState<'custom' | 'default'>('custom');
   const [firstWord, setFirstWord] = useState('');
   const [secondWord, setSecondWord] = useState('');
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
@@ -83,7 +82,6 @@ export function WordPairsScreen({
   };
 
   const handleStartEdit = (pair: WordPair) => {
-    setActiveTab('custom');
     setEditingPairId(pair.id);
     setFirstWord(pair.words[0]);
     setSecondWord(pair.words[1]);
@@ -133,56 +131,6 @@ export function WordPairsScreen({
         </Pressable>
       </View>
 
-      <View style={styles.tabsRow}>
-        <View style={styles.tabSlot}>
-          {activeTab === 'custom' ? (
-            <View pointerEvents="none" style={styles.tabShadow} />
-          ) : null}
-          <Pressable
-            style={[
-              styles.tabButton,
-              activeTab === 'custom' && styles.tabActive,
-            ]}
-            onPress={() => setActiveTab('custom')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'custom' }}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'custom' && styles.tabTextActive,
-              ]}
-            >
-              Meus Pares ({customPairs.length})
-            </Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.tabSlot}>
-          {activeTab === 'default' ? (
-            <View pointerEvents="none" style={styles.tabShadow} />
-          ) : null}
-          <Pressable
-            style={[
-              styles.tabButton,
-              activeTab === 'default' && styles.tabActive,
-            ]}
-            onPress={() => setActiveTab('default')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'default' }}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'default' && styles.tabTextActive,
-              ]}
-            >
-              Padrão ({defaultPairs.length})
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-
       <View style={styles.historyStrip}>
         <Text style={styles.historyText}>
           Usados no histórico: {usedPairCount}/{totalPairsCount}
@@ -200,152 +148,154 @@ export function WordPairsScreen({
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
-        {activeTab === 'custom' ? (
-          <>
-            <CordelCard size="sm" contentStyle={styles.formCard}>
-              <Text style={styles.formTitle}>
-                {editingPairId ? 'Editando par:' : 'Novo par personalizado:'}
-              </Text>
+        <CordelCard size="sm" contentStyle={styles.formCard}>
+          <Text style={styles.formTitle}>
+            {editingPairId ? 'Editando par:' : 'Novo par de palavras:'}
+          </Text>
 
-              <View style={styles.inputsRow}>
-                <TextInput
-                  style={styles.input}
-                  value={firstWord}
-                  onChangeText={(value) => {
-                    setFirstWord(value);
-                    if (errorMessage) setErrorMessage(null);
-                  }}
-                  placeholder="Palavra 1"
-                  placeholderTextColor={theme.colors.textSecondary}
-                  accessibilityLabel="Primeira palavra"
-                  autoCapitalize="sentences"
-                  returnKeyType="next"
-                />
-                <TextInput
-                  style={styles.input}
-                  value={secondWord}
-                  onChangeText={(value) => {
-                    setSecondWord(value);
-                    if (errorMessage) setErrorMessage(null);
-                  }}
-                  placeholder="Palavra 2"
-                  placeholderTextColor={theme.colors.textSecondary}
-                  accessibilityLabel="Segunda palavra"
-                  autoCapitalize="sentences"
-                  returnKeyType="done"
-                  onSubmitEditing={() => void handleSubmit()}
-                />
-              </View>
+          <View style={styles.inputsRow}>
+            <TextInput
+              style={styles.input}
+              value={firstWord}
+              onChangeText={(value) => {
+                setFirstWord(value);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              placeholder="Palavra 1"
+              placeholderTextColor={theme.colors.textSecondary}
+              accessibilityLabel="Primeira palavra"
+              autoCapitalize="sentences"
+              returnKeyType="next"
+            />
+            <TextInput
+              style={styles.input}
+              value={secondWord}
+              onChangeText={(value) => {
+                setSecondWord(value);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              placeholder="Palavra 2"
+              placeholderTextColor={theme.colors.textSecondary}
+              accessibilityLabel="Segunda palavra"
+              autoCapitalize="sentences"
+              returnKeyType="done"
+              onSubmitEditing={() => void handleSubmit()}
+            />
+          </View>
 
-              {errorMessage ? (
-                <Text style={styles.errorText}>{errorMessage}</Text>
-              ) : null}
+          {errorMessage ? (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          ) : null}
 
-              <PrimaryButton
-                label={editingPairId ? 'Salvar alteração' : '+ Adicionar Par'}
-                tone="barro"
+          <PrimaryButton
+            label={editingPairId ? 'Salvar alteração' : '+ Adicionar Par'}
+            tone="barro"
+            size="sm"
+            onPress={() => void handleSubmit()}
+          />
+
+          {editingPairId ? (
+            <Pressable
+              style={styles.cancelEditButton}
+              onPress={clearForm}
+              accessibilityRole="button"
+            >
+              <Text style={styles.cancelEditText}>Cancelar edição</Text>
+            </Pressable>
+          ) : null}
+        </CordelCard>
+
+        <Text style={styles.listHeader}>
+          Banco de palavras ({totalPairsCount}):
+        </Text>
+
+        <View style={styles.pairList}>
+          {customPairs.map((pair) => {
+            const isUsed = usedIdSet.has(pair.id);
+            return (
+              <CordelCard
+                key={pair.id}
                 size="sm"
-                onPress={() => void handleSubmit()}
-              />
-
-              {editingPairId ? (
-                <Pressable
-                  style={styles.cancelEditButton}
-                  onPress={clearForm}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.cancelEditText}>Cancelar edição</Text>
-                </Pressable>
-              ) : null}
-            </CordelCard>
-
-            {customPairs.length === 0 ? (
-              <View style={styles.emptyCard}>
-                <Text style={styles.emptyText}>
-                  Nenhum par cadastrado ainda. Crie o primeiro acima!
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.pairList}>
-                {customPairs.map((pair) => (
-                  <CordelCard
-                    key={pair.id}
-                    size="sm"
-                    radius={theme.radius.sm}
-                    contentStyle={styles.customPairRow}
+                radius={theme.radius.sm}
+                contentStyle={styles.customPairRow}
+              >
+                <View style={styles.pairMain}>
+                  <Text style={styles.pairText} numberOfLines={1}>
+                    {pair.words[0]} <Text style={styles.pairCross}>×</Text>{' '}
+                    {pair.words[1]}
+                  </Text>
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      isUsed ? styles.statusBadgeUsed : styles.statusBadgeFree,
+                    ]}
                   >
-                    <Text style={styles.pairText} numberOfLines={1}>
-                      {pair.words[0]} <Text style={styles.pairCross}>×</Text>{' '}
-                      {pair.words[1]}
-                    </Text>
-                    <View style={styles.pairActions}>
-                      <Pressable
-                        style={({ pressed }) => [
-                          styles.editActionButton,
-                          pressed && styles.buttonPressed,
-                        ]}
-                        onPress={() => handleStartEdit(pair)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Editar par ${pair.words[0]} e ${pair.words[1]}`}
-                      >
-                        <Text style={styles.editActionText}>Editar</Text>
-                      </Pressable>
-                      <Pressable
-                        style={({ pressed }) => [
-                          styles.deleteActionButton,
-                          pressed && styles.buttonPressed,
-                        ]}
-                        onPress={() => void handleDelete(pair.id)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Excluir par ${pair.words[0]} e ${pair.words[1]}`}
-                      >
-                        <Text style={styles.deleteActionText}>Excluir</Text>
-                      </Pressable>
-                    </View>
-                  </CordelCard>
-                ))}
-              </View>
-            )}
-          </>
-        ) : (
-          <>
-            <Text style={styles.defaultHint}>
-              Pares Padrão em pt-BR (somente leitura):
-            </Text>
-
-            <View style={styles.pairList}>
-              {defaultPairs.map((pair) => {
-                const isUsed = usedIdSet.has(pair.id);
-                return (
-                  <View key={pair.id} style={styles.defaultPairRow}>
-                    <Text style={styles.pairText} numberOfLines={1}>
-                      {pair.words[0]}{' '}
-                      <Text style={styles.defaultCross}>×</Text>{' '}
-                      {pair.words[1]}
-                    </Text>
-                    <View
+                    <Text
                       style={[
-                        styles.statusBadge,
-                        isUsed
-                          ? styles.statusBadgeUsed
-                          : styles.statusBadgeFree,
+                        styles.statusText,
+                        isUsed ? styles.statusUsed : styles.statusAvailable,
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.statusText,
-                          isUsed ? styles.statusUsed : styles.statusAvailable,
-                        ]}
-                      >
-                        {isUsed ? 'USADO' : 'LIVRE'}
-                      </Text>
-                    </View>
+                      {isUsed ? 'USADO' : 'LIVRE'}
+                    </Text>
                   </View>
-                );
-              })}
-            </View>
-          </>
-        )}
+                </View>
+
+                <View style={styles.pairActions}>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.editActionButton,
+                      pressed && styles.buttonPressed,
+                    ]}
+                    onPress={() => handleStartEdit(pair)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Editar par ${pair.words[0]} e ${pair.words[1]}`}
+                  >
+                    <Text style={styles.editActionText}>Editar</Text>
+                  </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.deleteActionButton,
+                      pressed && styles.buttonPressed,
+                    ]}
+                    onPress={() => void handleDelete(pair.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Excluir par ${pair.words[0]} e ${pair.words[1]}`}
+                  >
+                    <Text style={styles.deleteActionText}>Excluir</Text>
+                  </Pressable>
+                </View>
+              </CordelCard>
+            );
+          })}
+
+          {defaultPairs.map((pair) => {
+            const isUsed = usedIdSet.has(pair.id);
+            return (
+              <View key={pair.id} style={styles.defaultPairRow}>
+                <Text style={styles.pairText} numberOfLines={1}>
+                  {pair.words[0]} <Text style={styles.defaultCross}>×</Text>{' '}
+                  {pair.words[1]}
+                </Text>
+                <View
+                  style={[
+                    styles.statusBadge,
+                    isUsed ? styles.statusBadgeUsed : styles.statusBadgeFree,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.statusText,
+                      isUsed ? styles.statusUsed : styles.statusAvailable,
+                    ]}
+                  >
+                    {isUsed ? 'USADO' : 'LIVRE'}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
       </ScrollView>
     </View>
   );
@@ -392,53 +342,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: theme.colors.primary,
   },
-  tabsRow: {
-    flexDirection: 'row',
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
-    gap: 10,
-  },
-  tabSlot: {
-    flex: 1,
-    position: 'relative',
-    paddingRight: 3,
-    paddingBottom: 3,
-  },
-  tabShadow: {
-    position: 'absolute',
-    top: 3,
-    left: 3,
-    right: 0,
-    bottom: 0,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.ink,
-  },
-  tabButton: {
-    paddingVertical: 10,
-    borderRadius: theme.radius.sm,
-    borderWidth: 2,
-    borderColor: 'rgba(31, 22, 41, 0.25)',
-    backgroundColor: theme.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tabActive: {
-    backgroundColor: theme.colors.sol,
-    borderColor: theme.colors.ink,
-  },
-  tabText: {
-    fontFamily: theme.fonts.sansBold,
-    fontSize: 13,
-    color: theme.colors.textSecondary,
-  },
-  tabTextActive: {
-    color: theme.colors.ink,
-  },
   historyStrip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.md,
-    paddingTop: 8,
+    paddingTop: 10,
     paddingBottom: 2,
   },
   historyText: {
@@ -500,22 +408,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
     textDecorationLine: 'underline',
   },
-  emptyCard: {
-    padding: 18,
-    borderRadius: theme.radius.md,
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(31, 22, 41, 0.3)',
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontFamily: theme.fonts.sansSemiBold,
-    fontSize: 13,
-    color: theme.colors.textSecondary,
-    textAlign: 'center',
-  },
-  defaultHint: {
+  listHeader: {
     fontFamily: theme.fonts.sansSemiBold,
     fontSize: 12,
     color: theme.colors.textSecondary,
@@ -527,6 +420,9 @@ const styles = StyleSheet.create({
   customPairRow: {
     paddingHorizontal: 12,
     paddingVertical: 10,
+    gap: 8,
+  },
+  pairMain: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -558,8 +454,8 @@ const styles = StyleSheet.create({
   },
   pairActions: {
     flexDirection: 'row',
+    justifyContent: 'flex-end',
     gap: 6,
-    flexShrink: 0,
   },
   editActionButton: {
     paddingHorizontal: 10,

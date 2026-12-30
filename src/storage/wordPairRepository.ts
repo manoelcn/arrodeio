@@ -3,7 +3,6 @@ import { DEFAULT_WORD_PAIRS } from '../game/defaultWordPairs';
 import { normalizeWord } from '../game/normalizeWord';
 import type {
   WordPair,
-  WordPairDeckFilter,
   WordPairValidationError,
   WordPairValidationResult,
 } from '../game/types';
@@ -216,14 +215,10 @@ export async function resetUsedWordPairHistory(
   await saveUsedWordPairIds(store, []);
 }
 
-export function getActiveWordPairPool(
+export function getAllWordPairs(
   defaultPairs: readonly WordPair[],
   customPairs: readonly WordPair[],
-  filter: WordPairDeckFilter,
 ): WordPair[] {
-  if (filter === 'custom') {
-    return [...customPairs];
-  }
   return [...defaultPairs, ...customPairs];
 }
 

@@ -6,7 +6,7 @@ import {
   countUsedWordPairsInPool,
   CUSTOM_WORD_PAIRS_KEY,
   deleteCustomWordPair,
-  getActiveWordPairPool,
+  getAllWordPairs,
   loadCustomWordPairs,
   loadUsedWordPairIds,
   prepareWordPairsForDraw,
@@ -152,19 +152,16 @@ describe('wordPairRepository', () => {
     });
   });
 
-  describe('deck filter and non-repeating history', () => {
-    it('builds active pool for all pairs vs custom-only filter', () => {
+  describe('unified word bank and non-repeating history', () => {
+    it('combines built-in and user-added pairs into a single pool', () => {
       const customPairs: WordPair[] = [
         { id: 'custom-1', words: ['Cuscuz', 'Tapioca'] },
       ];
 
-      expect(getActiveWordPairPool(SAMPLE_DEFAULTS, customPairs, 'all')).toEqual([
+      expect(getAllWordPairs(SAMPLE_DEFAULTS, customPairs)).toEqual([
         ...SAMPLE_DEFAULTS,
         ...customPairs,
       ]);
-      expect(getActiveWordPairPool(SAMPLE_DEFAULTS, customPairs, 'custom')).toEqual(
-        customPairs,
-      );
     });
 
     it('excludes already used pairs and automatically resets active pool history when exhausted', async () => {
@@ -172,7 +169,7 @@ describe('wordPairRepository', () => {
       const customPairs: WordPair[] = [
         { id: 'custom-1', words: ['Cuscuz', 'Tapioca'] },
       ];
-      const allPool = getActiveWordPairPool(SAMPLE_DEFAULTS, customPairs, 'all');
+      const allPool = getAllWordPairs(SAMPLE_DEFAULTS, customPairs);
 
       // Draw 1st pair
       let used = await loadUsedWordPairIds(store);

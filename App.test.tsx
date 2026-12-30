@@ -79,7 +79,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('📚 Palavras'));
     expect(screen.getByText('PALAVRAS')).toBeTruthy();
     expect(screen.getByText('↻ Hist.')).toBeTruthy();
-    expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
+    expect(screen.getByText('Banco de palavras (1):')).toBeTruthy();
+    expect(screen.queryByText(/Meus Pares/i)).toBeNull();
     fireEvent.press(screen.getByText('← Início'));
     expect(screen.getByText('Bora Jogar')).toBeTruthy();
 
@@ -97,9 +98,8 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('0/16')).toBeTruthy();
     expect(screen.getByText('JOGADORES')).toBeTruthy();
     expect(screen.getByText('DISTRIBUIÇÃO')).toBeTruthy();
-    expect(screen.getByText('BARALHO DE PALAVRAS')).toBeTruthy();
-    expect(screen.getByText('Todos (1)')).toBeTruthy();
-    expect(screen.getByText('Só Meus Pares (0)')).toBeTruthy();
+    expect(screen.queryByText('BARALHO DE PALAVRAS')).toBeNull();
+    expect(screen.queryByText(/Meus Pares/i)).toBeNull();
     expect(screen.getByText('Começar Partida!')).toBeTruthy();
     fireEvent.press(screen.getByText('← Início'));
     expect(screen.getByText('Bora Jogar')).toBeTruthy();
@@ -539,29 +539,20 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.queryByText('PLACAR DA SESSÃO')).toBeNull();
   });
 
-  it('creates, validates, edits, deletes, and persists Meus Pares separately from read-only Pares Padrão', async () => {
+  it('creates, validates, edits, deletes, and persists user-added pairs directly in the unified word bank alongside read-only built-in pairs', async () => {
     const store = createMemoryKeyValueStore();
     const firstMount = render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
 
-    // Open word management screen from Home
+    // Open word management screen from Home: single unified list, no tabs
     fireEvent.press(screen.getByText('📚 Palavras'));
 
-    expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
-    expect(screen.getByText('Padrão (1)')).toBeTruthy();
-
-    // Switch to Padrão tab to verify read-only pairs
-    fireEvent.press(screen.getByText('Padrão (1)'));
-    expect(
-      screen.getByText('Pares Padrão em pt-BR (somente leitura):'),
-    ).toBeTruthy();
+    expect(screen.queryByText(/Meus Pares/i)).toBeNull();
     expect(screen.queryByText(/baralho oficial/i)).toBeNull();
+    expect(screen.getByText('Banco de palavras (1):')).toBeTruthy();
     expect(screen.getByText('Café × Chá')).toBeTruthy();
     expect(screen.getByText('LIVRE')).toBeTruthy();
     expect(screen.queryByLabelText('Editar par Café e Chá')).toBeNull();
     expect(screen.queryByLabelText('Excluir par Café e Chá')).toBeNull();
-
-    // Switch back to Meus Pares tab
-    fireEvent.press(screen.getByText('Meus Pares (0)'));
 
     // Validation: empty words
     fireEvent.press(screen.getByText('+ Adicionar Par'));
@@ -579,7 +570,7 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       ).toBeTruthy();
     });
 
-    // Validation: duplicate of default pair (order-insensitive)
+    // Validation: duplicate of built-in pair (order-insensitive)
     fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'cha');
     fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'CAFE');
     fireEvent.press(screen.getByText('+ Adicionar Par'));
@@ -587,16 +578,17 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       expect(screen.getByText('Este par de palavras já existe.')).toBeTruthy();
     });
 
-    // Create a valid custom pair
+    // Create a valid pair -> goes directly into the unified bank
     fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
     fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Tapioca');
     fireEvent.press(screen.getByText('+ Adicionar Par'));
     await waitFor(() => {
-      expect(screen.getByText('Meus Pares (1)')).toBeTruthy();
+      expect(screen.getByText('Banco de palavras (2):')).toBeTruthy();
       expect(screen.getByText('Cuscuz × Tapioca')).toBeTruthy();
+      expect(screen.getByText('Café × Chá')).toBeTruthy();
     });
 
-    // Edit the custom pair
+    // Edit the user-added pair
     fireEvent.press(screen.getByLabelText('Editar par Cuscuz e Tapioca'));
     fireEvent.changeText(screen.getByLabelText('Segunda palavra'), 'Pamonha');
     fireEvent.press(screen.getByText('Salvar alteração'));
@@ -605,46 +597,41 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
       expect(screen.queryByText('Cuscuz × Tapioca')).toBeNull();
     });
 
-    // Reopen app and confirm persistence
+    // Reopen app and confirm persistence in the unified bank
     firstMount.unmount();
-    renderInSetup({ store });
+    render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
+    fireEvent.press(screen.getByText('📚 Palavras'));
     await waitFor(() => {
-      expect(screen.getByText('Todos (2)')).toBeTruthy();
-      expect(screen.getByText('Só Meus Pares (1)')).toBeTruthy();
+      expect(screen.getByText('Banco de palavras (2):')).toBeTruthy();
+      expect(screen.getByText('Cuscuz × Pamonha')).toBeTruthy();
+      expect(screen.getByText('Café × Chá')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText('← Início'));
-    fireEvent.press(screen.getByText('📚 Palavras'));
-    expect(screen.getByText('Cuscuz × Pamonha')).toBeTruthy();
-
-    // Delete the custom pair
+    // Delete the user-added pair
     fireEvent.press(screen.getByLabelText('Excluir par Cuscuz e Pamonha'));
     await waitFor(() => {
-      expect(screen.getByText('Meus Pares (0)')).toBeTruthy();
+      expect(screen.getByText('Banco de palavras (1):')).toBeTruthy();
       expect(screen.queryByText('Cuscuz × Pamonha')).toBeNull();
     });
   });
 
-  it('disables Só Meus Pares when empty and plays exclusively with custom pairs when enabled', async () => {
+  it('draws user-added pairs directly from the unified bank during matches while preserving setup draft names', async () => {
     const store = createMemoryKeyValueStore();
-    const random = createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.0]);
+    // 0.9 picks index 1 (the newly added pair ['Cuscuz', 'Tapioca']) from the unified pool [Café/Chá, Cuscuz/Tapioca]
+    const random = createSequenceRandomSource([0.9, 0.0, 0.99, 0.99, 0.0]);
 
     renderInSetup({ random, store });
 
-    const customOnlyRadio = screen.getByRole('radio', { name: /Só Meus Pares/ });
-    expect(customOnlyRadio.props.accessibilityState.disabled).toBe(true);
-    expect(
-      screen.getByText(
-        'Cadastre pares em "Palavras" para jogar só com Meus Pares.',
-      ),
-    ).toBeTruthy();
+    // No deck/category selector on Nova Sessão
+    expect(screen.queryByText('BARALHO DE PALAVRAS')).toBeNull();
+    expect(screen.queryByText(/Meus Pares/i)).toBeNull();
 
     // Enter player names BEFORE navigating back to Home and Palavras
     addPlayers(['Ana', 'Beto', 'Caio']);
     expect(screen.getByText('3/16')).toBeTruthy();
     expect(screen.getByText('CIVIS: 2')).toBeTruthy();
 
-    // Add a custom pair via Home -> Palavras and return to setup
+    // Add a pair via Home -> Palavras and return to setup
     fireEvent.press(screen.getByText('← Início'));
     fireEvent.press(screen.getByText('📚 Palavras'));
     fireEvent.changeText(screen.getByLabelText('Primeira palavra'), 'Cuscuz');
@@ -661,16 +648,9 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('Beto')).toBeTruthy();
     expect(screen.getByText('Caio')).toBeTruthy();
 
-    // Select Só Meus Pares
-    const enabledCustomRadio = screen.getByRole('radio', {
-      name: /Só Meus Pares/,
-    });
-    expect(enabledCustomRadio.props.accessibilityState.disabled).toBe(false);
-    fireEvent.press(enabledCustomRadio);
-
     fireEvent.press(screen.getByText('Começar Partida!'));
 
-    // First player must receive word from Meus Pares ('Cuscuz'), not 'Café'
+    // First player receives word from the newly added pair ('Cuscuz') directly from the unified bank
     fireEvent.press(screen.getByText('Ver minha palavra'));
     expect(screen.getByText('Cuscuz')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
@@ -727,7 +707,6 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     fireEvent.press(screen.getByText('📚 Palavras'));
 
     expect(screen.getByText('Usados no histórico: 1/2')).toBeTruthy();
-    fireEvent.press(screen.getByText('Padrão (2)'));
     expect(screen.getByText('USADO')).toBeTruthy();
     expect(screen.getByText('LIVRE')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Reiniciar histórico'));
