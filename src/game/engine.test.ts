@@ -249,6 +249,40 @@ describe('startMatch and secret word reveal flow', () => {
     expect(round2.roundNumber).toBe(2);
     expect(round2.startingPlayerId).toBe(aluadoId);
   });
+
+  it('includes Aluado in the Round 1 starter draw when allowAluadoFirstRoundStart is true', () => {
+    // 5 players: 3 Civis, 1 Desenrolado, 1 Aluado. With 0.99 shuffle, Aluado stays at index 4 ('Eva').
+    const baseMatch = startMatch({
+      playerNames: ['Ana', 'Beto', 'Caio', 'Duda', 'Eva'],
+      allowAluadoFirstRoundStart: true,
+      wordPairs: samplePairs,
+      random: createSequenceRandomSource([0.0, 0.0, 0.99, 0.99, 0.99, 0.99]),
+    });
+
+    let beforeLastHide: MatchState = baseMatch;
+    for (let i = 0; i < 4; i += 1) {
+      beforeLastHide = revealCurrentPlayerWord(beforeLastHide);
+      beforeLastHide = hideAndAdvanceReveal(
+        beforeLastHide,
+        createSequenceRandomSource([0.0]),
+      );
+    }
+    beforeLastHide = revealCurrentPlayerWord(beforeLastHide);
+
+    const aluadoId = baseMatch.players.find((p) => p.role === 'aluado')!.id;
+
+    // 0.99 * 5 = 4 -> index 4 ('Eva', the Aluado)
+    const round1WithAluado = hideAndAdvanceReveal(
+      beforeLastHide,
+      createSequenceRandomSource([0.99]),
+    );
+    expect(round1WithAluado.phase).toBe('round');
+    if (round1WithAluado.phase !== 'round') {
+      throw new Error('Expected round phase');
+    }
+    expect(round1WithAluado.roundNumber).toBe(1);
+    expect(round1WithAluado.startingPlayerId).toBe(aluadoId);
+  });
 });
 
 describe('isAluadoGuessCorrect', () => {

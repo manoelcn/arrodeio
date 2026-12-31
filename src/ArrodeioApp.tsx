@@ -101,13 +101,18 @@ export function ArrodeioApp({
     setPendingMissedGuess(null);
   };
 
-  const handleStartMatch = (playerNames: string[], roleCounts: RoleCounts) => {
+  const handleStartMatch = (
+    playerNames: string[],
+    roleCounts: RoleCounts,
+    allowAluadoFirstRoundStart: boolean,
+  ) => {
     resetMatchInterstitials();
     const prepared = deck.prepareDraw();
     const nextMatch = session.beginMatch(
       playerNames,
       roleCounts,
       prepared.availablePairs,
+      allowAluadoFirstRoundStart,
     );
     deck.commitDrawnPair(prepared.baseUsedPairIds, nextMatch.wordPairId);
   };
@@ -133,8 +138,9 @@ export function ArrodeioApp({
   const handleBackToHomeFromSetup = (
     draftNames: string[],
     currentRoleCounts: RoleCounts,
+    allowAluadoFirstRoundStart: boolean,
   ) => {
-    session.saveDraft(draftNames, currentRoleCounts);
+    session.saveDraft(draftNames, currentRoleCounts, allowAluadoFirstRoundStart);
     navigatePreMatch('home', 'back');
   };
 
@@ -216,6 +222,9 @@ export function ArrodeioApp({
           <SessionSetupScreen
             initialNames={session.sessionNames}
             initialRoleCounts={session.draftRoleCounts}
+            initialAllowAluadoFirstRoundStart={
+              session.allowAluadoFirstRoundStart
+            }
             scoreboard={session.scoreboard}
             onBackToHome={handleBackToHomeFromSetup}
             onStartMatch={handleStartMatch}

@@ -1021,4 +1021,65 @@ describe('ArrodeioApp — fluxo completo de Partida', () => {
     expect(screen.getByText('NOVA SESSÃO')).toBeTruthy();
     expect(screen.queryByText('Café')).toBeNull();
   });
+
+  it('controls whether the Aluado can start Round 1 via setup checkbox and persists the preference', async () => {
+    const store = createMemoryKeyValueStore();
+    // 5 players: Ana/Beto/Caio=Civil, Duda=Desenrolado, Eva=Aluado (with 0.99 shuffle).
+    // Round 1 starter draw uses 0.99:
+    // - when unchecked (4 eligible starters): index 3 -> 'Duda'
+    // - when checked (5 eligible starters): index 4 -> 'Eva' (Aluado)
+    const random = createSequenceRandomSource([
+      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99,
+      0.0, 0.0, 0.99, 0.99, 0.99, 0.99, 0.99,
+    ]);
+
+    const firstMount = renderInSetup({ random, store });
+    addPlayers(['Ana', 'Beto', 'Caio', 'Duda', 'Eva']);
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Aluado pode começar a 1ª rodada',
+    });
+    expect(checkbox.props.accessibilityState).toEqual({ checked: false });
+
+    // Match 1 with option unchecked -> Duda starts Round 1, never Eva (Aluado)
+    fireEvent.press(screen.getByText('Começar Partida!'));
+    completeWordReveal(5);
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
+    expect(screen.getAllByText('Duda')).toHaveLength(2);
+    expect(screen.getAllByText('Eva')).toHaveLength(1);
+
+    // Abandon back to setup, enable the option, and start Match 2 -> Eva (Aluado) starts Round 1
+    fireEvent.press(screen.getByRole('button', { name: 'Sair' }));
+    fireEvent.press(screen.getByText('Abandonar'));
+
+    fireEvent.press(
+      screen.getByRole('checkbox', {
+        name: 'Aluado pode começar a 1ª rodada',
+      }),
+    );
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'Aluado pode começar a 1ª rodada',
+      }).props.accessibilityState,
+    ).toEqual({ checked: true });
+
+    fireEvent.press(screen.getByText('Começar Partida!'));
+    completeWordReveal(5);
+    expect(screen.getByText('RODADA 01')).toBeTruthy();
+    expect(screen.getAllByText('Eva')).toHaveLength(2);
+    expect(screen.getAllByText('Duda')).toHaveLength(1);
+
+    // Reopen app -> persisted preference stays checked
+    firstMount.unmount();
+    render(<ArrodeioApp wordPairs={TEST_WORD_PAIRS} store={store} />);
+    openNewSession();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('checkbox', {
+          name: 'Aluado pode começar a 1ª rodada',
+        }).props.accessibilityState,
+      ).toEqual({ checked: true });
+    });
+  });
 });

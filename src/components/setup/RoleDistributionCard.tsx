@@ -75,7 +75,9 @@ interface RoleDistributionCardProps {
   readonly roleCounts: RoleCounts;
   readonly civilCount: number;
   readonly roleValidation: RoleDistributionValidationResult;
+  readonly allowAluadoFirstRoundStart: boolean;
   readonly onAdjustRole: (role: 'desenrolados' | 'aluados', delta: -1 | 1) => void;
+  readonly onToggleAllowAluadoFirstRoundStart: () => void;
 }
 
 export function RoleDistributionCard({
@@ -83,7 +85,9 @@ export function RoleDistributionCard({
   roleCounts,
   civilCount,
   roleValidation,
+  allowAluadoFirstRoundStart,
   onAdjustRole,
+  onToggleAllowAluadoFirstRoundStart,
 }: RoleDistributionCardProps) {
   const safeCivilCount = Math.max(0, civilCount);
 
@@ -118,6 +122,38 @@ export function RoleDistributionCard({
         onDecrement={() => onAdjustRole('aluados', -1)}
         onIncrement={() => onAdjustRole('aluados', 1)}
       />
+
+      <View style={styles.optionDivider} />
+
+      <TactilePressable
+        style={styles.optionRow}
+        pressedStyle={styles.optionRowPressed}
+        pressTranslateY={1}
+        pressScale={0.99}
+        onPress={onToggleAllowAluadoFirstRoundStart}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: allowAluadoFirstRoundStart }}
+        accessibilityLabel="Aluado pode começar a 1ª rodada"
+      >
+        <View
+          style={[
+            styles.checkbox,
+            allowAluadoFirstRoundStart && styles.checkboxChecked,
+          ]}
+        >
+          {allowAluadoFirstRoundStart ? (
+            <Text style={styles.checkboxMark}>✓</Text>
+          ) : null}
+        </View>
+        <View style={styles.optionCopy}>
+          <Text style={styles.optionTitle}>
+            Aluado pode começar a 1ª rodada
+          </Text>
+          <Text style={styles.optionHint}>
+            Quando ativo, o Aluado entra no sorteio de quem fala primeiro.
+          </Text>
+        </View>
+      </TactilePressable>
 
       {playerCount >= 3 && !roleValidation.valid ? (
         <ErrorBanner
@@ -214,5 +250,55 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.4,
+  },
+  optionDivider: {
+    height: 1.5,
+    backgroundColor: 'rgba(31, 22, 41, 0.12)',
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    paddingVertical: 4,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+  },
+  optionRowPressed: {
+    backgroundColor: theme.colors.surfaceMuted,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    marginTop: 1,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: theme.colors.aluado,
+  },
+  checkboxMark: {
+    fontFamily: theme.fonts.sansExtraBold,
+    fontSize: 13,
+    lineHeight: 15,
+    color: theme.colors.primaryText,
+  },
+  optionCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  optionTitle: {
+    fontFamily: theme.fonts.sansBold,
+    fontSize: 13,
+    color: theme.colors.ink,
+  },
+  optionHint: {
+    fontFamily: theme.fonts.sansMedium,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: theme.colors.textSecondary,
   },
 });

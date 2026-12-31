@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyValueStore } from '../boundaries/keyValueStore';
 import type { RandomSource } from '../boundaries/randomSource';
 import {
@@ -17,7 +17,9 @@ import type {
   WordPair,
 } from '../game/types';
 import {
+  loadAllowAluadoFirstRoundStart,
   loadLastSessionNames,
+  saveAllowAluadoFirstRoundStart,
   saveLastSessionNames,
 } from '../storage/sessionStorage';
 
@@ -26,6 +28,9 @@ export function useSessionMatch(store: KeyValueStore, random: RandomSource) {
   const [draftRoleCounts, setDraftRoleCounts] = useState<RoleCounts | null>(
     null,
   );
+  const [allowAluadoFirstRoundStart, setAllowAluadoFirstRoundStart] =
+    useState(false);
+  const hasEditedAllowAluadoRef = useRef(false);
   const [scoreboard, setScoreboard] = useState<ScoreboardEntry[]>([]);
   const [match, setMatch] = useState<MatchState | null>(null);
 
@@ -39,6 +44,15 @@ export function useSessionMatch(store: KeyValueStore, random: RandomSource) {
         setSessionNames((current) =>
           current.length === 0 ? loadedNames : current,
         );
+      })
+      .catch(() => {});
+
+    void loadAllowAluadoFirstRoundStart(store)
+      .then((loadedAllowed) => {
+        if (!active || hasEditedAllowAluadoRef.current) {
+          return;
+        }
+        setAllowAluadoFirstRoundStart(loadedAllowed);
       })
       .catch(() => {});
 
@@ -58,14 +72,21 @@ export function useSessionMatch(store: KeyValueStore, random: RandomSource) {
     playerNames: string[],
     roleCounts: RoleCounts,
     availablePairs: readonly WordPair[],
+    allowAluadoStart = false,
   ) => {
+    hasEditedAllowAluadoRef.current = true;
     setSessionNames(playerNames);
     setDraftRoleCounts(null);
+    setAllowAluadoFirstRoundStart(allowAluadoStart);
     void saveLastSessionNames(store, playerNames).catch(() => {});
+    void saveAllowAluadoFirstRoundStart(store, allowAluadoStart).catch(
+      () => {},
+    );
 
     const nextMatch = startMatch({
       playerNames,
       roleCounts,
+      allowAluadoFirstRoundStart: allowAluadoStart,
       wordPairs: availablePairs,
       random,
     });
@@ -73,9 +94,15 @@ export function useSessionMatch(store: KeyValueStore, random: RandomSource) {
     return nextMatch;
   };
 
-  const saveDraft = (draftNames: string[], currentRoleCounts: RoleCounts) => {
+  const saveDraft = (
+    draftNames: string[],
+    currentRoleCounts: RoleCounts,
+    allowAluadoStart: boolean,
+  ) => {
+    hasEditedAllowAluadoRef.current = true;
     setSessionNames(draftNames);
     setDraftRoleCounts(currentRoleCounts);
+    setAllowAluadoFirstRoundStart(allowAluadoStart);
   };
 
   const revealWord = () => {
@@ -120,6 +147,7 @@ export function useSessionMatch(store: KeyValueStore, random: RandomSource) {
   return {
     sessionNames,
     draftRoleCounts,
+    allowAluadoFirstRoundStart,
     scoreboard,
     match,
     beginMatch,

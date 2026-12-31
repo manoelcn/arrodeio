@@ -1,7 +1,10 @@
 import { createMemoryKeyValueStore } from '../boundaries/keyValueStore';
 import {
+  ALLOW_ALUADO_FIRST_ROUND_START_KEY,
   LAST_SESSION_NAMES_KEY,
+  loadAllowAluadoFirstRoundStart,
   loadLastSessionNames,
+  saveAllowAluadoFirstRoundStart,
   saveLastSessionNames,
 } from './sessionStorage';
 
@@ -49,5 +52,22 @@ describe('sessionStorage (KeyValueStore boundary)', () => {
       [LAST_SESSION_NAMES_KEY]: JSON.stringify({ names: ['Ana'] }),
     });
     expect(await loadLastSessionNames(wrongTypeStore)).toEqual([]);
+  });
+
+  it('defaults allowAluadoFirstRoundStart to false and persists true/false values', async () => {
+    const store = createMemoryKeyValueStore();
+
+    expect(await loadAllowAluadoFirstRoundStart(store)).toBe(false);
+
+    await saveAllowAluadoFirstRoundStart(store, true);
+    expect(await loadAllowAluadoFirstRoundStart(store)).toBe(true);
+
+    await saveAllowAluadoFirstRoundStart(store, false);
+    expect(await loadAllowAluadoFirstRoundStart(store)).toBe(false);
+
+    const invalidStore = createMemoryKeyValueStore({
+      [ALLOW_ALUADO_FIRST_ROUND_START_KEY]: 'unexpected',
+    });
+    expect(await loadAllowAluadoFirstRoundStart(invalidStore)).toBe(false);
   });
 });
