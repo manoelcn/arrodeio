@@ -53,7 +53,7 @@ Em cada **Partida**, o aplicativo sorteia um **Par de Palavras** relacionadas (c
 
 ## 🕹️ Como jogar
 
-1. **Monte a galera:** cadastre de 3 a 16 jogadores, ajuste os papéis se quiser e escolha o baralho (*Todos* ou *Só Meus Pares*).
+1. **Monte a galera:** cadastre de 3 a 16 jogadores e ajuste os papéis se quiser.
 2. **Passe o celular em segredo:** cada pessoa revela sua palavra (Civis e Desenrolados não sabem qual papel pegaram; apenas o Aluado sabe que está sem palavra).
 3. **Dê sua dica:** o app sorteia quem começa e a galera segue dando uma dica curta sobre sua palavra.
 4. **Vote e revele:** a galera decide abertamente quem eliminar. Se sair um Aluado, ele ganha a chance de virar o jogo no **Palpite do Aluado**!
@@ -64,8 +64,7 @@ Em cada **Partida**, o aplicativo sorteia um **Par de Palavras** relacionadas (c
 
 - **100% offline, um único aparelho:** feito para jogar com a galera em qualquer lugar, sem depender de conexão.
 - **De 3 a 16 jogadores:** sugestão automática de papéis conforme o tamanho do grupo, com ajuste manual.
-- **90 Pares Padrão em PT-BR:** palavras do dia a dia brasileiro sem lado fixo (o app sorteia qual vai para Civis e qual vai para Desenrolados).
-- **Meus Pares:** crie, edite e gerencie seus próprios Pares de Palavras salvos localmente no aparelho.
+- **Banco único de 125+ Pares de Palavras em PT-BR:** palavras do dia a dia brasileiro sem lado fixo (o app sorteia qual vai para Civis e qual vai para Desenrolados), onde qualquer par novo cadastrado pela galera entra direto no banco e fica salvo localmente no aparelho.
 - **Sessão e Placar contínuos:** jogue várias Partidas seguidas mantendo os nomes cadastrados e o Placar acumulado.
 - **Votação com desempate:** suporte a segundo turno automático quando a votação da galera empata.
 
@@ -130,7 +129,7 @@ arrodeio/
 ├── src/
 │   ├── boundaries/       # Abstrações testáveis (armazenamento e aleatoriedade)
 │   ├── components/       # Componentes reutilizáveis da interface
-│   ├── game/             # Motor puro de regras, Placar e 90 Pares Padrão
+│   ├── game/             # Motor puro de regras, Placar e 125 Pares de Palavras embutidos
 │   ├── hooks/            # Hooks de estado da Sessão, Partida e Pares de Palavras
 │   ├── screens/          # Telas do fluxo completo do jogo
 │   ├── storage/          # Persistência local via AsyncStorage
@@ -152,7 +151,7 @@ arrodeio/
 
 ## 🤝 Como contribuir
 
-Contribuições são muito bem-vindas — seja adicionando novos Pares Padrão, melhorando acessibilidade, corrigindo bugs ou enviando melhorias no código!
+Contribuições são muito bem-vindas — seja adicionando novos Pares de Palavras, melhorando acessibilidade, corrigindo bugs ou enviando melhorias no código!
 
 1. Faça um fork do projeto.
 2. Crie uma branch curta a partir da `main` seguindo o padrão `tipo/descricao` (ex.: `feat/novos-pares-nordeste`).

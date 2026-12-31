@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { KeyValueStore } from '../boundaries/keyValueStore';
-import type { WordPair, WordPairDeckFilter } from '../game/types';
+import type { WordPair } from '../game/types';
 import type { WordPairActionResult } from '../screens/WordPairsScreen';
 import {
   addCustomWordPair,
   appendUsedWordPairId,
   countUsedWordPairsInPool,
   deleteCustomWordPair,
-  getActiveWordPairPool,
+  getAllWordPairs,
   loadCustomWordPairs,
   loadUsedWordPairIds,
   prepareWordPairsForDraw,
@@ -22,7 +22,6 @@ export function useWordPairs(
 ) {
   const [customPairs, setCustomPairs] = useState<WordPair[]>([]);
   const [usedPairIds, setUsedPairIds] = useState<string[]>([]);
-  const [deckFilter, setDeckFilter] = useState<WordPairDeckFilter>('all');
 
   useEffect(() => {
     let active = true;
@@ -52,11 +51,8 @@ export function useWordPairs(
     };
   }, [store]);
 
-  const effectiveDeckFilter: WordPairDeckFilter =
-    customPairs.length === 0 ? 'all' : deckFilter;
-
   const allPairs = useMemo(
-    () => [...defaultPairs, ...customPairs],
+    () => getAllWordPairs(defaultPairs, customPairs),
     [defaultPairs, customPairs],
   );
 
@@ -65,16 +61,12 @@ export function useWordPairs(
     [allPairs, usedPairIds],
   );
 
-  const prepareDraw = () => {
-    const activePool = getActiveWordPairPool(
-      defaultPairs,
-      customPairs,
-      effectiveDeckFilter,
-    );
-    return prepareWordPairsForDraw(activePool, usedPairIds);
-  };
+  const prepareDraw = () => prepareWordPairsForDraw(allPairs, usedPairIds);
 
-  const commitDrawnPair = (baseUsedPairIds: readonly string[], drawnPairId: string) => {
+  const commitDrawnPair = (
+    baseUsedPairIds: readonly string[],
+    drawnPairId: string,
+  ) => {
     const nextUsedIds = appendUsedWordPairId(baseUsedPairIds, drawnPairId);
     setUsedPairIds(nextUsedIds);
     void saveUsedWordPairIds(store, nextUsedIds).catch(() => {});
@@ -107,9 +99,6 @@ export function useWordPairs(
     const nextPairs = await deleteCustomWordPair(store, id);
     setCustomPairs(nextPairs);
     setUsedPairIds((current) => current.filter((usedId) => usedId !== id));
-    if (nextPairs.length === 0) {
-      setDeckFilter('all');
-    }
   };
 
   const resetHistory = async (): Promise<void> => {
@@ -119,10 +108,8 @@ export function useWordPairs(
 
   return {
     customPairs,
-    effectiveDeckFilter,
     usedPairIds,
     usedPairCount,
-    setDeckFilter,
     prepareDraw,
     commitDrawnPair,
     addPair,

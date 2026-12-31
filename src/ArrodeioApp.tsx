@@ -182,10 +182,6 @@ export function ArrodeioApp({
           initialNames={session.sessionNames}
           initialRoleCounts={session.draftRoleCounts}
           scoreboard={session.scoreboard}
-          deckFilter={deck.effectiveDeckFilter}
-          defaultPairsCount={wordPairs.length}
-          customPairsCount={deck.customPairs.length}
-          onChangeDeckFilter={deck.setDeckFilter}
           onBackToHome={handleBackToHomeFromSetup}
           onStartMatch={handleStartMatch}
         />

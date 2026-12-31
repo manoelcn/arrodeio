@@ -10,7 +10,6 @@ import {
 import { PrimaryButton } from '../components/PrimaryButton';
 import { RoleDistributionCard } from '../components/setup/RoleDistributionCard';
 import { ScoreboardCard } from '../components/setup/ScoreboardCard';
-import { WordPairDeckCard } from '../components/setup/WordPairDeckCard';
 import {
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -23,21 +22,13 @@ import {
   ROLE_DISTRIBUTION_ERROR_TEXT,
 } from '../game/labels';
 import { normalizePlayerKey } from '../game/normalizeWord';
-import type {
-  RoleCounts,
-  ScoreboardEntry,
-  WordPairDeckFilter,
-} from '../game/types';
+import type { RoleCounts, ScoreboardEntry } from '../game/types';
 import { theme } from '../theme/theme';
 
 interface SessionSetupScreenProps {
   readonly initialNames: readonly string[];
   readonly initialRoleCounts?: RoleCounts | null;
   readonly scoreboard?: readonly ScoreboardEntry[];
-  readonly deckFilter: WordPairDeckFilter;
-  readonly defaultPairsCount: number;
-  readonly customPairsCount: number;
-  readonly onChangeDeckFilter: (filter: WordPairDeckFilter) => void;
   readonly onBackToHome?: (
     draftNames: string[],
     draftRoleCounts: RoleCounts,
@@ -49,10 +40,6 @@ export function SessionSetupScreen({
   initialNames,
   initialRoleCounts = null,
   scoreboard = [],
-  deckFilter,
-  defaultPairsCount,
-  customPairsCount,
-  onChangeDeckFilter,
   onBackToHome,
   onStartMatch,
 }: SessionSetupScreenProps) {
@@ -274,13 +261,6 @@ export function SessionSetupScreen({
           civilCount={civilCount}
           roleValidation={roleValidation}
           onAdjustRole={handleAdjustRole}
-        />
-
-        <WordPairDeckCard
-          deckFilter={deckFilter}
-          defaultPairsCount={defaultPairsCount}
-          customPairsCount={customPairsCount}
-          onChangeDeckFilter={onChangeDeckFilter}
         />
       </ScrollView>
 

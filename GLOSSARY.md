@@ -43,13 +43,5 @@ _Avoid_: Ranking, tabela
 ### Palavras
 
 **Par de Palavras**:
-Duas palavras relacionadas em português do Brasil sem lado fixo; no início de cada **Partida**, o aplicativo sorteia qual vai para os **Civis** e qual vai para os **Desenrolados**.
-_Avoid_: Carta, tema, dupla
-
-**Pares Padrão**:
-Conjunto de **Pares de Palavras** embutido no aplicativo.
-_Avoid_: Baralho oficial, lista fixa
-
-**Meus Pares**:
-**Pares de Palavras** adicionados pela pessoa usuária e salvos localmente no aparelho.
-_Avoid_: Pares customizados, banco pessoal
+Duas palavras relacionadas em português do Brasil sem lado fixo; no início de cada **Partida**, o aplicativo sorteia qual vai para os **Civis** e qual vai para os **Desenrolados**. Todos os pares — embutidos ou adicionados pela pessoa usuária — convivem em um único banco de palavras.
+_Avoid_: Carta, tema, dupla, Meus Pares, Pares Padrão

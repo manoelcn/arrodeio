@@ -7,8 +7,6 @@ export interface WordPair {
   readonly words: readonly [string, string];
 }
 
-export type WordPairDeckFilter = 'all' | 'custom';
-
 export type WordPairValidationError =
   | 'empty_word'
   | 'identical_words'

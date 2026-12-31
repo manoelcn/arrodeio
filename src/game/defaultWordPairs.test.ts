@@ -2,9 +2,12 @@ import { DEFAULT_WORD_PAIRS } from './defaultWordPairs';
 import { normalizeWord } from './normalizeWord';
 
 describe('DEFAULT_WORD_PAIRS', () => {
-  it('contains between 80 and 100 curated pt-BR word pairs', () => {
-    expect(DEFAULT_WORD_PAIRS.length).toBeGreaterThanOrEqual(80);
-    expect(DEFAULT_WORD_PAIRS.length).toBeLessThanOrEqual(100);
+  it('contains 125 curated pt-BR word pairs preserving default-01 through default-90', () => {
+    expect(DEFAULT_WORD_PAIRS.length).toBe(125);
+    const ids = new Set(DEFAULT_WORD_PAIRS.map((pair) => pair.id));
+    for (let i = 1; i <= 90; i += 1) {
+      expect(ids.has(`default-${String(i).padStart(2, '0')}`)).toBe(true);
+    }
   });
 
   it('has unique non-empty ids and two distinct non-empty words per pair', () => {
