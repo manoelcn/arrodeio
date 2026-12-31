@@ -2,6 +2,11 @@
   <img src="assets/icon.png" alt="Arrodeio" width="120" />
 
   <h1>Arrodeio</h1>
+
+  <p>
+    <a href="https://manoelcn.github.io/arrodeio/">🌐 Site oficial</a> •
+    <a href="https://github.com/manoelcn/arrodeio/releases/latest">🤖 Baixar APK (Android)</a>
+  </p>
 </div>
 
 ## 📖 Sobre o projeto
@@ -47,15 +52,15 @@ Em cada **Partida**, o aplicativo sorteia um **Par de Palavras** relacionadas (c
 | <img src="assets/sprites/desenrolado.svg" alt="Desenrolado" width="32" /> | **Desenrolado** | Uma palavra parecida com a dos Civis, sem saber qual é o seu papel. | Sobreviver até ser o único grupo capaz de vencer. | **+10** |
 | <img src="assets/sprites/aluado.svg" alt="Aluado" width="32" /> | **Aluado** | Nenhuma palavra — sabe que é Aluado desde o início. | Sobreviver ou acertar a palavra dos Civis no **Palpite do Aluado**. | **+6** |
 
-> **Palpite do Aluado:** sempre que um Aluado é eliminado, ele tem uma chance de digitar a palavra dos Civis no aparelho. Se acertar, leva a vitória na hora.
+> **Palpite do Aluado:** sempre que um Aluado é eliminado — ou em um duelo final 1×1 contra um Desenrolado sem Civis vivos —, ele tem uma chance de digitar a palavra dos Civis no aparelho. Se acertar, leva a vitória na hora.
 
 ---
 
 ## 🕹️ Como jogar
 
-1. **Monte a galera:** cadastre de 3 a 16 jogadores e ajuste os papéis se quiser.
+1. **Monte a galera:** cadastre de 3 a 16 jogadores e ajuste os papéis (e se o Aluado pode começar a 1ª Rodada) como preferir.
 2. **Passe o celular em segredo:** cada pessoa revela sua palavra (Civis e Desenrolados não sabem qual papel pegaram; apenas o Aluado sabe que está sem palavra).
-3. **Dê sua dica:** o app sorteia quem começa e a galera segue dando uma dica curta sobre sua palavra.
+3. **Dê sua dica:** o app sorteia quem começa e a galera segue dando uma dica curta sobre sua palavra — quem esquecer pode consultar a própria palavra novamente em segredo durante a Rodada.
 4. **Vote e revele:** a galera decide abertamente quem eliminar. Se sair um Aluado, ele ganha a chance de virar o jogo no **Palpite do Aluado**!
 
 ---
@@ -63,10 +68,11 @@ Em cada **Partida**, o aplicativo sorteia um **Par de Palavras** relacionadas (c
 ## ✨ Funcionalidades
 
 - **100% offline, um único aparelho:** feito para jogar com a galera em qualquer lugar, sem depender de conexão.
-- **De 3 a 16 jogadores:** sugestão automática de papéis conforme o tamanho do grupo, com ajuste manual.
-- **Banco único de 125+ Pares de Palavras em PT-BR:** palavras do dia a dia brasileiro sem lado fixo (o app sorteia qual vai para Civis e qual vai para Desenrolados), onde qualquer par novo cadastrado pela galera entra direto no banco e fica salvo localmente no aparelho.
+- **De 3 a 16 jogadores:** sugestão automática de papéis conforme o tamanho do grupo, com ajuste manual e opção de permitir ou impedir que o Aluado comece a 1ª Rodada.
+- **Banco único de 125+ Pares de Palavras em PT-BR:** palavras do dia a dia brasileiro sem lado fixo (o app sorteia qual vai para Civis e qual vai para Desenrolados), com a lista oculta por padrão para evitar spoilers e cadastro local de novos pares direto no aparelho.
+- **Reconsulta secreta na Rodada:** esqueceu sua palavra no meio do debate? Qualquer jogador vivo pode rever sua palavra ou papel em segredo durante a Rodada.
 - **Sessão e Placar contínuos:** jogue várias Partidas seguidas mantendo os nomes cadastrados e o Placar acumulado.
-- **Votação com desempate:** suporte a segundo turno automático quando a votação da galera empata.
+- **Votação com desempate:** suporte a segundo turno quando a votação da galera empata, além de registro de empate sem eliminação.
 
 ---
 
