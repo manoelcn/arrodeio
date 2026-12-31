@@ -70,7 +70,7 @@ export function MatchSummaryScreen({
           contentStyle={styles.winnerBanner}
         >
           <View style={styles.winnerSpriteFrame}>
-            <PixelSprite name={match.winner} size={64} />
+            <PixelSprite name={match.winner} size={64} animate="bob" />
           </View>
           <Text style={styles.winnerTitle}>{winnerTitle}</Text>
           <Text style={styles.reasonText}>{reasonText}</Text>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ROLE_DISTRIBUTION_ERROR_TEXT } from '../../game/labels';
 import type {
   RoleCounts,
@@ -8,6 +8,7 @@ import type {
 import { theme } from '../../theme/theme';
 import { CordelCard } from '../CordelCard';
 import { ErrorBanner } from '../ErrorBanner';
+import { TactilePressable } from '../TactilePressable';
 
 interface RoleStepperRowProps {
   readonly label: string;
@@ -34,38 +35,36 @@ function RoleStepperRow({
         <Text style={styles.roleName}>{label}</Text>
       </View>
       <View style={styles.stepper}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.stepperButton,
-            !canDecrement && styles.buttonDisabled,
-            pressed && canDecrement && styles.buttonPressed,
-          ]}
+        <TactilePressable
+          style={[styles.stepperButton, !canDecrement && styles.buttonDisabled]}
+          pressedStyle={styles.buttonPressed}
+          pressTranslateY={1.5}
+          pressScale={0.92}
           onPress={onDecrement}
           disabled={!canDecrement}
           accessibilityRole="button"
           accessibilityLabel={`Diminuir ${label}`}
         >
           <Text style={styles.stepperButtonText}>−</Text>
-        </Pressable>
+        </TactilePressable>
         <Text
           style={styles.stepperValue}
           accessibilityLabel={`Quantidade de ${label}: ${value}`}
         >
           {value}
         </Text>
-        <Pressable
-          style={({ pressed }) => [
-            styles.stepperButton,
-            !canIncrement && styles.buttonDisabled,
-            pressed && canIncrement && styles.buttonPressed,
-          ]}
+        <TactilePressable
+          style={[styles.stepperButton, !canIncrement && styles.buttonDisabled]}
+          pressedStyle={styles.buttonPressed}
+          pressTranslateY={1.5}
+          pressScale={0.92}
           onPress={onIncrement}
           disabled={!canIncrement}
           accessibilityRole="button"
           accessibilityLabel={`Aumentar ${label}`}
         >
           <Text style={styles.stepperButtonText}>+</Text>
-        </Pressable>
+        </TactilePressable>
       </View>
     </View>
   );

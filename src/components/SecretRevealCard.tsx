@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import type { MatchPlayer } from '../game/types';
+import { motion } from '../theme/motion';
 import { theme } from '../theme/theme';
 import { CordelCard } from './CordelCard';
 import { PixelSprite } from './PixelSprite';
@@ -17,15 +18,52 @@ export function SecretRevealCard({
   wordHelperText,
 }: SecretRevealCardProps) {
   const isAluadoVisible = isWordVisible && player.role === 'aluado';
+  const hasMountedRef = useRef(false);
+  const revealAnim = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    revealAnim.setValue(0);
+    const animation = Animated.spring(revealAnim, {
+      toValue: 1,
+      ...motion.spring.pop,
+    });
+    animation.start();
+    return () => {
+      animation.stop();
+    };
+  }, [isWordVisible, revealAnim]);
+
+  const cardScale = revealAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.94, 1],
+  });
+  const cardTranslateY = revealAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [10, 0],
+  });
+  const cardOpacity = revealAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.35, 1],
+  });
 
   return (
-    <CordelCard
-      size="md"
-      backgroundColor={
-        isAluadoVisible ? theme.colors.night : theme.colors.surface
-      }
-      contentStyle={styles.cardContent}
+    <Animated.View
+      style={{
+        opacity: cardOpacity,
+        transform: [{ translateY: cardTranslateY }, { scale: cardScale }],
+      }}
     >
+      <CordelCard
+        size="md"
+        backgroundColor={
+          isAluadoVisible ? theme.colors.night : theme.colors.surface
+        }
+        contentStyle={styles.cardContent}
+      >
       {!isWordVisible ? (
         <>
           <View style={styles.passSpriteBox}>
@@ -70,7 +108,8 @@ export function SecretRevealCard({
           <Text style={styles.helperText}>{wordHelperText}</Text>
         </>
       )}
-    </CordelCard>
+      </CordelCard>
+    </Animated.View>
   );
 }
 

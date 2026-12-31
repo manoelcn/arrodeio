@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme/theme';
+import { TactilePressable } from './TactilePressable';
 
 interface MatchTopBarProps {
   readonly badgeLabel: string;
@@ -26,28 +27,26 @@ export function MatchTopBar({
       </View>
 
       <View style={styles.topActions}>
-        <Pressable
+        <TactilePressable
           onPress={onOpenHowToPlay}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.topActionButton,
-            styles.helpButton,
-            pressed && styles.buttonPressed,
-          ]}
+          style={[styles.topActionButton, styles.helpButton]}
+          pressedStyle={styles.buttonPressed}
+          pressTranslateY={1.5}
+          pressScale={0.95}
         >
           <Text style={[styles.topActionText, styles.helpText]}>❓ Ajuda</Text>
-        </Pressable>
-        <Pressable
+        </TactilePressable>
+        <TactilePressable
           onPress={onAbandonMatch}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.topActionButton,
-            styles.exitButton,
-            pressed && styles.buttonPressed,
-          ]}
+          style={[styles.topActionButton, styles.exitButton]}
+          pressedStyle={styles.buttonPressed}
+          pressTranslateY={1.5}
+          pressScale={0.95}
         >
           <Text style={[styles.topActionText, styles.exitText]}>Sair</Text>
-        </Pressable>
+        </TactilePressable>
       </View>
     </View>
   );

@@ -1,7 +1,9 @@
-import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Modal, StyleSheet, Text, View } from 'react-native';
+import { motion } from '../theme/motion';
 import { theme } from '../theme/theme';
 import { CordelCard } from './CordelCard';
+import { TactilePressable } from './TactilePressable';
 
 interface ConfirmModalProps {
   readonly visible: boolean;
@@ -26,6 +28,33 @@ export function ConfirmModal({
   onCancel,
   onConfirm,
 }: ConfirmModalProps) {
+  const cardAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!visible) {
+      cardAnim.setValue(0);
+      return;
+    }
+    cardAnim.setValue(0);
+    const animation = Animated.spring(cardAnim, {
+      toValue: 1,
+      ...motion.spring.pop,
+    });
+    animation.start();
+    return () => {
+      animation.stop();
+    };
+  }, [visible, cardAnim]);
+
+  const cardScale = cardAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.92, 1],
+  });
+  const cardTranslateY = cardAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [16, 0],
+  });
+
   return (
     <Modal
       visible={visible}
@@ -34,49 +63,61 @@ export function ConfirmModal({
       onRequestClose={onCancel}
     >
       <View style={styles.modalOverlay}>
-        <CordelCard
-          size="md"
-          backgroundColor={theme.colors.background}
-          style={styles.modalCardWrapper}
-          contentStyle={styles.modalCard}
+        <Animated.View
+          style={[
+            styles.modalCardWrapper,
+            {
+              opacity: cardAnim,
+              transform: [{ translateY: cardTranslateY }, { scale: cardScale }],
+            },
+          ]}
         >
-          {showWarningIcon ? (
-            <View style={styles.iconBox}>
-              <Text style={styles.iconText}>⚠️</Text>
+          <CordelCard
+            size="md"
+            backgroundColor={theme.colors.background}
+            contentStyle={styles.modalCard}
+          >
+            {showWarningIcon ? (
+              <View style={styles.iconBox}>
+                <Text style={styles.iconText}>⚠️</Text>
+              </View>
+            ) : null}
+
+            <View style={styles.textBlock}>
+              <Text style={styles.modalTitle}>{title}</Text>
+              <Text style={styles.modalBody}>{body}</Text>
             </View>
-          ) : null}
 
-          <View style={styles.textBlock}>
-            <Text style={styles.modalTitle}>{title}</Text>
-            <Text style={styles.modalBody}>{body}</Text>
-          </View>
-
-          <View style={styles.modalActions}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.actionButton,
-                styles.cancelButton,
-                pressed && [styles.actionButtonPressed, styles.cancelButtonPressed],
-              ]}
-              onPress={onCancel}
-              accessibilityRole="button"
-            >
-              <Text style={styles.cancelButtonText}>{cancelLabel}</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.actionButton,
-                styles.confirmButton,
-                tone === 'barro' && styles.confirmButtonBarro,
-                pressed && styles.actionButtonPressed,
-              ]}
-              onPress={onConfirm}
-              accessibilityRole="button"
-            >
-              <Text style={styles.confirmButtonText}>{confirmLabel}</Text>
-            </Pressable>
-          </View>
-        </CordelCard>
+            <View style={styles.modalActions}>
+              <TactilePressable
+                containerStyle={styles.actionButtonSlot}
+                style={[styles.actionButton, styles.cancelButton]}
+                pressedStyle={[styles.actionButtonPressed, styles.cancelButtonPressed]}
+                pressTranslateY={2}
+                pressScale={0.97}
+                onPress={onCancel}
+                accessibilityRole="button"
+              >
+                <Text style={styles.cancelButtonText}>{cancelLabel}</Text>
+              </TactilePressable>
+              <TactilePressable
+                containerStyle={styles.actionButtonSlot}
+                style={[
+                  styles.actionButton,
+                  styles.confirmButton,
+                  tone === 'barro' && styles.confirmButtonBarro,
+                ]}
+                pressedStyle={styles.actionButtonPressed}
+                pressTranslateY={2}
+                pressScale={0.97}
+                onPress={onConfirm}
+                accessibilityRole="button"
+              >
+                <Text style={styles.confirmButtonText}>{confirmLabel}</Text>
+              </TactilePressable>
+            </View>
+          </CordelCard>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -135,8 +176,10 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
     paddingTop: 4,
   },
-  actionButton: {
+  actionButtonSlot: {
     flex: 1,
+  },
+  actionButton: {
     minHeight: 46,
     borderRadius: theme.radius.sm,
     borderWidth: 2,
@@ -148,7 +191,6 @@ const styles = StyleSheet.create({
   },
   actionButtonPressed: {
     borderBottomWidth: 2,
-    transform: [{ translateY: 2 }],
   },
   cancelButton: {
     backgroundColor: theme.colors.surface,
