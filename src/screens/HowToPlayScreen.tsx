@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CordelCard } from '../components/CordelCard';
 import { PixelSprite } from '../components/PixelSprite';
+import { TactilePressable } from '../components/TactilePressable';
 import {
   ALUADO_WIN_POINTS,
   CIVIL_WIN_POINTS,
@@ -17,16 +18,16 @@ export function HowToPlayScreen({ onBack }: HowToPlayScreenProps) {
   return (
     <View style={styles.screen}>
       <View style={styles.topBar}>
-        <Pressable
+        <TactilePressable
           onPress={onBack}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.buttonPressed,
-          ]}
+          style={styles.backButton}
+          pressedStyle={styles.buttonPressed}
+          pressTranslateY={1.5}
+          pressScale={0.95}
         >
           <Text style={styles.backText}>← Início</Text>
-        </Pressable>
+        </TactilePressable>
 
         <Text style={styles.headerTitle}>COMO JOGAR</Text>
 

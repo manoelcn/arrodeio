@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
+  Animated,
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,9 +12,11 @@ import {
   CIVIL_WIN_POINTS,
   DESENROLADO_WIN_POINTS,
 } from '../game/scoreboard';
+import { motion } from '../theme/motion';
 import { theme } from '../theme/theme';
 import { CordelCard } from './CordelCard';
 import { PrimaryButton } from './PrimaryButton';
+import { TactilePressable } from './TactilePressable';
 
 interface HowToPlayModalProps {
   readonly visible: boolean;
@@ -22,9 +24,36 @@ interface HowToPlayModalProps {
 }
 
 export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
+  const cardAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!visible) {
+      cardAnim.setValue(0);
+      return;
+    }
+    cardAnim.setValue(0);
+    const animation = Animated.spring(cardAnim, {
+      toValue: 1,
+      ...motion.spring.pop,
+    });
+    animation.start();
+    return () => {
+      animation.stop();
+    };
+  }, [visible, cardAnim]);
+
   if (!visible) {
     return null;
   }
+
+  const cardScale = cardAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.92, 1],
+  });
+  const cardTranslateY = cardAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [18, 0],
+  });
 
   return (
     <Modal
@@ -34,26 +63,34 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <CordelCard
-          size="md"
-          backgroundColor={theme.colors.background}
-          style={styles.modalWrapper}
-          contentStyle={styles.modalCard}
+        <Animated.View
+          style={[
+            styles.modalWrapper,
+            {
+              opacity: cardAnim,
+              transform: [{ translateY: cardTranslateY }, { scale: cardScale }],
+            },
+          ]}
         >
-          <View style={styles.topBar}>
-            <Text style={styles.headerTitle}>COMO JOGAR</Text>
-            <Pressable
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Fechar"
-              style={({ pressed }) => [
-                styles.closeButton,
-                pressed && styles.closeButtonPressed,
-              ]}
-            >
-              <Text style={styles.closeButtonText}>✕</Text>
-            </Pressable>
-          </View>
+          <CordelCard
+            size="md"
+            backgroundColor={theme.colors.background}
+            contentStyle={styles.modalCard}
+          >
+            <View style={styles.topBar}>
+              <Text style={styles.headerTitle}>COMO JOGAR</Text>
+              <TactilePressable
+                onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Fechar"
+                style={styles.closeButton}
+                pressedStyle={styles.closeButtonPressed}
+                pressTranslateY={1.5}
+                pressScale={0.92}
+              >
+                <Text style={styles.closeButtonText}>✕</Text>
+              </TactilePressable>
+            </View>
 
           <ScrollView contentContainerStyle={styles.content}>
             <View style={[styles.roleBox, styles.civilBox]}>
@@ -110,7 +147,8 @@ export function HowToPlayModal({ visible, onClose }: HowToPlayModalProps) {
               onPress={onClose}
             />
           </View>
-        </CordelCard>
+          </CordelCard>
+        </Animated.View>
       </View>
     </Modal>
   );

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
+import { TactilePressable } from './TactilePressable';
 
 interface PlayerCardGridProps {
   readonly players: readonly MatchPlayer[];
@@ -25,14 +26,12 @@ export function PlayerCardGrid({
       {players.map((player) => (
         <View key={player.id} style={styles.playerCardSlot}>
           <View pointerEvents="none" style={styles.playerCardShadow} />
-          <Pressable
-            style={({ pressed }) => [
-              styles.playerCard,
-              pressed && [
-                styles.playerCardPressed,
-                { backgroundColor: pressedBackgroundColor },
-              ],
-            ]}
+          <TactilePressable
+            style={styles.playerCard}
+            pressedStyle={{ backgroundColor: pressedBackgroundColor }}
+            pressTranslateX={2.5}
+            pressTranslateY={2.5}
+            pressScale={0.985}
             onPress={() => onSelectPlayer(player)}
             accessibilityRole="button"
             accessibilityLabel={getAccessibilityLabel(player)}
@@ -43,7 +42,7 @@ export function PlayerCardGrid({
             <Text style={[styles.playerHint, { color: hintColor }]}>
               {hintText}
             </Text>
-          </Pressable>
+          </TactilePressable>
         </View>
       ))}
     </View>
@@ -80,9 +79,6 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.md,
     padding: 12,
     gap: 3,
-  },
-  playerCardPressed: {
-    transform: [{ translateX: 2 }, { translateY: 2 }],
   },
   playerName: {
     fontFamily: theme.fonts.displayBold,

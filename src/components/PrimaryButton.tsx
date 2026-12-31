@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Animated,
   Pressable,
   StyleSheet,
   Text,
@@ -7,6 +8,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { motion, USE_NATIVE_DRIVER } from '../theme/motion';
 import { theme } from '../theme/theme';
 
 export type PrimaryButtonTone =
@@ -71,36 +73,65 @@ export function PrimaryButton({
   style,
 }: PrimaryButtonProps) {
   const palette = TONE_STYLES[tone];
+  const pressAnim = useRef(new Animated.Value(0)).current;
+
+  const handlePressIn = () => {
+    if (disabled) {
+      return;
+    }
+    Animated.timing(pressAnim, {
+      toValue: 1,
+      duration: motion.duration.pressIn,
+      easing: motion.easing.out,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(pressAnim, {
+      toValue: 0,
+      ...motion.spring.button,
+    }).start();
+  };
+
+  const translateY = pressAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 4],
+  });
+  const scale = pressAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.985],
+  });
 
   return (
     <View style={[styles.wrapper, disabled && styles.wrapperDisabled, style]}>
       <View pointerEvents="none" style={styles.shadow} />
-      <Pressable
-        style={({ pressed }) => [
-          styles.button,
-          size === 'sm' ? styles.buttonSm : styles.buttonMd,
-          { backgroundColor: palette.bg },
-          pressed &&
-            !disabled && [
-              styles.buttonPressed,
-              { backgroundColor: palette.pressedBg },
-            ],
-        ]}
-        onPress={onPress}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityState={{ disabled }}
-      >
-        <Text
-          style={[
-            styles.label,
-            size === 'sm' ? styles.labelSm : styles.labelMd,
-            { color: palette.text },
+      <Animated.View style={{ transform: [{ translateY }, { scale }] }}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.button,
+            size === 'sm' ? styles.buttonSm : styles.buttonMd,
+            { backgroundColor: palette.bg },
+            pressed && !disabled && { backgroundColor: palette.pressedBg },
           ]}
+          onPress={onPress}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityState={{ disabled }}
         >
-          {label}
-        </Text>
-      </Pressable>
+          <Text
+            style={[
+              styles.label,
+              size === 'sm' ? styles.labelSm : styles.labelMd,
+              { color: palette.text },
+            ]}
+          >
+            {label}
+          </Text>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }
@@ -136,9 +167,6 @@ const styles = StyleSheet.create({
   buttonSm: {
     minHeight: 50,
     paddingHorizontal: theme.spacing.sm,
-  },
-  buttonPressed: {
-    transform: [{ translateY: 4 }],
   },
   label: {
     fontFamily: theme.fonts.displayBold,

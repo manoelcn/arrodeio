@@ -1,17 +1,13 @@
 import React, { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { CordelCard } from '../components/CordelCard';
 import { MatchTopBar } from '../components/MatchTopBar';
 import { PlayerCardGrid } from '../components/PlayerCardGrid';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { RoundWordReconsultView } from '../components/RoundWordReconsultView';
+import { ScreenTransition } from '../components/ScreenTransition';
+import { TactilePressable } from '../components/TactilePressable';
 import type { MatchPlayer } from '../game/types';
 import { theme } from '../theme/theme';
 
@@ -61,12 +57,15 @@ export function RoundScreen({
       />
 
       {isReconsulting ? (
-        <RoundWordReconsultView
-          alivePlayers={alivePlayers}
-          onClose={() => setIsReconsulting(false)}
-        />
+        <ScreenTransition key="round-reconsult" variant="forward">
+          <RoundWordReconsultView
+            alivePlayers={alivePlayers}
+            onClose={() => setIsReconsulting(false)}
+          />
+        </ScreenTransition>
       ) : (
-        <ScrollView contentContainerStyle={styles.container}>
+        <ScreenTransition key="round-main" variant="fade">
+          <ScrollView contentContainerStyle={styles.container}>
           <CordelCard
             size="sm"
             backgroundColor={theme.colors.solSoft}
@@ -115,18 +114,19 @@ export function RoundScreen({
               <Text style={styles.tieHintBold}>Deu empate?</Text> Façam um 2º
               turno rápido só entre os empatados. Se continuar empatado:
             </Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.tieButton,
-                pressed && styles.tieButtonPressed,
-              ]}
+            <TactilePressable
+              style={styles.tieButton}
+              pressedStyle={styles.tieButtonPressed}
+              pressTranslateY={2}
+              pressScale={0.985}
               onPress={onRecordTie}
               accessibilityRole="button"
             >
               <Text style={styles.tieButtonText}>🤝 Empate — ninguém saiu</Text>
-            </Pressable>
+            </TactilePressable>
           </View>
         </ScrollView>
+        </ScreenTransition>
       )}
 
       <ConfirmModal

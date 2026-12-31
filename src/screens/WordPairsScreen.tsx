@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { CordelCard } from '../components/CordelCard';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { TactilePressable } from '../components/TactilePressable';
 import { WORD_PAIR_VALIDATION_ERROR_TEXT } from '../game/labels';
 import type { WordPair, WordPairValidationError } from '../game/types';
 import { theme } from '../theme/theme';
@@ -111,32 +112,30 @@ export function WordPairsScreen({
   return (
     <View style={styles.screen}>
       <View style={styles.topBar}>
-        <Pressable
+        <TactilePressable
           onPress={onBack}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.topActionButton,
-            styles.backButton,
-            pressed && styles.buttonPressed,
-          ]}
+          style={[styles.topActionButton, styles.backButton]}
+          pressedStyle={styles.buttonPressed}
+          pressTranslateY={1.5}
+          pressScale={0.95}
         >
           <Text style={styles.backText}>← Início</Text>
-        </Pressable>
+        </TactilePressable>
 
         <Text style={styles.topBarTitle}>PALAVRAS</Text>
 
-        <Pressable
+        <TactilePressable
           onPress={() => void handleResetHistory()}
           accessibilityRole="button"
           accessibilityLabel="Reiniciar histórico"
-          style={({ pressed }) => [
-            styles.topActionButton,
-            styles.resetButton,
-            pressed && styles.buttonPressed,
-          ]}
+          style={[styles.topActionButton, styles.resetButton]}
+          pressedStyle={styles.buttonPressed}
+          pressTranslateY={1.5}
+          pressScale={0.95}
         >
           <Text style={styles.resetText}>↻ Hist.</Text>
-        </Pressable>
+        </TactilePressable>
       </View>
 
       <View style={styles.historyStrip}>
@@ -214,12 +213,14 @@ export function WordPairsScreen({
         </CordelCard>
 
         <View style={styles.bankToggleSection}>
-          <Pressable
-            style={({ pressed }) => [
+          <TactilePressable
+            style={[
               styles.bankToggleButton,
               showWordBank && styles.bankToggleButtonOpen,
-              pressed && styles.buttonPressed,
             ]}
+            pressedStyle={styles.buttonPressed}
+            pressTranslateY={2}
+            pressScale={0.985}
             onPress={() => setShowWordBank((current) => !current)}
             accessibilityRole="button"
             accessibilityState={{ expanded: showWordBank }}
@@ -229,7 +230,7 @@ export function WordPairsScreen({
                 ? `Esconder banco de palavras (${totalPairsCount})`
                 : `Ver banco de palavras (${totalPairsCount})`}
             </Text>
-          </Pressable>
+          </TactilePressable>
 
           {!showWordBank ? (
             <Text style={styles.spoilerHint}>

@@ -5,6 +5,7 @@ import { theme } from '../theme/theme';
 import { CordelCard } from './CordelCard';
 import { PlayerCardGrid } from './PlayerCardGrid';
 import { PrimaryButton } from './PrimaryButton';
+import { ScreenTransition } from './ScreenTransition';
 import { SecretRevealCard } from './SecretRevealCard';
 
 type ReconsultStep =
@@ -25,78 +26,82 @@ export function RoundWordReconsultView({
 
   if (state.step === 'selecting') {
     return (
-      <View style={styles.body}>
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          <CordelCard size="sm" contentStyle={styles.headerCard}>
-            <Text style={styles.headerTag}>MODO CONSULTA</Text>
-            <Text style={styles.headerTitle}>Quem vai rever a palavra?</Text>
-            <Text style={styles.headerSubtitle}>
-              Toque no seu nome para conferir sua palavra ou papel em segredo.
-            </Text>
-          </CordelCard>
+      <ScreenTransition key="reconsult-selecting" variant="fade">
+        <View style={styles.body}>
+          <ScrollView contentContainerStyle={styles.scrollContent}>
+            <CordelCard size="sm" contentStyle={styles.headerCard}>
+              <Text style={styles.headerTag}>MODO CONSULTA</Text>
+              <Text style={styles.headerTitle}>Quem vai rever a palavra?</Text>
+              <Text style={styles.headerSubtitle}>
+                Toque no seu nome para conferir sua palavra ou papel em segredo.
+              </Text>
+            </CordelCard>
 
-          <PlayerCardGrid
-            players={alivePlayers}
-            hintText="Toque para consultar"
-            hintColor={theme.colors.mandacaru}
-            pressedBackgroundColor={theme.colors.solSoft}
-            getAccessibilityLabel={(player) =>
-              `Rever palavra de ${player.name}`
-            }
-            onSelectPlayer={(player) => setState({ step: 'privacy', player })}
-          />
-        </ScrollView>
+            <PlayerCardGrid
+              players={alivePlayers}
+              hintText="Toque para consultar"
+              hintColor={theme.colors.mandacaru}
+              pressedBackgroundColor={theme.colors.solSoft}
+              getAccessibilityLabel={(player) =>
+                `Rever palavra de ${player.name}`
+              }
+              onSelectPlayer={(player) => setState({ step: 'privacy', player })}
+            />
+          </ScrollView>
 
-        <View style={styles.footer}>
-          <PrimaryButton
-            label="Voltar para a rodada"
-            tone="surface"
-            size="sm"
-            onPress={onClose}
-          />
+          <View style={styles.footer}>
+            <PrimaryButton
+              label="Voltar para a rodada"
+              tone="surface"
+              size="sm"
+              onPress={onClose}
+            />
+          </View>
         </View>
-      </View>
+      </ScreenTransition>
     );
   }
 
   const isRevealed = state.step === 'revealed';
 
   return (
-    <View style={styles.revealBody}>
-      <View style={styles.cardArea}>
-        <SecretRevealCard
-          player={state.player}
-          isWordVisible={isRevealed}
-          wordHelperText="Toque abaixo para esconder e voltar para a rodada."
-        />
-      </View>
-
-      <View style={styles.revealActions}>
-        {isRevealed ? (
-          <PrimaryButton
-            label="Esconder e voltar"
-            tone="sol"
-            onPress={onClose}
+    <ScreenTransition key={`reconsult-player-${state.player.id}`} variant="forward">
+      <View style={styles.revealBody}>
+        <View style={styles.cardArea}>
+          <SecretRevealCard
+            player={state.player}
+            isWordVisible={isRevealed}
+            wordHelperText="Toque abaixo para esconder e voltar para a rodada."
           />
-        ) : (
-          <>
+        </View>
+
+        <View style={styles.revealActions}>
+          {isRevealed ? (
             <PrimaryButton
-              label="Ver minha palavra"
-              tone="barro"
-              onPress={() =>
-                setState({ step: 'revealed', player: state.player })
-              }
+              label="Esconder e voltar"
+              tone="sol"
+              onPress={onClose}
             />
-            <PrimaryButton
-              label="Voltar"
-              tone="surface"
-              size="sm"
-              onPress={() => setState({ step: 'selecting' })}
-            />
-          </>
-        )}
+          ) : (
+            <>
+              <PrimaryButton
+                label="Ver minha palavra"
+                tone="barro"
+                onPress={() =>
+                  setState({ step: 'revealed', player: state.player })
+                }
+              />
+              <PrimaryButton
+                label="Voltar"
+                tone="surface"
+                size="sm"
+                onPress={() => setState({ step: 'selecting' })}
+              />
+            </>
+          )}
+        </View>
       </View>
-    </View>
+    </ScreenTransition>
   );
 }
 

@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { TactilePressable } from '../components/TactilePressable';
 import { RoleDistributionCard } from '../components/setup/RoleDistributionCard';
 import { ScoreboardCard } from '../components/setup/ScoreboardCard';
 import {
@@ -166,16 +167,16 @@ export function SessionSetupScreen({
     <View style={styles.screen}>
       <View style={styles.topBar}>
         {onBackToHome ? (
-          <Pressable
+          <TactilePressable
             onPress={() => onBackToHome(names, roleCounts)}
             accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && styles.backButtonPressed,
-            ]}
+            style={styles.backButton}
+            pressedStyle={styles.backButtonPressed}
+            pressTranslateY={1.5}
+            pressScale={0.95}
           >
             <Text style={styles.backText}>← Início</Text>
-          </Pressable>
+          </TactilePressable>
         ) : (
           <View style={styles.topBarSpacer} />
         )}
@@ -215,21 +216,21 @@ export function SessionSetupScreen({
               returnKeyType="done"
               onSubmitEditing={handleAddPlayer}
             />
-            <Pressable
-              style={({ pressed }) => [
+            <TactilePressable
+              style={[
                 styles.addButton,
                 names.length >= MAX_PLAYERS && styles.buttonDisabled,
-                pressed &&
-                  names.length < MAX_PLAYERS &&
-                  styles.addButtonPressed,
               ]}
+              pressedStyle={styles.addButtonPressed}
+              pressTranslateY={2}
+              pressScale={0.93}
               onPress={handleAddPlayer}
               disabled={names.length >= MAX_PLAYERS}
               accessibilityRole="button"
               accessibilityLabel="Adicionar jogador"
             >
               <Text style={styles.addButtonText}>+</Text>
-            </Pressable>
+            </TactilePressable>
           </View>
 
           {errorMessage ? (
