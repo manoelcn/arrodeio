@@ -30,6 +30,7 @@ export const MAX_PLAYERS = 16;
 export interface StartMatchOptions {
   readonly playerNames: readonly string[];
   readonly roleCounts?: RoleCounts;
+  readonly allowAluadoFirstRoundStart?: boolean;
   readonly wordPairs?: readonly WordPair[];
   readonly random?: RandomSource;
 }
@@ -139,6 +140,7 @@ export function isAluadoGuessCorrect(guess: string, civilWord: string): boolean 
 export function startMatch({
   playerNames,
   roleCounts,
+  allowAluadoFirstRoundStart = false,
   wordPairs = DEFAULT_WORD_PAIRS,
   random = defaultRandomSource,
 }: StartMatchOptions): RevealMatchState {
@@ -191,6 +193,7 @@ export function startMatch({
     wordPairId: pair.id,
     civilWord,
     desenroladoWord,
+    allowAluadoFirstRoundStart,
     revealIndex: 0,
     isWordVisible: false,
     lastEliminatedPlayer: null,
@@ -226,9 +229,9 @@ export function hideAndAdvanceReveal(
     };
   }
 
-  const eligibleStarters = match.players.filter(
-    (player) => player.role !== 'aluado',
-  );
+  const eligibleStarters = match.allowAluadoFirstRoundStart
+    ? match.players
+    : match.players.filter((player) => player.role !== 'aluado');
   const starter =
     eligibleStarters[pickRandomIndex(eligibleStarters.length, random)];
   return {
@@ -237,6 +240,7 @@ export function hideAndAdvanceReveal(
     wordPairId: match.wordPairId,
     civilWord: match.civilWord,
     desenroladoWord: match.desenroladoWord,
+    allowAluadoFirstRoundStart: match.allowAluadoFirstRoundStart,
     lastEliminatedPlayer: match.lastEliminatedPlayer,
     lastRoundWasTie: match.lastRoundWasTie,
     lastAluadoGuess: match.lastAluadoGuess,
@@ -268,6 +272,7 @@ function finishMatch(
     wordPairId: match.wordPairId,
     civilWord: match.civilWord,
     desenroladoWord: match.desenroladoWord,
+    allowAluadoFirstRoundStart: match.allowAluadoFirstRoundStart,
     lastEliminatedPlayer: match.lastEliminatedPlayer,
     lastRoundWasTie: match.lastRoundWasTie,
     lastAluadoGuess: match.lastAluadoGuess,
@@ -309,6 +314,7 @@ function resolveAfterElimination(
       wordPairId: match.wordPairId,
       civilWord: match.civilWord,
       desenroladoWord: match.desenroladoWord,
+      allowAluadoFirstRoundStart: match.allowAluadoFirstRoundStart,
       lastEliminatedPlayer: match.lastEliminatedPlayer,
       lastRoundWasTie: match.lastRoundWasTie,
       lastAluadoGuess: match.lastAluadoGuess,
@@ -327,6 +333,7 @@ function resolveAfterElimination(
     wordPairId: match.wordPairId,
     civilWord: match.civilWord,
     desenroladoWord: match.desenroladoWord,
+    allowAluadoFirstRoundStart: match.allowAluadoFirstRoundStart,
     lastEliminatedPlayer: match.lastEliminatedPlayer,
     lastRoundWasTie: match.lastRoundWasTie,
     lastAluadoGuess: match.lastAluadoGuess,
@@ -367,6 +374,7 @@ export function eliminatePlayer(
       wordPairId: updatedMatch.wordPairId,
       civilWord: updatedMatch.civilWord,
       desenroladoWord: updatedMatch.desenroladoWord,
+      allowAluadoFirstRoundStart: updatedMatch.allowAluadoFirstRoundStart,
       lastEliminatedPlayer: updatedMatch.lastEliminatedPlayer,
       lastRoundWasTie: updatedMatch.lastRoundWasTie,
       lastAluadoGuess: updatedMatch.lastAluadoGuess,

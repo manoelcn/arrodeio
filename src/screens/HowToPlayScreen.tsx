@@ -98,9 +98,10 @@ export function HowToPlayScreen({ onBack }: HowToPlayScreenProps) {
             2. DICAS, VOTAÇÃO E EMPATE
           </Text>
           <Text style={styles.bodyText}>
-            O app sorteia quem começa a falar (o Aluado nunca começa a 1ª
-            Rodada). Seguindo na roda (no sentido horário ou anti-horário), cada
-            jogador vivo dá 1 dica curta sem falar a própria palavra.
+            O app sorteia quem começa a falar (por padrão, o Aluado nunca começa
+            a 1ª Rodada, mas você pode liberar isso ao montar a Sessão).
+            Seguindo na roda (no sentido horário ou anti-horário), cada jogador
+            vivo dá 1 dica curta sem falar a própria palavra.
           </Text>
           <Text style={styles.bodyText}>
             Depois das dicas, a galera debate e vota abertamente em quem sai. Em

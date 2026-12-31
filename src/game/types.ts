@@ -83,6 +83,7 @@ interface BaseMatchState {
   readonly wordPairId: string;
   readonly civilWord: string;
   readonly desenroladoWord: string | null;
+  readonly allowAluadoFirstRoundStart: boolean;
   readonly lastEliminatedPlayer: MatchPlayer | null;
   readonly lastRoundWasTie: boolean;
   readonly lastAluadoGuess: AluadoGuessRecord | null;

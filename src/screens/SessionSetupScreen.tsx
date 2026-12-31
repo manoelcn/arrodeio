@@ -29,22 +29,30 @@ import { theme } from '../theme/theme';
 interface SessionSetupScreenProps {
   readonly initialNames: readonly string[];
   readonly initialRoleCounts?: RoleCounts | null;
+  readonly initialAllowAluadoFirstRoundStart?: boolean;
   readonly scoreboard?: readonly ScoreboardEntry[];
   readonly onBackToHome?: (
     draftNames: string[],
     draftRoleCounts: RoleCounts,
+    allowAluadoFirstRoundStart: boolean,
   ) => void;
-  readonly onStartMatch: (playerNames: string[], roleCounts: RoleCounts) => void;
+  readonly onStartMatch: (
+    playerNames: string[],
+    roleCounts: RoleCounts,
+    allowAluadoFirstRoundStart: boolean,
+  ) => void;
 }
 
 export function SessionSetupScreen({
   initialNames,
   initialRoleCounts = null,
+  initialAllowAluadoFirstRoundStart = false,
   scoreboard = [],
   onBackToHome,
   onStartMatch,
 }: SessionSetupScreenProps) {
   const hasUserEditedRef = useRef(initialRoleCounts !== null);
+  const hasToggledAllowAluadoRef = useRef(false);
   const [names, setNames] = useState<string[]>(() =>
     initialNames.filter((name) => name.trim().length > 0),
   );
@@ -60,7 +68,17 @@ export function SessionSetupScreen({
     const suggested = suggestedRoleDistribution(baseCount);
     return { desenrolados: suggested.desenrolados, aluados: suggested.aluados };
   });
+  const [allowAluadoFirstRoundStart, setAllowAluadoFirstRoundStart] = useState(
+    initialAllowAluadoFirstRoundStart,
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (hasToggledAllowAluadoRef.current) {
+      return;
+    }
+    setAllowAluadoFirstRoundStart(initialAllowAluadoFirstRoundStart);
+  }, [initialAllowAluadoFirstRoundStart]);
 
   useEffect(() => {
     if (hasUserEditedRef.current) {
@@ -145,6 +163,11 @@ export function SessionSetupScreen({
     }
   };
 
+  const handleToggleAllowAluadoFirstRoundStart = () => {
+    hasToggledAllowAluadoRef.current = true;
+    setAllowAluadoFirstRoundStart((current) => !current);
+  };
+
   const handleStart = () => {
     const validation = validatePlayerNames(names);
     if (!validation.valid) {
@@ -160,7 +183,11 @@ export function SessionSetupScreen({
       return;
     }
     setErrorMessage(null);
-    onStartMatch(validation.normalizedNames, roleCounts);
+    onStartMatch(
+      validation.normalizedNames,
+      roleCounts,
+      allowAluadoFirstRoundStart,
+    );
   };
 
   return (
@@ -168,7 +195,9 @@ export function SessionSetupScreen({
       <View style={styles.topBar}>
         {onBackToHome ? (
           <TactilePressable
-            onPress={() => onBackToHome(names, roleCounts)}
+            onPress={() =>
+              onBackToHome(names, roleCounts, allowAluadoFirstRoundStart)
+            }
             accessibilityRole="button"
             style={styles.backButton}
             pressedStyle={styles.backButtonPressed}
@@ -261,7 +290,11 @@ export function SessionSetupScreen({
           roleCounts={roleCounts}
           civilCount={civilCount}
           roleValidation={roleValidation}
+          allowAluadoFirstRoundStart={allowAluadoFirstRoundStart}
           onAdjustRole={handleAdjustRole}
+          onToggleAllowAluadoFirstRoundStart={
+            handleToggleAllowAluadoFirstRoundStart
+          }
         />
       </ScrollView>
 
